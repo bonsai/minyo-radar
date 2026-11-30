@@ -1,0 +1,13 @@
+{
+  "repo": "bonsai/minyo-radar",
+  "role": "アプリ ― 民謡レーダー本体（2026-12-01にkaidou-minyouから分離）",
+  "registry": "neo-minyo-land:docs/repo-map.json",
+  "links": [
+    {"repo": "bonsai/kaidou-minyou", "relation": "スポットデータの正本を参照する", "url": "https://github.com/bonsai/kaidou-minyou"},
+    {"repo": "bonsai/neo-minyo-land", "relation": "ハブ・登録簿", "url": "https://github.com/bonsai/neo-minyo-land"},
+    {"repo": "bonsai/zenkoku-seiha", "relation": "曲と動き（ボーンデータ）", "url": "https://github.com/bonsai/zenkoku-seiha"},
+    {"repo": "bonsai/min-yoh-abc", "relation": "出版", "url": "https://github.com/bonsai/min-yoh-abc"}
+  ],
+  "shared_keys": ["JIS都道府県コード", "<repo名>:<IDまたはパス> 形式の相互参照"],
+  "data_policy": "スポットデータは複製せず kaidou-minyou の data/*.json を参照する"
+}

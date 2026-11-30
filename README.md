@@ -1,0 +1,24 @@
+# 民謡レーダー (minyo-radar)
+
+位置情報をもとに、音声で民謡スポットへ案内するアプリ「民謡レーダー」の repo です。
+地図リストは見せず、近づくとスポットがレーダーに映り、音声で「あっちのほうに面白そうなものがあるよ」と知らせます。
+
+## kaidou-minyou からの分離（2026-12-01）
+
+もとは bonsai/kaidou-minyou に同居していましたが、役割を分けて管理するため分離しました。
+
+- **この repo（minyo-radar）**：レーダーアプリ本体（src/www）、Web版（app.html）、APK化（src/android、GitHub Actions）、UX/UI設計（spec/）、CM・ピッチ資料
+- **bonsai/kaidou-minyou**：街道・スポットデータの正本（data/*.json、ルート、ネットワーク）
+
+## 疎結合の契約
+
+- スポットデータは複製しません。この repo のアプリは、kaidou-minyou の `data/*.json`（GitHub Pages 公開URL）を参照します。
+- 4repo連携の登録簿と共有契約の正本は bonsai/neo-minyo-land の `docs/repo-map.json` です。
+- 都道府県キーは JIS 都道府県コード、相互参照は `<repo名>:<IDまたはパス>` 形式です。
+
+## 関連 repo
+
+- 街道・スポットデータ: https://github.com/bonsai/kaidou-minyou
+- ハブ（登録簿）: https://github.com/bonsai/neo-minyo-land
+- 曲と動き（全国制覇・ボーンデータ）: https://github.com/bonsai/zenkoku-seiha
+- 出版（ZINE MIN'YO ABC）: https://github.com/bonsai/min-yoh-abc
