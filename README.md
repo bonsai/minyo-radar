@@ -8,6 +8,7 @@
 もとは bonsai/kaidou-minyou に同居していましたが、役割を分けて管理するため分離しました。
 
 - **この repo（minyo-radar）**：レーダーアプリ本体（src/www）、Web版（app.html）、APK化（src/android、GitHub Actions）、UX/UI設計（spec/）、CM・ピッチ資料
+- **街道民謡スカウター（scouter.html）**：レーダー本体とは混ぜない独立ページ。全36スポットをレーダー＋近い順リストで表示し、「音のみナビ」（距離でピング間隔・音程が変わり、方角をステレオパンで示す）モードを持つ。もとは bonsai/kaidou-minyou 側のモックとして作られたものを 2026-12-03 に移植した。スポットデータはこのページ内に埋め込み（街道側データのスナップショット）。
 - **bonsai/kaidou-minyou**：街道・スポットデータの正本（data/*.json、ルート、ネットワーク）
 
 ## 疎結合の契約

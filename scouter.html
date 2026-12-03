@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>街道民謡スカウター（民謡レーダー別ページ）</title>
+<style>
+  :root{
+    --bg:#02120a; --bg2:#04240f; --panel:#062b13; --panel2:#083a19;
+    --line:#14532d; --line-bright:#22c55e; --glow:#4ade80; --phosphor:#7dff9e;
+    --text:#d9fbe3; --muted:#8fce9f; --dim:#5c9a6c;
+    --amber:#fbbf24; --amber-dim:#92600a;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(120% 60% at 50% -10%, #0a3d1c 0%, var(--bg) 55%), var(--bg);
+    color:var(--text);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; min-height:100vh;
+  }
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;}
+  .wrap{max-width:480px;margin:0 auto;padding:8px 10px 16px;}
+
+  /* ---------- header（コンパクト） ---------- */
+  header{display:flex;align-items:center;gap:8px;padding:2px 0 6px;flex-wrap:wrap;}
+  h1{margin:0;font-size:18px;letter-spacing:.1em;font-weight:800;color:var(--phosphor);
+    text-shadow:0 0 10px rgba(74,222,128,.55);}
+  .subtitle{font-size:9.5px;color:var(--muted);letter-spacing:.08em;}
+  .status{
+    flex:1 1 100%;display:flex;align-items:flex-start;gap:6px;
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:8px;padding:5px 8px;font-size:11.5px;line-height:1.45;
+  }
+  .status .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;margin-top:4px;
+    background:var(--glow);box-shadow:0 0 7px var(--glow);}
+  .status.demo .dot{background:var(--amber);box-shadow:0 0 7px var(--amber);}
+  .status strong{color:var(--phosphor);}
+  .status.demo strong{color:var(--amber);}
+  .status .coords{color:var(--dim);font-size:10.5px;}
+
+  /* ---------- controls（コンパクト） ---------- */
+  .controls{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap;}
+  .seg{display:flex;flex:1;min-width:190px;background:var(--panel);
+    border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  .seg button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);
+    font:inherit;font-size:12.5px;font-weight:700;padding:7px 2px;min-height:36px;cursor:pointer;}
+  .seg button + button{border-left:1px solid var(--line);}
+  .seg button[aria-pressed="true"]{background:var(--panel2);color:var(--phosphor);
+    text-shadow:0 0 7px rgba(74,222,128,.6);box-shadow:inset 0 0 0 1px var(--line-bright);}
+  .gps-btn{appearance:none;border:1px solid var(--line-bright);border-radius:8px;
+    background:#0a3d1c;color:var(--phosphor);font:inherit;font-size:12.5px;font-weight:700;
+    padding:7px 10px;min-height:36px;cursor:pointer;}
+  .gps-btn:active{background:#0f5527;}
+  .gps-btn:disabled{opacity:.55;cursor:wait;}
+  .audio-btn{flex:1 1 100%;appearance:none;border:1px solid var(--amber-dim);border-radius:8px;
+    background:#2a1a02;color:var(--amber);font:inherit;font-size:13px;font-weight:800;
+    padding:8px 10px;min-height:38px;cursor:pointer;letter-spacing:.04em;}
+  .audio-btn:active{background:#3d2703;}
+
+  /* ---------- radar ---------- */
+  .radar-frame{
+    position:relative;border:1px solid var(--line-bright);border-radius:50%;
+    background:radial-gradient(circle at 50% 50%, #0a4020 0%, #062b13 55%, #031a0a 100%);
+    box-shadow:0 0 0 5px #04180b, 0 0 26px rgba(34,197,94,.28), inset 0 0 50px rgba(0,0,0,.55);
+    aspect-ratio:1/1;width:100%;max-width:400px;margin:2px auto 0;overflow:hidden;
+  }
+  .radar-frame svg.rings{position:absolute;inset:0;width:100%;height:100%;}
+  .sweep{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:conic-gradient(from 0deg, rgba(125,255,158,.34) 0deg, rgba(125,255,158,.10) 34deg, rgba(125,255,158,0) 70deg, rgba(125,255,158,0) 360deg);
+    animation:spin 4.5s linear infinite;mix-blend-mode:screen;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion: reduce){ .sweep{animation:none;opacity:.35;} .blip{animation:none !important;} }
+  .cardinal{position:absolute;font-size:10px;font-weight:800;color:var(--phosphor);
+    text-shadow:0 0 5px rgba(74,222,128,.8);pointer-events:none;transform:translate(-50%,-50%);}
+  .cardinal.n{top:10px;left:50%;}
+  .cardinal.s{bottom:10px;left:50%;top:auto;transform:translate(-50%,50%);}
+  .cardinal.e{right:9px;top:50%;left:auto;transform:translate(50%,-50%);}
+  .cardinal.w{left:9px;top:50%;transform:translate(-50%,-50%);}
+  .center-mark{position:absolute;left:50%;top:50%;width:10px;height:10px;transform:translate(-50%,-50%);pointer-events:none;}
+  .center-mark::before,.center-mark::after{content:"";position:absolute;background:var(--phosphor);box-shadow:0 0 5px var(--glow);}
+  .center-mark::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%);}
+  .center-mark::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%);}
+  .blip{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;
+    appearance:none;border:0;background:transparent;cursor:pointer;padding:0;
+    animation:pulse 2.6s ease-in-out infinite;}
+  .blip::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;
+    transform:translate(-50%,-50%);border-radius:50%;background:var(--phosphor);
+    box-shadow:0 0 9px 2px rgba(125,255,158,.75),0 0 3px #eafff0;}
+  .blip::after{content:"";position:absolute;left:50%;top:50%;width:19px;height:19px;
+    transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(125,255,158,.45);}
+  .blip.selected::before{background:var(--amber);box-shadow:0 0 11px 3px rgba(251,191,36,.8);}
+  .blip.selected::after{border-color:rgba(251,191,36,.8);width:26px;height:26px;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.72;}}
+  .radar-meta{display:flex;justify-content:space-between;gap:6px;margin:5px 2px 0;font-size:11px;color:var(--muted);}
+  .radar-meta .mono{color:var(--phosphor);}
+
+  /* ---------- detail（コンパクト：4セル横並び） ---------- */
+  .detail{margin-top:8px;background:var(--panel);border:1px solid var(--line-bright);
+    border-radius:var(--radius);padding:8px 10px;box-shadow:0 0 14px rgba(34,197,94,.15);}
+  .detail.empty{border-color:var(--line);box-shadow:none;color:var(--muted);font-size:12px;line-height:1.5;}
+  .detail .song{font-size:16px;font-weight:800;color:var(--phosphor);margin:0 0 1px;}
+  .detail .place{font-size:12px;color:var(--text);margin:0 0 6px;}
+  .detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+  .detail-grid .cell{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:4px 6px;min-width:0;}
+  .detail-grid .k{font-size:9px;color:var(--dim);letter-spacing:.08em;}
+  .detail-grid .v{font-size:12.5px;font-weight:700;color:var(--text);margin-top:1px;white-space:nowrap;overflow:hidden;}
+  .detail-grid .v .mono{color:var(--phosphor);}
+  .tag{display:inline-block;font-size:10px;font-weight:700;border:1px solid var(--line-bright);
+    color:var(--phosphor);border-radius:999px;padding:1px 7px;margin-right:5px;vertical-align:2px;}
+  .tag.acc-area{border-color:var(--amber-dim);color:var(--amber);}
+
+  /* ---------- list（コンパクト行） ---------- */
+  .list-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:12px 2px 5px;}
+  .list-head h2{margin:0;font-size:13px;letter-spacing:.08em;color:var(--phosphor);}
+  .list-head .count{font-size:11px;color:var(--muted);}
+  ul.spots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;}
+  ul.spots li{margin:0;}
+  .spot-btn{width:100%;text-align:left;appearance:none;cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    padding:6px 9px;min-height:40px;color:var(--text);font:inherit;
+    display:flex;align-items:center;gap:8px;}
+  .spot-btn:active{background:var(--panel2);}
+  .spot-btn.selected{border-color:var(--amber);box-shadow:0 0 8px rgba(251,191,36,.25);}
+  .spot-btn.out{opacity:.48;}
+  .spot-main{flex:1;min-width:0;}
+  .spot-song{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .spot-sub{font-size:10.5px;color:var(--muted);margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
+  .spot-dist{text-align:right;flex:0 0 auto;}
+  .spot-dist .d{font-size:13.5px;font-weight:800;color:var(--phosphor);}
+  .spot-btn.out .spot-dist .d{color:var(--muted);}
+  .spot-dist .b{font-size:10px;color:var(--muted);display:block;}
+  .range-badge{flex:0 0 auto;font-size:9px;font-weight:800;padding:2px 5px;border-radius:5px;
+    border:1px solid var(--line-bright);color:var(--phosphor);}
+  .spot-btn.out .range-badge{border-color:var(--line);color:var(--dim);}
+
+  footer{margin-top:14px;border-top:1px solid var(--line);padding-top:8px;
+    font-size:10px;color:var(--dim);line-height:1.55;}
+  footer strong{color:var(--muted);}
+
+  /* ---------- 音のみナビ（全画面・最小表示） ---------- */
+  #audioNav{
+    position:fixed;inset:0;z-index:50;background:#000;color:#e8f5e9;
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px 18px;
+  }
+  #audioNav.on{display:flex;}
+  #audioNav .an-label{font-size:12px;letter-spacing:.25em;color:#8fce9f;}
+  #audioNav .an-song{font-size:24px;font-weight:800;margin:10px 0 2px;color:#fff;}
+  #audioNav .an-place{font-size:13px;color:#a5d6a7;}
+  #audioNav .an-dist{font-size:64px;font-weight:800;margin:18px 0 2px;color:var(--phosphor);
+    text-shadow:0 0 18px rgba(74,222,128,.6);font-variant-numeric:tabular-nums;}
+  #audioNav .an-dir{font-size:18px;color:#d9fbe3;}
+  #audioNav .an-note{font-size:11.5px;color:#5c9a6c;line-height:1.7;margin:16px 0 22px;max-width:320px;}
+  #audioNav .an-stop{appearance:none;border:1px solid var(--amber-dim);border-radius:12px;
+    background:#2a1a02;color:var(--amber);font:inherit;font-size:16px;font-weight:800;
+    padding:14px 34px;min-height:54px;cursor:pointer;}
+  #audioNav .an-pulse{width:14px;height:14px;border-radius:50%;background:var(--phosphor);
+    box-shadow:0 0 14px var(--glow);margin-bottom:8px;opacity:.25;}
+  #audioNav .an-pulse.hit{opacity:1;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>街道民謡スカウター</h1>
+    <span class="subtitle">KAIDOU MINYOU SCOUTER ― 民謡レーダーの別ページ（全36スポット）</span>
+    <div class="status" id="statusBox" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <div>
+        <div id="statusText"><strong>現在地を取得中…</strong></div>
+        <div class="coords mono" id="statusCoords"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="探知レンジ">
+      <button type="button" data-range="2" aria-pressed="false">2 km</button>
+      <button type="button" data-range="8" aria-pressed="true">8 km</button>
+      <button type="button" data-range="32" aria-pressed="false">32 km（8里）</button>
+    </div>
+    <button type="button" class="gps-btn" id="gpsBtn">現在地を再取得</button>
+    <button type="button" class="audio-btn" id="audioBtn">🔊 音のみナビ開始（画面を見ずに歩く）</button>
+  </div>
+
+  <div class="radar-frame" id="radar" aria-label="レーダー画面">
+    <svg class="rings" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <circle cx="50" cy="50" r="49" fill="none" stroke="#22c55e" stroke-opacity=".55" stroke-width=".5"/>
+      <circle cx="50" cy="50" r="36.75" fill="none" stroke="#22c55e" stroke-opacity=".35" stroke-width=".4"/>
+      <circle cx="50" cy="50" r="24.5" fill="none" stroke="#22c55e" stroke-opacity=".35" stroke-width=".4"/>
+      <circle cx="50" cy="50" r="12.25" fill="none" stroke="#22c55e" stroke-opacity=".35" stroke-width=".4"/>
+      <line x1="50" y1="1" x2="50" y2="99" stroke="#22c55e" stroke-opacity=".22" stroke-width=".4"/>
+      <line x1="1" y1="50" x2="99" y2="50" stroke="#22c55e" stroke-opacity=".22" stroke-width=".4"/>
+      <line x1="15.4" y1="15.4" x2="84.6" y2="84.6" stroke="#22c55e" stroke-opacity=".13" stroke-width=".4"/>
+      <line x1="84.6" y1="15.4" x2="15.4" y2="84.6" stroke="#22c55e" stroke-opacity=".13" stroke-width=".4"/>
+    </svg>
+    <div class="sweep" aria-hidden="true"></div>
+    <span class="cardinal n">北</span>
+    <span class="cardinal s">南</span>
+    <span class="cardinal e">東</span>
+    <span class="cardinal w">西</span>
+    <div class="center-mark" aria-hidden="true"></div>
+    <div id="blips"></div>
+  </div>
+  <div class="radar-meta">
+    <span>レンジ <span class="mono" id="rangeLabel">8 km</span> ／ 北が上</span>
+    <span>範囲内 <span class="mono" id="inCount">–</span> 件 ／ 全 <span class="mono">36</span> 件</span>
+  </div>
+
+  <section class="detail empty" id="detail" aria-live="polite">
+    レーダー上の光点か、下の一覧のスポットをタップすると、曲名・場所・距離・方角がここに表示されます。スポットを選んでから「音のみナビ」を始めると、そのスポットへ案内します。
+  </section>
+
+  <div class="list-head">
+    <h2>スポット一覧（近い順）</h2>
+    <span class="count" id="listCount"></span>
+  </div>
+  <ul class="spots" id="spotList"></ul>
+
+  <footer>
+    <p>データ：街道民謡（kaidou-minyou）スポット36件。距離と方角は現在地からの直線距離（ハバーサイン式）。<strong>注記：座標は大半が市町村レベルの概略（area）で要検証</strong>です。同一座標に重なるスポットはレーダー上で少しずらして表示しています。</p>
+    <p>音のみナビ：最寄り（または選択中）のスポットまで、距離が近いほどピング音が速く・高くなります。方角はステレオの左右で示します（左にあれば左から、右にあれば右から）。端末の向きが取れる場合は進む向き基準、取れない場合は北基準です。イヤホン推奨。</p>
+  </footer>
+
+</div>
+
+<!-- 音のみナビ：全画面・最小表示 -->
+<div id="audioNav" role="dialog" aria-label="音のみナビ">
+  <div class="an-pulse" id="anPulse"></div>
+  <div class="an-label">音のみナビ</div>
+  <div class="an-song" id="anSong">―</div>
+  <div class="an-place" id="anPlace">―</div>
+  <div class="an-dist mono" id="anDist">―</div>
+  <div class="an-dir" id="anDir">―</div>
+  <p class="an-note">ピングが速く・高くなるほど近い。音が左から聞こえたら左、右から聞こえたら右。画面は見なくて大丈夫です。</p>
+  <button type="button" class="an-stop" id="anStop">ナビを止める</button>
+</div>
+
+<script>
+"use strict";
+
+/* ===== スポットデータ（kaidou-minyou 現行36件） ===== */
+var SPOTS = [
+  /* 奈良県 */
+  {song:"御田植歌", place:"春日大社", muni:"奈良市", pref:"奈良県", lat:34.6813, lng:135.8485, acc:"area", cat:"神事歌"},
+  {song:"麻布晒し唄", place:"柳生", muni:"奈良市柳生町", pref:"奈良県", lat:34.7319, lng:135.9028, acc:"area", cat:"労働歌"},
+  {song:"お蔭踊", place:"柳生", muni:"奈良市柳生町", pref:"奈良県", lat:34.7319, lng:135.9028, acc:"area", cat:"踊り"},
+  {song:"三輪素麺掛け唄", place:"三輪", muni:"桜井市", pref:"奈良県", lat:34.5258, lng:135.8480, acc:"geocoded", cat:"労働歌"},
+  {song:"金魚音頭", place:"大和郡山", muni:"大和郡山市", pref:"奈良県", lat:34.6451, lng:135.7667, acc:"geocoded", cat:"盆踊り"},
+  {song:"吉野木挽唄", place:"吉野", muni:"吉野郡吉野町", pref:"奈良県", lat:34.4221, lng:135.9374, acc:"geocoded", cat:"労働歌"},
+  {song:"吉野筏流し歌", place:"吉野川", muni:"吉野郡吉野町", pref:"奈良県", lat:34.4221, lng:135.9374, acc:"geocoded", cat:"労働歌"},
+  {song:"茶摘み唄", place:"大和高原（都祁）", muni:"奈良市都祁", pref:"奈良県", lat:34.6056, lng:135.9547, acc:"area", cat:"労働歌"},
+  /* 和歌山県 */
+  {song:"串本節", place:"串本町", muni:"東牟婁郡串本町", pref:"和歌山県", lat:33.4858, lng:135.7869, acc:"area", cat:"民謡"},
+  {song:"勝浦節", place:"那智勝浦町", muni:"東牟婁郡那智勝浦町", pref:"和歌山県", lat:33.6259, lng:135.9411, acc:"area", cat:"民謡"},
+  {song:"みかん摘み唄", place:"有田", muni:"有田市", pref:"和歌山県", lat:34.0831, lng:135.1276, acc:"area", cat:"労働歌"},
+  {song:"那智の田楽", place:"熊野那智大社", muni:"東牟婁郡那智勝浦町", pref:"和歌山県", lat:33.6259, lng:135.9411, acc:"area", cat:"祭り・芸能"},
+  {song:"河内祭の御舟行事", place:"古座川", muni:"東牟婁郡古座川町", pref:"和歌山県", lat:33.5317, lng:135.8146, acc:"area", cat:"祭り"},
+  {song:"大窪の地搗唄", place:"下津町大窪", muni:"海南市下津町大窪", pref:"和歌山県", lat:34.1300, lng:135.1700, acc:"area", cat:"民謡"},
+  {song:"熊野川筏節", place:"熊野川町", muni:"新宮市熊野川町", pref:"和歌山県", lat:33.8300, lng:135.9700, acc:"area", cat:"民謡"},
+  /* 大阪府 */
+  {song:"河内音頭", place:"常光寺", muni:"八尾市", pref:"大阪府", lat:34.6170, lng:135.6000, acc:"area", cat:"盆踊り"},
+  {song:"交野節", place:"交野市星田・私市", muni:"交野市", pref:"大阪府", lat:34.7880, lng:135.6760, acc:"area", cat:"盆踊り"},
+  {song:"住吉踊り", place:"住吉大社", muni:"大阪市住吉区", pref:"大阪府", lat:34.6120, lng:135.4930, acc:"area", cat:"祭り・芸能"},
+  {song:"大阪盆踊歌（堀江盆踊唄）", place:"堀江", muni:"大阪市西区", pref:"大阪府", lat:34.6720, lng:135.4870, acc:"area", cat:"盆踊り"},
+  {song:"淀川三十石船唄", place:"枚方・淀川", muni:"枚方市", pref:"大阪府", lat:34.8150, lng:135.6510, acc:"area", cat:"舟歌"},
+  {song:"地車囃子（だんじり囃子）", place:"岸和田城下", muni:"岸和田市", pref:"大阪府", lat:34.4600, lng:135.3710, acc:"area", cat:"祭り"},
+  {song:"千本搗餅搗唄", place:"水間寺", muni:"貝塚市", pref:"大阪府", lat:34.4050, lng:135.3850, acc:"area", cat:"労働歌"},
+  /* 徳島県 */
+  {song:"阿波踊り（よしこの節）", place:"徳島市中心部", muni:"徳島市", pref:"徳島県", lat:34.0700, lng:134.5550, acc:"area", cat:"盆踊り・祭り"},
+  {song:"せきぞろ（節季候）", place:"徳島市", muni:"徳島市", pref:"徳島県", lat:34.0660, lng:134.5600, acc:"area", cat:"民謡"},
+  {song:"徳島麦打唄", place:"吉野川流域", muni:"吉野川市", pref:"徳島県", lat:34.0660, lng:134.3580, acc:"area", cat:"労働歌"},
+  {song:"祖谷の粉ひき唄", place:"祖谷渓", muni:"三好市", pref:"徳島県", lat:33.9350, lng:133.8350, acc:"area", cat:"労働歌"},
+  {song:"祖谷甚句", place:"祖谷渓", muni:"三好市", pref:"徳島県", lat:33.9400, lng:133.8400, acc:"area", cat:"民謡"},
+  {song:"鳴門大漁節", place:"鳴門の海", muni:"鳴門市", pref:"徳島県", lat:34.1730, lng:134.6090, acc:"area", cat:"民謡"},
+  {song:"鳴門馬子唄ばやし", place:"鳴門市", muni:"鳴門市", pref:"徳島県", lat:34.1680, lng:134.6150, acc:"area", cat:"民謡"},
+  /* 三重県 */
+  {song:"伊勢音頭", place:"古市・川崎", muni:"伊勢市", pref:"三重県", lat:34.4870, lng:136.7090, acc:"area", cat:"民謡"},
+  {song:"お木曳木遣", place:"中島町・古市", muni:"伊勢市", pref:"三重県", lat:34.4900, lng:136.7150, acc:"area", cat:"神事歌"},
+  {song:"お蔭踊り", place:"宇治・おはらい町", muni:"伊勢市", pref:"三重県", lat:34.4550, lng:136.7280, acc:"area", cat:"盆踊り"},
+  {song:"尾鷲節", place:"尾鷲市街", muni:"尾鷲市", pref:"三重県", lat:34.0700, lng:136.1910, acc:"area", cat:"民謡"},
+  {song:"桑名の殿様", place:"桑名宿", muni:"桑名市", pref:"三重県", lat:35.0620, lng:136.6840, acc:"area", cat:"民謡"},
+  {song:"かんこ踊り（羯鼓踊）", place:"池山（野登寺）", muni:"亀山市", pref:"三重県", lat:34.8800, lng:136.4000, acc:"area", cat:"祭り・芸能"},
+  {song:"安乗の人形芝居", place:"安乗", muni:"志摩市", pref:"三重県", lat:34.3570, lng:136.9050, acc:"area", cat:"芝居・芸能"}
+];
+
+var DEMO_POS = { lat: 34.1285, lng: 135.1622, label: "和歌山県海南市下津（デモ位置）" };
+var DIRS16 = ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
+
+var state = {
+  pos: null,
+  isDemo: false,
+  rangeKm: 8,
+  selected: -1,
+  computed: []
+};
+
+function toRad(d){ return d * Math.PI / 180; }
+
+function haversineKm(lat1, lng1, lat2, lng2){
+  var R = 6371;
+  var dLat = toRad(lat2 - lat1);
+  var dLng = toRad(lng2 - lng1);
+  var a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+          Math.sin(dLng/2) * Math.sin(dLng/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function bearingDeg(lat1, lng1, lat2, lng2){
+  var y = Math.sin(toRad(lng2 - lng1)) * Math.cos(toRad(lat2));
+  var x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+          Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lng2 - lng1));
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+
+function dirName(deg){ return DIRS16[Math.round(deg / 22.5) % 16]; }
+
+function fmtDist(km){
+  if (km < 1) return Math.round(km * 1000) + " m";
+  if (km < 10) return km.toFixed(1) + " km";
+  return Math.round(km) + " km";
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function computeAll(){
+  state.computed = SPOTS.map(function(s, i){
+    var d = haversineKm(state.pos.lat, state.pos.lng, s.lat, s.lng);
+    var b = bearingDeg(state.pos.lat, state.pos.lng, s.lat, s.lng);
+    return { idx:i, song:s.song, place:s.place, muni:s.muni, pref:s.pref,
+             lat:s.lat, lng:s.lng, acc:s.acc, cat:s.cat, dist:d, bearing:b };
+  });
+  state.computed.sort(function(a, b){ return a.dist - b.dist; });
+}
+
+function displayOffsets(){
+  var groups = {};
+  state.computed.forEach(function(c){
+    var key = c.lat.toFixed(4) + "," + c.lng.toFixed(4);
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(c.idx);
+  });
+  var offsets = {};
+  Object.keys(groups).forEach(function(key){
+    var g = groups[key];
+    if (g.length === 1){ offsets[g[0]] = {dx:0, dy:0}; return; }
+    g.forEach(function(idx, k){
+      var ang = (k / g.length) * Math.PI * 2 - Math.PI / 2;
+      var r = 11;
+      offsets[idx] = { dx: Math.cos(ang) * r, dy: Math.sin(ang) * r };
+    });
+  });
+  return offsets;
+}
+
+function render(){
+  computeAll();
+  var offsets = displayOffsets();
+  var radar = document.getElementById("radar");
+  var blips = document.getElementById("blips");
+  blips.innerHTML = "";
+  var W = radar.clientWidth || 320;
+  var inCount = 0;
+
+  state.computed.forEach(function(c){
+    if (c.dist > state.rangeKm) return;
+    inCount++;
+    var frac = Math.min(c.dist / state.rangeKm, 1);
+    var rPx = frac * (W / 2 - 6);
+    var rad = toRad(c.bearing);
+    var x = W / 2 + Math.sin(rad) * rPx;
+    var y = W / 2 - Math.cos(rad) * rPx;
+    var off = offsets[c.idx] || {dx:0, dy:0};
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "blip" + (state.selected === c.idx ? " selected" : "");
+    btn.style.left = (x + off.dx) + "px";
+    btn.style.top = (y + off.dy) + "px";
+    btn.style.animationDelay = ((c.idx % 7) * 0.35) + "s";
+    btn.setAttribute("aria-label", c.song + "、" + fmtDist(c.dist) + "、" + dirName(c.bearing));
+    btn.addEventListener("click", function(){ selectSpot(c.idx, false); });
+    blips.appendChild(btn);
+  });
+
+  document.getElementById("inCount").textContent = inCount;
+  document.getElementById("rangeLabel").textContent =
+    state.rangeKm === 32 ? "32 km（8里）" : state.rangeKm + " km";
+
+  var list = document.getElementById("spotList");
+  list.innerHTML = "";
+  state.computed.forEach(function(c){
+    var inRange = c.dist <= state.rangeKm;
+    var li = document.createElement("li");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "spot-btn" + (inRange ? "" : " out") + (state.selected === c.idx ? " selected" : "");
+    btn.innerHTML =
+      '<span class="spot-main">' +
+        '<span class="spot-song">' + esc(c.song) + '</span>' +
+        '<span class="spot-sub">' + esc(c.place) + ' ・ ' + esc(c.muni) + '（' + esc(c.pref) + '）</span>' +
+      '</span>' +
+      '<span class="range-badge">' + (inRange ? "範囲内" : "範囲外") + '</span>' +
+      '<span class="spot-dist"><span class="d mono">' + fmtDist(c.dist) + '</span>' +
+      '<span class="b">' + dirName(c.bearing) + ' ' + Math.round(c.bearing) + '°</span></span>';
+    btn.addEventListener("click", function(){ selectSpot(c.idx, true); });
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+  document.getElementById("listCount").textContent =
+    "範囲内 " + inCount + " 件 ／ 全36件";
+
+  if (state.selected >= 0) renderDetail();
+}
+
+function renderDetail(){
+  var c = null;
+  for (var i = 0; i < state.computed.length; i++){
+    if (state.computed[i].idx === state.selected){ c = state.computed[i]; break; }
+  }
+  if (!c) return;
+  var box = document.getElementById("detail");
+  box.className = "detail";
+  box.innerHTML =
+    '<p class="song"><span class="tag">' + esc(c.cat) + '</span>' +
+    '<span class="tag ' + (c.acc === "area" ? "acc-area" : "") + '">' +
+      (c.acc === "area" ? "座標：概略" : "座標：特定済") + '</span>' + esc(c.song) + '</p>' +
+    '<p class="place">' + esc(c.place) + ' ― ' + esc(c.muni) + '（' + esc(c.pref) + '）</p>' +
+    '<div class="detail-grid">' +
+      '<div class="cell"><div class="k">距離</div><div class="v"><span class="mono">' + fmtDist(c.dist) + '</span></div></div>' +
+      '<div class="cell"><div class="k">方角</div><div class="v">' + dirName(c.bearing) + ' <span class="mono">' + Math.round(c.bearing) + '°</span></div></div>' +
+      '<div class="cell"><div class="k">緯度</div><div class="v mono">' + c.lat.toFixed(4) + '</div></div>' +
+      '<div class="cell"><div class="k">経度</div><div class="v mono">' + c.lng.toFixed(4) + '</div></div>' +
+    '</div>';
+}
+
+function selectSpot(idx, scroll){
+  state.selected = idx;
+  render();
+  if (scroll){
+    var box = document.getElementById("detail");
+    box.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+}
+
+function setStatus(){
+  var box = document.getElementById("statusBox");
+  var text = document.getElementById("statusText");
+  var coords = document.getElementById("statusCoords");
+  if (!state.pos){
+    text.innerHTML = "<strong>現在地を取得中…</strong>";
+    coords.textContent = "";
+    return;
+  }
+  coords.textContent = "LAT " + state.pos.lat.toFixed(4) + " / LNG " + state.pos.lng.toFixed(4);
+  if (state.isDemo){
+    box.classList.add("demo");
+    text.innerHTML = "<strong>デモ位置で表示中</strong> ― " + esc(DEMO_POS.label) + " を現在地として表示しています。";
+  } else {
+    box.classList.remove("demo");
+    text.innerHTML = "<strong>現在地を取得しました</strong> ― GPSの位置から探知しています。";
+  }
+}
+
+function usePosition(lat, lng, isDemo){
+  state.pos = { lat: lat, lng: lng };
+  state.isDemo = isDemo;
+  setStatus();
+  render();
+}
+
+function requestLocation(){
+  var btn = document.getElementById("gpsBtn");
+  btn.disabled = true;
+  btn.textContent = "取得中…";
+  function done(){ btn.disabled = false; btn.textContent = "現在地を再取得"; }
+  if (!("geolocation" in navigator)){
+    usePosition(DEMO_POS.lat, DEMO_POS.lng, true);
+    done();
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    function(p){ usePosition(p.coords.latitude, p.coords.longitude, false); done(); },
+    function(){ usePosition(DEMO_POS.lat, DEMO_POS.lng, true); done(); },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  );
+}
+
+document.querySelectorAll(".seg button").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll(".seg button").forEach(function(x){
+      x.setAttribute("aria-pressed", "false");
+    });
+    b.setAttribute("aria-pressed", "true");
+    state.rangeKm = parseInt(b.getAttribute("data-range"), 10);
+    render();
+  });
+});
+document.getElementById("gpsBtn").addEventListener("click", requestLocation);
+
+var resizeTimer = null;
+window.addEventListener("resize", function(){
+  if (!state.pos) return;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(render, 150);
+});
+
+/* ================= 音のみナビ =================
+   仕様：
+   - 対象は「選択中のスポット」、未選択なら最寄りスポット。
+   - 距離 → ピング間隔と音程：近いほど速く・高く。
+       間隔(ms) = clamp(140 + 距離m × 0.85, 140, 2000)
+       音程(Hz) = 520 + 980 × (1 - min(距離m, 2000) / 2000)  → 遠い 520Hz / 近い 1500Hz
+   - 方角 → ステレオパン：pan = sin(相対方位角)。左にあれば左、右にあれば右。
+       相対方位 = スポット方位 - 端末の向き(heading)。heading が取れない場合は北基準。
+   - 位置は watchPosition で継続更新。画面は全画面・最小表示（黒）。 */
+var anav = {
+  on: false, ctx: null, timer: null, watchId: null,
+  heading: null, wakeLock: null
+};
+
+function anavTarget(){
+  if (!state.computed.length) return null;
+  if (state.selected >= 0){
+    for (var i = 0; i < state.computed.length; i++){
+      if (state.computed[i].idx === state.selected) return state.computed[i];
+    }
+  }
+  return state.computed[0]; /* computeAll で近い順にソート済み */
+}
+
+function anavPingParams(distM){
+  var interval = Math.max(140, Math.min(2000, 140 + distM * 0.85));
+  var freq = 520 + 980 * (1 - Math.min(distM, 2000) / 2000);
+  return { interval: interval, freq: freq };
+}
+
+function anavPlayPing(freq, pan){
+  if (!anav.ctx) return;
+  var t = anav.ctx.currentTime;
+  var osc = anav.ctx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.value = freq;
+  var g = anav.ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.5, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+  var node = g;
+  if (anav.ctx.createStereoPanner){
+    var p = anav.ctx.createStereoPanner();
+    p.pan.value = Math.max(-1, Math.min(1, pan));
+    osc.connect(g); g.connect(p); node = p;
+  } else {
+    osc.connect(g);
+  }
+  node.connect(anav.ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.32);
+  var pulse = document.getElementById("anPulse");
+  pulse.classList.add("hit");
+  setTimeout(function(){ pulse.classList.remove("hit"); }, 120);
+}
+
+function anavTick(){
+  if (!anav.on) return;
+  if (!state.pos){ anav.timer = setTimeout(anavTick, 800); return; }
+  computeAll();
+  var c = anavTarget();
+  if (!c){ anav.timer = setTimeout(anavTick, 800); return; }
+  var distM = c.dist * 1000;
+  var rel = c.bearing - (anav.heading != null ? anav.heading : 0);
+  var pan = Math.sin(toRad(rel));
+  var params = anavPingParams(distM);
+
+  document.getElementById("anSong").textContent = c.song;
+  document.getElementById("anPlace").textContent = c.place + " ― " + c.muni + "（" + c.pref + "）";
+  document.getElementById("anDist").textContent = fmtDist(c.dist);
+  document.getElementById("anDir").textContent =
+    dirName(((rel % 360) + 360) % 360) + " のほう" + (distM <= 30 ? " ― もうすぐ到着！" : "");
+
+  anavPlayPing(params.freq, pan);
+  anav.timer = setTimeout(anavTick, params.interval);
+}
+
+function anavOnOrientation(e){
+  var h = null;
+  if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
+  else if (e.absolute && typeof e.alpha === "number") h = (360 - e.alpha) % 360;
+  else if (typeof e.alpha === "number") h = (360 - e.alpha) % 360;
+  if (h != null) anav.heading = h;
+}
+
+function anavStart(){
+  if (!state.pos) usePosition(DEMO_POS.lat, DEMO_POS.lng, true);
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC){ alert("この端末では音声（Web Audio）が使えません。"); return; }
+  if (!anav.ctx) anav.ctx = new AC();
+  if (anav.ctx.state === "suspended") anav.ctx.resume();
+  anav.on = true;
+  document.getElementById("audioNav").classList.add("on");
+
+  /* 向きの取得（iOS は許可が必要な場合がある。取れなければ北基準で続行） */
+  function listen(){ window.addEventListener("deviceorientation", anavOnOrientation, true); }
+  if (typeof DeviceOrientationEvent !== "undefined" &&
+      typeof DeviceOrientationEvent.requestPermission === "function"){
+    DeviceOrientationEvent.requestPermission().then(function(r){
+      if (r === "granted") listen();
+    }).catch(function(){});
+  } else {
+    listen();
+  }
+
+  /* 歩行に合わせて位置を継続更新 */
+  if ("geolocation" in navigator){
+    anav.watchId = navigator.geolocation.watchPosition(
+      function(p){
+        state.pos = { lat: p.coords.latitude, lng: p.coords.longitude };
+        state.isDemo = false;
+        setStatus(); render();
+      },
+      function(){},
+      { enableHighAccuracy: true, maximumAge: 5000 }
+    );
+  }
+
+  /* 画面を消さない（取れなければ無視） */
+  if (navigator.wakeLock && navigator.wakeLock.request){
+    navigator.wakeLock.request("screen").then(function(wl){ anav.wakeLock = wl; }).catch(function(){});
+  }
+
+  anavTick();
+}
+
+function anavStop(){
+  anav.on = false;
+  if (anav.timer){ clearTimeout(anav.timer); anav.timer = null; }
+  if (anav.watchId != null && "geolocation" in navigator){
+    navigator.geolocation.clearWatch(anav.watchId);
+    anav.watchId = null;
+  }
+  window.removeEventListener("deviceorientation", anavOnOrientation, true);
+  if (anav.wakeLock){ try { anav.wakeLock.release(); } catch(e){} anav.wakeLock = null; }
+  document.getElementById("audioNav").classList.remove("on");
+}
+
+document.getElementById("audioBtn").addEventListener("click", anavStart);
+document.getElementById("anStop").addEventListener("click", anavStop);
+
+/* 初期表示：まずデモ位置で描いてから実GPSを試す */
+usePosition(DEMO_POS.lat, DEMO_POS.lng, true);
+document.getElementById("statusText").innerHTML =
+  "<strong>現在地を取得中…</strong> ― 取れない場合はデモ位置（海南市下津）で表示します。";
+requestLocation();
+</script>
+</body>
+</html>
