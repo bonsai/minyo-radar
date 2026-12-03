@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>民謡レーダー（公式） ― bonsai/minyo-radar</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; background: #0a1410; color: #e8f5ee; line-height: 1.7; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 28px; margin: 8px 0 4px; letter-spacing: .05em; }
+  .official { display: inline-block; background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; border-radius: 999px; padding: 2px 12px; font-size: 13px; margin-bottom: 8px; }
+  .sub { color: #a7c4b5; font-size: 14px; margin: 0 0 20px; }
+  section { background: #101f18; border: 1px solid #1e3a2a; border-radius: 12px; padding: 16px; margin: 16px 0; }
+  h2 { font-size: 18px; margin: 0 0 10px; color: #86efac; }
+  p { margin: 8px 0; font-size: 15px; }
+  .app-link { display: block; text-align: center; background: #16a34a; color: #fff; font-size: 20px; font-weight: bold; text-decoration: none; border-radius: 12px; padding: 18px 12px; margin: 8px 0 4px; }
+  .app-link:active { background: #15803d; }
+  video { width: 100%; border-radius: 8px; background: #000; margin: 6px 0 2px; }
+  .cap { font-size: 13px; color: #a7c4b5; margin: 2px 0 12px; }
+  a { color: #7dd3fc; }
+  ul { margin: 8px 0; padding-left: 20px; font-size: 15px; }
+  .note { font-size: 13px; color: #a7c4b5; }
+  footer { margin-top: 24px; font-size: 13px; color: #6b8a7a; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="official">公式ページ</span>
+  <h1>民謡レーダー</h1>
+  <p class="sub">位置情報をもとに、近くの民謡スポットをレーダー表示で探すアプリ。民謡レーダーの正本はこの repo（bonsai/minyo-radar）です。オープン民謡プロジェクト（ハブ＝bonsai/open-minyo）の配下にあります。</p>
+
+  <section>
+    <h2>レーダーアプリ（メイン）</h2>
+    <p>民謡レーダーのメインは<strong>レーダー表示のアプリ</strong>です。近づくとスポットがレーダーの輪の中に映ってきます。</p>
+    <a class="app-link" href="app.html">📡 レーダーを開く</a>
+    <p class="note">※ 位置情報の許可が必要です（HTTPS で開いてください）。</p>
+  </section>
+
+  <section>
+    <h2>動画</h2>
+    <p>民謡レーダー 15秒ナレーション</p>
+    <video controls playsinline preload="metadata" src="cm/radar-narration-15s.mp4"></video>
+    <p class="cap">「民謡レーダー。近くの民謡スポットを探して、音声案内で歩けるアプリ。近づくと、土地の歌が聞こえてくる。歌は土地の記憶。徒歩ロジーで、まちを聴こう。」</p>
+    <p>スカウター紹介動画（30秒）</p>
+    <video controls playsinline preload="metadata" src="cm/scouter-promo-30s.mp4"></video>
+    <p class="cap">スカウター（音のみナビ）の紹介動画。スカウターの正本は街道民謡（bonsai/kaidou-minyou）の音声ナビ「迷っていいとも！」側にあります（下記「音声との分離」参照）。</p>
+  </section>
+
+  <section>
+    <h2>音声との完全分離</h2>
+    <p>民謡レーダー（レーダー表示）と音声ナビ（ボイスナビ）は、<strong>repo ごと完全に分離</strong>しています。音声UIはこの repo には混ぜません。</p>
+    <ul>
+      <li><strong>レーダー表示</strong> ＝ この repo（bonsai/minyo-radar）… 全国展開のレーダーアプリ</li>
+      <li><strong>音声ナビ「迷っていいとも！」</strong> ＝ bonsai/kaidou-minyou の <a href="https://bonsai.github.io/kaidou-minyou/voice-navi.html">voice-navi.html</a>（街道民謡・当面は奈良のみ、画面を見ずに音だけで案内）</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>関連リンク</h2>
+    <ul>
+      <li>ハブ（オープン民謡）: <a href="https://github.com/bonsai/open-minyo">bonsai/open-minyo</a></li>
+      <li>街道民謡（スポットデータの正本・音声ナビ）: <a href="https://github.com/bonsai/kaidou-minyou">bonsai/kaidou-minyou</a></li>
+      <li>曲と動き（全国制覇・ボーンデータ）: <a href="https://github.com/bonsai/zenkoku-seiha">bonsai/zenkoku-seiha</a></li>
+      <li>この repo: <a href="https://github.com/bonsai/minyo-radar">bonsai/minyo-radar</a></li>
+    </ul>
+  </section>
+
+  <footer>民謡レーダー ― オープン民謡プロジェクト</footer>
+</div>
+</body>
+</html>
