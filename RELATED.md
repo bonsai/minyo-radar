@@ -1,12 +1,13 @@
 # 関連repo（疎結合連携）
 
-この repo は民謡まわりの4+1 repo のひとつです。コードは import し合わず、共有するのは契約（キーと参照形式）とリンクだけです。登録簿と共有契約の正本は bonsai/neo-minyo-land の `docs/repo-map.json`。
+この repo は民謡まわりの repo 群のひとつです。コードは import し合わず、共有するのは契約（キーと参照形式）とリンクだけです。登録簿と共有契約の正本は、全体のハブである bonsai/open-minyo の `docs/repo-map.json`（2026-12-01 に bonsai/neo-minyo-land から移転）。
 
 | repo | 役割 |
 |---|---|
-| bonsai/neo-minyo-land | ハブ ― 全体の台帳・登録簿 |
+| bonsai/open-minyo | ハブ ― 全体の傘・登録簿と共有契約の正本 |
+| bonsai/neo-minyo-land | デプロイ特化 ― ツールと公開物の実働置き場 |
 | bonsai/kaidou-minyou | 場所 ― 街道・スポットのデータ正本 |
-| bonsai/minyo-radar | アプリ ― 民謡レーダー本体（この repo、2026-12-01 に kaidou-minyou から分離） |
+| bonsai/minyo-radar | アプリ ― 民謡レーダー本体（公式。この repo、2026-12-01 に kaidou-minyou から分離） |
 | bonsai/zenkoku-seiha | 曲と動き ― プレイリスト・音源・ボーンデータ |
 | bonsai/min-yoh-abc | 出版 ― ZINE MIN'YO ABC monorepo |
 

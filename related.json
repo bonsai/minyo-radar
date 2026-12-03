@@ -1,13 +1,1 @@
-{
-  "repo": "bonsai/minyo-radar",
-  "role": "アプリ ― 民謡レーダー本体（2026-12-01にkaidou-minyouから分離）",
-  "registry": "neo-minyo-land:docs/repo-map.json",
-  "links": [
-    {"repo": "bonsai/kaidou-minyou", "relation": "スポットデータの正本を参照する", "url": "https://github.com/bonsai/kaidou-minyou"},
-    {"repo": "bonsai/neo-minyo-land", "relation": "ハブ・登録簿", "url": "https://github.com/bonsai/neo-minyo-land"},
-    {"repo": "bonsai/zenkoku-seiha", "relation": "曲と動き（ボーンデータ）", "url": "https://github.com/bonsai/zenkoku-seiha"},
-    {"repo": "bonsai/min-yoh-abc", "relation": "出版", "url": "https://github.com/bonsai/min-yoh-abc"}
-  ],
-  "shared_keys": ["JIS都道府県コード", "<repo名>:<IDまたはパス> 形式の相互参照"],
-  "data_policy": "スポットデータは複製せず kaidou-minyou の data/*.json を参照する"
-}
+{"data_policy":"スポットデータは複製せず kaidou-minyou の data/*.json を参照する","links":[{"relation":"ハブ・登録簿（全体の傘）","repo":"bonsai/open-minyo","url":"https://github.com/bonsai/open-minyo"},{"relation":"スポットデータの正本を参照する","repo":"bonsai/kaidou-minyou","url":"https://github.com/bonsai/kaidou-minyou"},{"relation":"デプロイ特化","repo":"bonsai/neo-minyo-land","url":"https://github.com/bonsai/neo-minyo-land"},{"relation":"曲と動き（ボーンデータ）","repo":"bonsai/zenkoku-seiha","url":"https://github.com/bonsai/zenkoku-seiha"},{"relation":"出版","repo":"bonsai/min-yoh-abc","url":"https://github.com/bonsai/min-yoh-abc"}],"registry":"open-minyo:docs/repo-map.json","repo":"bonsai/minyo-radar","role":"アプリ ― 民謡レーダー本体（公式。2026-12-01にkaidou-minyouから分離）","shared_keys":["JIS都道府県コード","<repo名>:<IDまたはパス> 形式の相互参照"]}
