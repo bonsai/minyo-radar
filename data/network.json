@@ -1,0 +1,1335 @@
+{
+ "schema": 2,
+ "nodes": [
+  {
+   "id": "mie-iseondo",
+   "song": "伊勢音頭",
+   "place": "古市・川崎",
+   "muni": "伊勢市",
+   "pref": "三重",
+   "lat": 34.487,
+   "lng": 136.709,
+   "cat": "民謡",
+   "kaidou": "参宮街道（東海道〜伊勢）",
+   "degree": 2
+  },
+  {
+   "id": "mie-okibiki",
+   "song": "お木曳木遣",
+   "place": "中島町・古市",
+   "muni": "伊勢市",
+   "pref": "三重",
+   "lat": 34.49,
+   "lng": 136.715,
+   "cat": "神事歌",
+   "kaidou": "参宮街道（東海道〜伊勢）",
+   "degree": 5
+  },
+  {
+   "id": "mie-okage",
+   "song": "お蔭踊り",
+   "place": "宇治・おはらい町",
+   "muni": "伊勢市",
+   "pref": "三重",
+   "lat": 34.455,
+   "lng": 136.728,
+   "cat": "盆踊り",
+   "kaidou": "参宮街道（東海道〜伊勢）",
+   "degree": 3
+  },
+  {
+   "id": "mie-owase",
+   "song": "尾鷲節",
+   "place": "尾鷲市街",
+   "muni": "尾鷲市",
+   "pref": "三重",
+   "lat": 34.07,
+   "lng": 136.191,
+   "cat": "民謡",
+   "kaidou": "熊野古道・伊勢路と志摩",
+   "degree": 3
+  },
+  {
+   "id": "mie-kuwana",
+   "song": "桑名の殿様",
+   "place": "桑名宿",
+   "muni": "桑名市",
+   "pref": "三重",
+   "lat": 35.062,
+   "lng": 136.684,
+   "cat": "民謡",
+   "kaidou": "参宮街道（東海道〜伊勢）",
+   "degree": 2
+  },
+  {
+   "id": "mie-kanko",
+   "song": "かんこ踊り（羯鼓踊）",
+   "place": "池山（野登寺）",
+   "muni": "亀山市",
+   "pref": "三重",
+   "lat": 34.88,
+   "lng": 136.4,
+   "cat": "祭り・芸能",
+   "kaidou": "参宮街道（東海道〜伊勢）",
+   "degree": 3
+  },
+  {
+   "id": "mie-anori",
+   "song": "安乗の人形芝居",
+   "place": "安乗",
+   "muni": "志摩市",
+   "pref": "三重",
+   "lat": 34.357,
+   "lng": 136.905,
+   "cat": "芝居・芸能",
+   "kaidou": "熊野古道・伊勢路と志摩",
+   "degree": 1
+  },
+  {
+   "id": "nara-otaue",
+   "song": "御田植歌",
+   "place": "春日大社",
+   "muni": "奈良市",
+   "pref": "奈良",
+   "lat": 34.6813,
+   "lng": 135.8485,
+   "cat": "神事歌",
+   "kaidou": "奈良街道（上街道）",
+   "degree": 5
+  },
+  {
+   "id": "nara-asafu",
+   "song": "麻布晒し唄",
+   "place": "柳生",
+   "muni": "奈良市柳生町",
+   "pref": "奈良",
+   "lat": 34.7319,
+   "lng": 135.9028,
+   "cat": "労働歌",
+   "kaidou": "柳生街道",
+   "degree": 2
+  },
+  {
+   "id": "nara-okage",
+   "song": "お蔭踊",
+   "place": "柳生",
+   "muni": "奈良市柳生町",
+   "pref": "奈良",
+   "lat": 34.7319,
+   "lng": 135.9028,
+   "cat": "踊り",
+   "kaidou": "柳生街道",
+   "degree": 3
+  },
+  {
+   "id": "nara-miwa-somen",
+   "song": "三輪素麺掛け唄",
+   "place": "三輪",
+   "muni": "桜井市",
+   "pref": "奈良",
+   "lat": 34.5258,
+   "lng": 135.848,
+   "cat": "労働歌",
+   "kaidou": "山の辺の道",
+   "degree": 0
+  },
+  {
+   "id": "nara-kingyo",
+   "song": "金魚音頭",
+   "place": "大和郡山",
+   "muni": "大和郡山市",
+   "pref": "奈良",
+   "lat": 34.6451,
+   "lng": 135.7667,
+   "cat": "盆踊り",
+   "kaidou": "郡山城下",
+   "degree": 1
+  },
+  {
+   "id": "nara-yoshino-kobiki",
+   "song": "吉野木挽唄",
+   "place": "吉野",
+   "muni": "吉野郡吉野町",
+   "pref": "奈良",
+   "lat": 34.4221,
+   "lng": 135.9374,
+   "cat": "労働歌",
+   "kaidou": "吉野路",
+   "degree": 2
+  },
+  {
+   "id": "nara-yoshino-ikada",
+   "song": "吉野筏流し歌",
+   "place": "吉野川",
+   "muni": "吉野郡吉野町",
+   "pref": "奈良",
+   "lat": 34.4221,
+   "lng": 135.9374,
+   "cat": "労働歌",
+   "kaidou": "吉野路",
+   "degree": 4
+  },
+  {
+   "id": "nara-chabatake",
+   "song": "茶摘み唄",
+   "place": "大和高原（都祁）",
+   "muni": "奈良市都祁",
+   "pref": "奈良",
+   "lat": 34.6056,
+   "lng": 135.9547,
+   "cat": "労働歌",
+   "kaidou": "伊勢街道",
+   "degree": 1
+  },
+  {
+   "id": "osaka-kawachi",
+   "song": "河内音頭",
+   "place": "常光寺",
+   "muni": "八尾市",
+   "pref": "大阪",
+   "lat": 34.617,
+   "lng": 135.6,
+   "cat": "盆踊り",
+   "kaidou": "河内の音頭系譜",
+   "degree": 2
+  },
+  {
+   "id": "osaka-katano",
+   "song": "交野節",
+   "place": "交野市星田・私市",
+   "muni": "交野市",
+   "pref": "大阪",
+   "lat": 34.788,
+   "lng": 135.676,
+   "cat": "盆踊り",
+   "kaidou": "京街道・淀川",
+   "degree": 3
+  },
+  {
+   "id": "osaka-sumiyoshi",
+   "song": "住吉踊り",
+   "place": "住吉大社",
+   "muni": "大阪市住吉区",
+   "pref": "大阪",
+   "lat": 34.612,
+   "lng": 135.493,
+   "cat": "祭り・芸能",
+   "kaidou": "紀州街道・泉州",
+   "degree": 4
+  },
+  {
+   "id": "osaka-horie",
+   "song": "大阪盆踊歌（堀江盆踊唄）",
+   "place": "堀江",
+   "muni": "大阪市西区",
+   "pref": "大阪",
+   "lat": 34.672,
+   "lng": 135.487,
+   "cat": "盆踊り",
+   "kaidou": "京街道・淀川",
+   "degree": 2
+  },
+  {
+   "id": "osaka-sanjikkoku",
+   "song": "淀川三十石船唄",
+   "place": "枚方・淀川",
+   "muni": "枚方市",
+   "pref": "大阪",
+   "lat": 34.815,
+   "lng": 135.651,
+   "cat": "舟歌",
+   "kaidou": "京街道・淀川",
+   "degree": 3
+  },
+  {
+   "id": "osaka-danjiri",
+   "song": "地車囃子（だんじり囃子）",
+   "place": "岸和田城下",
+   "muni": "岸和田市",
+   "pref": "大阪",
+   "lat": 34.46,
+   "lng": 135.371,
+   "cat": "祭り",
+   "kaidou": "紀州街道・泉州",
+   "degree": 2
+  },
+  {
+   "id": "osaka-senbon",
+   "song": "千本搗餅搗唄",
+   "place": "水間寺",
+   "muni": "貝塚市",
+   "pref": "大阪",
+   "lat": 34.405,
+   "lng": 135.385,
+   "cat": "労働歌",
+   "kaidou": "紀州街道・泉州",
+   "degree": 1
+  },
+  {
+   "id": "tokushima-awaodori",
+   "song": "阿波踊り（よしこの節）",
+   "place": "徳島市中心部",
+   "muni": "徳島市",
+   "pref": "徳島",
+   "lat": 34.07,
+   "lng": 134.555,
+   "cat": "盆踊り・祭り",
+   "kaidou": "阿波の玄関口・吉野川下流",
+   "degree": 4
+  },
+  {
+   "id": "tokushima-sekizoro",
+   "song": "せきぞろ（節季候）",
+   "place": "徳島市",
+   "muni": "徳島市",
+   "pref": "徳島",
+   "lat": 34.066,
+   "lng": 134.56,
+   "cat": "民謡",
+   "kaidou": "阿波の玄関口・吉野川下流",
+   "degree": 2
+  },
+  {
+   "id": "tokushima-mugiuchi",
+   "song": "徳島麦打唄",
+   "place": "吉野川流域",
+   "muni": "吉野川市",
+   "pref": "徳島",
+   "lat": 34.066,
+   "lng": 134.358,
+   "cat": "労働歌",
+   "kaidou": "阿波の玄関口・吉野川下流",
+   "degree": 4
+  },
+  {
+   "id": "tokushima-iya-konahiki",
+   "song": "祖谷の粉ひき唄",
+   "place": "祖谷渓",
+   "muni": "三好市",
+   "pref": "徳島",
+   "lat": 33.935,
+   "lng": 133.835,
+   "cat": "労働歌",
+   "kaidou": "祖谷路",
+   "degree": 2
+  },
+  {
+   "id": "tokushima-iya-jinku",
+   "song": "祖谷甚句",
+   "place": "祖谷渓",
+   "muni": "三好市",
+   "pref": "徳島",
+   "lat": 33.94,
+   "lng": 133.84,
+   "cat": "民謡",
+   "kaidou": "祖谷路",
+   "degree": 1
+  },
+  {
+   "id": "tokushima-naruto-tairyo",
+   "song": "鳴門大漁節",
+   "place": "鳴門の海",
+   "muni": "鳴門市",
+   "pref": "徳島",
+   "lat": 34.173,
+   "lng": 134.609,
+   "cat": "民謡",
+   "kaidou": "阿波の玄関口・吉野川下流",
+   "degree": 3
+  },
+  {
+   "id": "tokushima-naruto-umago",
+   "song": "鳴門馬子唄ばやし",
+   "place": "鳴門市",
+   "muni": "鳴門市",
+   "pref": "徳島",
+   "lat": 34.168,
+   "lng": 134.615,
+   "cat": "民謡",
+   "kaidou": "阿波の玄関口・吉野川下流",
+   "degree": 2
+  },
+  {
+   "id": "wakayama-kushimoto",
+   "song": "串本節",
+   "place": "串本町",
+   "muni": "東牟婁郡串本町",
+   "pref": "和歌山",
+   "lat": 33.4858,
+   "lng": 135.7869,
+   "cat": "民謡",
+   "kaidou": "熊野古道",
+   "degree": 2
+  },
+  {
+   "id": "wakayama-katsuura",
+   "song": "勝浦節",
+   "place": "那智勝浦町",
+   "muni": "東牟婁郡那智勝浦町",
+   "pref": "和歌山",
+   "lat": 33.6259,
+   "lng": 135.9411,
+   "cat": "民謡",
+   "kaidou": "熊野古道",
+   "degree": 3
+  },
+  {
+   "id": "wakayama-mikan",
+   "song": "みかん摘み唄",
+   "place": "有田",
+   "muni": "有田市",
+   "pref": "和歌山",
+   "lat": 34.0831,
+   "lng": 135.1276,
+   "cat": "労働歌",
+   "kaidou": "紀伊路",
+   "degree": 2
+  },
+  {
+   "id": "wakayama-nachi-dengaku",
+   "song": "那智の田楽",
+   "place": "熊野那智大社",
+   "muni": "東牟婁郡那智勝浦町",
+   "pref": "和歌山",
+   "lat": 33.6259,
+   "lng": 135.9411,
+   "cat": "祭り・芸能",
+   "kaidou": "熊野古道",
+   "degree": 3
+  },
+  {
+   "id": "wakayama-kouchi",
+   "song": "河内祭の御舟行事",
+   "place": "古座川",
+   "muni": "東牟婁郡古座川町",
+   "pref": "和歌山",
+   "lat": 33.5317,
+   "lng": 135.8146,
+   "cat": "祭り",
+   "kaidou": "熊野古道",
+   "degree": 3
+  },
+  {
+   "id": "wakayama-okubo-jitsuki",
+   "song": "大窪の地搗唄",
+   "place": "下津町大窪",
+   "muni": "海南市下津町大窪",
+   "pref": "和歌山",
+   "lat": 34.13,
+   "lng": 135.17,
+   "cat": "民謡",
+   "kaidou": "紀伊路",
+   "degree": 1
+  },
+  {
+   "id": "wakayama-kumanogawa-ikada",
+   "song": "熊野川筏節",
+   "place": "熊野川町",
+   "muni": "新宮市熊野川町",
+   "pref": "和歌山",
+   "lat": 33.83,
+   "lng": 135.97,
+   "cat": "民謡",
+   "kaidou": "熊野古道",
+   "degree": 4
+  }
+ ],
+ "edges": [
+  {
+   "a": "mie-iseondo",
+   "b": "mie-okibiki",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道",
+    "系譜",
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「参宮街道（東海道〜伊勢）」で一致（data/mie.json／data/mie.json）",
+     "confidence": 0.85
+    },
+    {
+     "category": "系譜",
+     "evidence": "mie.json お木曳木遣の note：Wikipedia「松前木遣」に伊勢神宮のお木曳木遣の歌詞・伝承が詳述。木遣りが音頭の源流",
+     "confidence": 0.85
+    },
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 0.6km（伊勢音頭 34.487,136.709 ⇔ お木曳木遣 34.49,136.715）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "mie-iseondo",
+   "b": "mie-okage",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道",
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「参宮街道（東海道〜伊勢）」で一致（data/mie.json／data/mie.json）",
+     "confidence": 0.85
+    },
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 4.0km（伊勢音頭 34.487,136.709 ⇔ お蔭踊り 34.455,136.728）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "mie-okage",
+   "b": "mie-okibiki",
+   "category": "地理近接",
+   "confidence": 0.55,
+   "types": [
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 4.1km（お木曳木遣 34.49,136.715 ⇔ お蔭踊り 34.455,136.728）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "nara-asafu",
+   "b": "nara-otaue",
+   "category": "地理近接",
+   "confidence": 0.55,
+   "types": [
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 7.5km（御田植歌 34.6813,135.8485 ⇔ 麻布晒し唄 34.7319,135.9028）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "nara-okage",
+   "b": "nara-otaue",
+   "category": "地理近接",
+   "confidence": 0.55,
+   "types": [
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 7.5km（御田植歌 34.6813,135.8485 ⇔ お蔭踊 34.7319,135.9028）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "nara-kingyo",
+   "b": "nara-otaue",
+   "category": "地理近接",
+   "confidence": 0.55,
+   "types": [
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 8.5km（御田植歌 34.6813,135.8485 ⇔ 金魚音頭 34.6451,135.7667）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "nara-asafu",
+   "b": "nara-okage",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道",
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「柳生街道」で一致（data/nara.json／data/nara.json）",
+     "confidence": 0.85
+    },
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 0.0km（麻布晒し唄 34.7319,135.9028 ⇔ お蔭踊 34.7319,135.9028）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "nara-yoshino-ikada",
+   "b": "nara-yoshino-kobiki",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道",
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「吉野路」で一致（data/nara.json／data/nara.json）",
+     "confidence": 0.85
+    },
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 0.0km（吉野木挽唄 34.4221,135.9374 ⇔ 吉野筏流し歌 34.4221,135.9374）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "osaka-kawachi",
+   "b": "osaka-sumiyoshi",
+   "category": "地理近接",
+   "confidence": 0.55,
+   "types": [
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 9.8km（河内音頭 34.617,135.6 ⇔ 住吉踊り 34.612,135.493）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "osaka-katano",
+   "b": "osaka-sanjikkoku",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道",
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「京街道・淀川」で一致（data/osaka.json／data/osaka.json）",
+     "confidence": 0.85
+    },
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 3.8km（交野節 34.788,135.676 ⇔ 淀川三十石船唄 34.815,135.651）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "osaka-horie",
+   "b": "osaka-sumiyoshi",
+   "category": "地理近接",
+   "confidence": 0.55,
+   "types": [
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 6.7km（住吉踊り 34.612,135.493 ⇔ 大阪盆踊歌（堀江盆踊唄） 34.672,135.487）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "osaka-danjiri",
+   "b": "osaka-senbon",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道",
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「紀州街道・泉州」で一致（data/osaka.json／data/osaka.json）",
+     "confidence": 0.85
+    },
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 6.2km（地車囃子（だんじり囃子） 34.46,135.371 ⇔ 千本搗餅搗唄 34.405,135.385）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "tokushima-awaodori",
+   "b": "tokushima-sekizoro",
+   "category": "地理近接",
+   "confidence": 0.55,
+   "types": [
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 0.6km（阿波踊り（よしこの節） 34.07,134.555 ⇔ せきぞろ（節季候） 34.066,134.56）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "tokushima-iya-jinku",
+   "b": "tokushima-iya-konahiki",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道",
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「祖谷路」で一致（data/tokushima.json／data/tokushima.json）",
+     "confidence": 0.85
+    },
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 0.7km（祖谷の粉ひき唄 33.935,133.835 ⇔ 祖谷甚句 33.94,133.84）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "tokushima-naruto-tairyo",
+   "b": "tokushima-naruto-umago",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道",
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「阿波の玄関口・吉野川下流」で一致（data/tokushima.json／data/tokushima.json）",
+     "confidence": 0.85
+    },
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 0.8km（鳴門大漁節 34.173,134.609 ⇔ 鳴門馬子唄ばやし 34.168,134.615）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "wakayama-kouchi",
+   "b": "wakayama-kushimoto",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道",
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「熊野古道」で一致（data/wakayama.json／data/wakayama.json）",
+     "confidence": 0.85
+    },
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 5.7km（串本節 33.4858,135.7869 ⇔ 河内祭の御舟行事 33.5317,135.8146）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "wakayama-katsuura",
+   "b": "wakayama-nachi-dengaku",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道",
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「熊野古道」で一致（data/wakayama.json／data/wakayama.json）",
+     "confidence": 0.85
+    },
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 0.0km（勝浦節 33.6259,135.9411 ⇔ 那智の田楽 33.6259,135.9411）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "wakayama-mikan",
+   "b": "wakayama-okubo-jitsuki",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道",
+    "地理近接"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「紀伊路」で一致（data/wakayama.json／data/wakayama.json）",
+     "confidence": 0.85
+    },
+    {
+     "category": "地理近接",
+     "evidence": "座標間の直線距離 6.5km（みかん摘み唄 34.0831,135.1276 ⇔ 大窪の地搗唄 34.13,135.17）",
+     "confidence": 0.55
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "mie-kanko",
+   "b": "mie-kuwana",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「参宮街道（東海道〜伊勢）」で一致（data/mie.json／data/mie.json）",
+     "confidence": 0.85
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "mie-kanko",
+   "b": "mie-okibiki",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「参宮街道（東海道〜伊勢）」で一致（data/mie.json／data/mie.json）",
+     "confidence": 0.85
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "mie-anori",
+   "b": "mie-owase",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「熊野古道・伊勢路と志摩」で一致（data/mie.json／data/mie.json）",
+     "confidence": 0.85
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "osaka-horie",
+   "b": "osaka-katano",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「京街道・淀川」で一致（data/osaka.json／data/osaka.json）",
+     "confidence": 0.85
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "osaka-danjiri",
+   "b": "osaka-sumiyoshi",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「紀州街道・泉州」で一致（data/osaka.json／data/osaka.json）",
+     "confidence": 0.85
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "tokushima-awaodori",
+   "b": "tokushima-naruto-umago",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「阿波の玄関口・吉野川下流」で一致（data/tokushima.json／data/tokushima.json）",
+     "confidence": 0.85
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "tokushima-awaodori",
+   "b": "tokushima-mugiuchi",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「阿波の玄関口・吉野川下流」で一致（data/tokushima.json／data/tokushima.json）",
+     "confidence": 0.85
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "tokushima-mugiuchi",
+   "b": "tokushima-sekizoro",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「阿波の玄関口・吉野川下流」で一致（data/tokushima.json／data/tokushima.json）",
+     "confidence": 0.85
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "wakayama-katsuura",
+   "b": "wakayama-kumanogawa-ikada",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「熊野古道」で一致（data/wakayama.json／data/wakayama.json）",
+     "confidence": 0.85
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "wakayama-kouchi",
+   "b": "wakayama-nachi-dengaku",
+   "category": "街道",
+   "confidence": 0.85,
+   "types": [
+    "街道"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "両スポットの kaidou フィールドが「熊野古道」で一致（data/wakayama.json／data/wakayama.json）",
+     "confidence": 0.85
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "mie-owase",
+   "b": "wakayama-kumanogawa-ikada",
+   "category": "街道",
+   "confidence": 0.8,
+   "types": [
+    "街道"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "kaidou が「熊野古道」（和歌山）と「熊野古道・伊勢路と志摩」（三重）で、同一古道の県境の両側",
+     "confidence": 0.8
+    }
+   ],
+   "cross": true
+  },
+  {
+   "a": "mie-owase",
+   "b": "wakayama-katsuura",
+   "category": "街道",
+   "confidence": 0.8,
+   "types": [
+    "街道"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "kaidou が「熊野古道」（和歌山）と「熊野古道・伊勢路と志摩」（三重）で、同一古道の県境の両側",
+     "confidence": 0.8
+    }
+   ],
+   "cross": true
+  },
+  {
+   "a": "mie-kanko",
+   "b": "nara-chabatake",
+   "category": "街道",
+   "confidence": 0.6,
+   "types": [
+    "街道"
+   ],
+   "links": [
+    {
+     "category": "街道",
+     "evidence": "奈良側の kaidou は「伊勢街道」、三重側は「参宮街道」。どちらも伊勢参りの道で連続する",
+     "confidence": 0.6
+    }
+   ],
+   "cross": true
+  },
+  {
+   "a": "osaka-katano",
+   "b": "osaka-kawachi",
+   "category": "系譜",
+   "confidence": 0.9,
+   "types": [
+    "系譜"
+   ],
+   "links": [
+    {
+     "category": "系譜",
+     "evidence": "osaka.json 河内音頭の note：「江州音頭の全盛期を経て大阪で独自に発展した音頭で、元節は交野節とされる」",
+     "confidence": 0.9
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "mie-kuwana",
+   "b": "mie-okibiki",
+   "category": "系譜",
+   "confidence": 0.8,
+   "types": [
+    "系譜"
+   ],
+   "links": [
+    {
+     "category": "系譜",
+     "evidence": "mie.json 桑名の殿様の note：Wikipedia「松前木遣」に桑名の殿さんの由来が記載。木遣りの系譜を共有",
+     "confidence": 0.8
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "mie-okage",
+   "b": "nara-okage",
+   "category": "系譜",
+   "confidence": 0.85,
+   "types": [
+    "系譜"
+   ],
+   "links": [
+    {
+     "category": "系譜",
+     "evidence": "mie.json お蔭踊りの note（KAKEN研究課題ほか）：お蔭参りの流行踊りは参りの沿道各地に広がった現象。同名の踊りが奈良・柳生にも収録（nara.json）",
+     "confidence": 0.85
+    }
+   ],
+   "cross": true
+  },
+  {
+   "a": "nara-yoshino-ikada",
+   "b": "tokushima-mugiuchi",
+   "category": "水系",
+   "confidence": 0.85,
+   "types": [
+    "水系"
+   ],
+   "links": [
+    {
+     "category": "水系",
+     "evidence": "吉野川は奈良県吉野を源流域とし徳島県を流れて紀伊水道に注ぐ同一河川。上流の筏流し歌と下流域（吉野川市）の麦打唄",
+     "confidence": 0.85
+    }
+   ],
+   "cross": true
+  },
+  {
+   "a": "nara-yoshino-ikada",
+   "b": "tokushima-awaodori",
+   "category": "水系",
+   "confidence": 0.8,
+   "types": [
+    "水系"
+   ],
+   "links": [
+    {
+     "category": "水系",
+     "evidence": "阿波踊りの kaidou フィールドは「阿波の玄関口・吉野川下流」。吉野川下流の文化圏",
+     "confidence": 0.8
+    }
+   ],
+   "cross": true
+  },
+  {
+   "a": "wakayama-kouchi",
+   "b": "wakayama-kumanogawa-ikada",
+   "category": "水系",
+   "confidence": 0.7,
+   "types": [
+    "水系"
+   ],
+   "links": [
+    {
+     "category": "水系",
+     "evidence": "熊野川と古座川は南紀の隣接水系。河内祭の御舟行事は古座川流域の川の祭り（wakayama.json note）",
+     "confidence": 0.7
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "tokushima-iya-konahiki",
+   "b": "tokushima-mugiuchi",
+   "category": "水系",
+   "confidence": 0.75,
+   "types": [
+    "水系"
+   ],
+   "links": [
+    {
+     "category": "水系",
+     "evidence": "祖谷川は吉野川の支流。祖谷の粉ひき唄（祖谷渓）と吉野川流域の麦打唄は同一水系",
+     "confidence": 0.75
+    }
+   ],
+   "cross": false
+  },
+  {
+   "a": "nara-yoshino-ikada",
+   "b": "wakayama-kumanogawa-ikada",
+   "category": "主題",
+   "confidence": 0.65,
+   "types": [
+    "主題"
+   ],
+   "links": [
+    {
+     "category": "主題",
+     "evidence": "両方とも筏流しの歌（熊野川筏節の theme は「筏流し」、吉野筏流し歌は吉野川の筏流しの労働歌）。紀伊半島の林業・木材輸送圏",
+     "confidence": 0.65
+    }
+   ],
+   "cross": true
+  },
+  {
+   "a": "mie-okibiki",
+   "b": "nara-yoshino-kobiki",
+   "category": "主題",
+   "confidence": 0.6,
+   "types": [
+    "主題"
+   ],
+   "links": [
+    {
+     "category": "主題",
+     "evidence": "木挽き（吉野木挽唄）と木曳き（お木曳木遣）― 木を扱う労働の歌",
+     "confidence": 0.6
+    }
+   ],
+   "cross": true
+  },
+  {
+   "a": "osaka-sanjikkoku",
+   "b": "tokushima-naruto-tairyo",
+   "category": "主題",
+   "confidence": 0.55,
+   "types": [
+    "主題"
+   ],
+   "links": [
+    {
+     "category": "主題",
+     "evidence": "淀川三十石船唄（舟歌）と鳴門大漁節 ― 船と海の歌",
+     "confidence": 0.55
+    }
+   ],
+   "cross": true
+  },
+  {
+   "a": "osaka-sanjikkoku",
+   "b": "wakayama-mikan",
+   "category": "主題",
+   "confidence": 0.5,
+   "types": [
+    "主題"
+   ],
+   "links": [
+    {
+     "category": "主題",
+     "evidence": "みかん摘み唄の歌詞「あれは紀の国みかん船」（wakayama.json note）と、淀川の三十石船の舟歌",
+     "confidence": 0.5
+    }
+   ],
+   "cross": true
+  },
+  {
+   "a": "tokushima-naruto-tairyo",
+   "b": "wakayama-kushimoto",
+   "category": "主題",
+   "confidence": 0.55,
+   "types": [
+    "主題"
+   ],
+   "links": [
+    {
+     "category": "主題",
+     "evidence": "串本（漁港の町）の中心曲と鳴門の大漁節 ― 港と漁の歌",
+     "confidence": 0.55
+    }
+   ],
+   "cross": true
+  },
+  {
+   "a": "nara-otaue",
+   "b": "osaka-sumiyoshi",
+   "category": "主題",
+   "confidence": 0.65,
+   "types": [
+    "主題"
+   ],
+   "links": [
+    {
+     "category": "主題",
+     "evidence": "御田植歌（春日大社の御田植祭）と住吉踊り（theme は「花笠と御田植」）― 御田植の神事",
+     "confidence": 0.65
+    }
+   ],
+   "cross": true
+  },
+  {
+   "a": "nara-otaue",
+   "b": "wakayama-nachi-dengaku",
+   "category": "主題",
+   "confidence": 0.6,
+   "types": [
+    "主題"
+   ],
+   "links": [
+    {
+     "category": "主題",
+     "evidence": "御田植祭と那智の田楽 ― 田にまつわる神事芸能（田楽は田植の芸能化）",
+     "confidence": 0.6
+    }
+   ],
+   "cross": true
+  }
+ ],
+ "stats": {
+  "n_nodes": 36,
+  "n_edges": 45,
+  "cross_pref_edges": 13,
+  "confidence_bands": {
+   "高（0.8以上）": 28,
+   "低（0.6未満）": 10,
+   "中（0.6–0.79）": 7
+  },
+  "category_count": {
+   "街道": 24,
+   "地理近接": 7,
+   "系譜": 3,
+   "水系": 4,
+   "主題": 7
+  },
+  "hubs": [
+   [
+    "お木曳木遣",
+    "三重",
+    5
+   ],
+   [
+    "御田植歌",
+    "奈良",
+    5
+   ],
+   [
+    "吉野筏流し歌",
+    "奈良",
+    4
+   ],
+   [
+    "住吉踊り",
+    "大阪",
+    4
+   ],
+   [
+    "阿波踊り（よしこの節）",
+    "徳島",
+    4
+   ],
+   [
+    "徳島麦打唄",
+    "徳島",
+    4
+   ],
+   [
+    "熊野川筏節",
+    "和歌山",
+    4
+   ],
+   [
+    "お蔭踊り",
+    "三重",
+    3
+   ]
+  ]
+ }
+}
