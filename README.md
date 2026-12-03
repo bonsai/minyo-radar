@@ -3,6 +3,17 @@
 位置情報をもとに、音声で民謡スポットへ案内するアプリ「民謡レーダー」の repo です。
 地図リストは見せず、近づくとスポットがレーダーに映り、音声で「あっちのほうに面白そうなものがあるよ」と知らせます。
 
+## コンセプト（2026-12-03 本人定義）
+
+民謡レーダーは**全国展開**のアプリで、オープン民謡プロジェクト（ハブ＝bonsai/open-minyo）の配下にあります。やることは4つ：
+
+1. **盆踊りにたどり着く** ― ナビで現地へ案内する
+2. **踊りを記録する** ― ボーンデータ化と UGC で踊りをデータに残す
+3. **踊りを復活させる** ― 記録したデータから踊りを再構成する
+4. **踊りを流通させる** ― データとして広く配る
+
+手段は **3Dアバター**（VRM 等のアバターに踊らせる）。
+
 ## kaidou-minyou からの分離（2026-12-01）
 
 もとは bonsai/kaidou-minyou に同居していましたが、役割を分けて管理するため分離しました。
@@ -24,12 +35,12 @@
 ## 疎結合の契約
 
 - スポットデータは複製しません。この repo のアプリは、kaidou-minyou の `data/*.json`（GitHub Pages 公開URL）を参照します。
-- 4repo連携の登録簿と共有契約の正本は bonsai/neo-minyo-land の `docs/repo-map.json` です。
+- 連携の登録簿と共有契約の正本は、全体のハブである bonsai/open-minyo の `docs/repo-map.json` です（2026-12-01 に bonsai/neo-minyo-land から移転）。街道民謡・民謡レーダー・全国制覇・サイケ民謡などはすべてオープン民謡の配下です。
 - 都道府県キーは JIS 都道府県コード、相互参照は `<repo名>:<IDまたはパス>` 形式です。
 
 ## 関連 repo
 
 - 街道・スポットデータ: https://github.com/bonsai/kaidou-minyou
-- ハブ（登録簿）: https://github.com/bonsai/neo-minyo-land
+- ハブ（全体の傘・登録簿）: https://github.com/bonsai/open-minyo
 - 曲と動き（全国制覇・ボーンデータ）: https://github.com/bonsai/zenkoku-seiha
 - 出版（ZINE MIN'YO ABC）: https://github.com/bonsai/min-yoh-abc
