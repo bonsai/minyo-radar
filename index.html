@@ -16,10 +16,9 @@
   .tag { display: inline-block; font-size: 12px; background: #58b368; color: #0d1b12; border-radius: 999px; padding: 2px 10px; font-weight: bold; }
   .note { font-size: 13px; color: #a9c4ad; }
   main a { color: #ffd166; font-weight: bold; }
-  .app-link { display: block; text-align: center; background: #14301c; border: 1px solid #2c5a36; border-radius: 12px; padding: 22px; margin: 28px 0; font-size: 21px; color: #ffd166; font-weight: bold; text-decoration: none; }
+  .app-link { display: block; text-align: center; background: #14301c; border: 1px solid #2c5a36; border-radius: 12px; padding: 22px; margin: 28px 0; font-size: 21px; color: #ffd166; font-weight: bold; text-decoration: none; cursor: pointer; width: 100%; font-family: inherit; }
   video { width: 100%; border-radius: 12px; border: 1px solid #2c5a36; background: #000; margin: 6px 0 2px; }
   .cap { font-size: 13px; color: #a9c4ad; margin: 2px 0 12px; }
-  ul { margin: 8px 0; padding-left: 20px; }
   svg { display: block; margin: 16px auto; max-width: 100%; height: auto; }
   .sweep { transform-origin: 200px 200px; animation: spin 6s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -27,6 +26,8 @@
   .blip.d2 { animation-delay: .8s; } .blip.d3 { animation-delay: 1.6s; }
   @keyframes pulse { 0% { opacity: .9; transform: scale(.4); } 70% { opacity: 0; transform: scale(2.6); } 100% { opacity: 0; } }
   footer { text-align: center; font-size: 13px; color: #a9c4ad; padding-bottom: 40px; }
+  #demo { display: none; }
+  #demo.open { display: block; }
   @media (max-width: 600px) { h1 { font-size: 32px; } }
 </style>
 </head>
@@ -58,15 +59,16 @@
 
   <p>位置情報をもとに、近くの民謡スポットをレーダー表示で探すアプリ。民謡レーダーの正本はこの repo（bonsai/minyo-radar）です。オープン民謡プロジェクト（ハブ＝bonsai/open-minyo）の配下にあります。</p>
 
+  <!-- ランディング：入口 -->
   <section>
-    <h2>レーダーアプリ（メイン）</h2>
-    <p>民謡レーダーのメインは<strong>レーダー表示のアプリ</strong>です。近づくとスポットがレーダーの輪の中に映ってきます。</p>
-    <a class="app-link" href="app.html">📡 レーダーを開く</a>
-    <p class="note">※ 位置情報の許可が必要です（HTTPS で開いてください）。</p>
+    <button class="app-link" id="demo-toggle" type="button">🎬 demo動画を見る</button>
+    <a class="app-link" href="app.html">📡 mock（レーダーアプリ）を開く</a>
+    <p class="note">※ mock の利用には位置情報の許可が必要です（HTTPS で開いてください）。</p>
   </section>
 
-  <section>
-    <h2>動画</h2>
+  <!-- demo動画 -->
+  <section id="demo">
+    <h2>demo動画</h2>
     <p>民謡レーダー 15秒ナレーション</p>
     <video controls playsinline preload="metadata" src="cm/radar-narration-15s.mp4"></video>
     <p class="cap">「民謡レーダー。近くの民謡スポットを探して、音声案内で歩けるアプリ。近づくと、土地の歌が聞こえてくる。歌は土地の記憶。徒歩ロジーで、まちを聴こう。」</p>
@@ -74,17 +76,14 @@
     <video controls playsinline preload="metadata" src="cm/scouter-promo-30s.mp4"></video>
     <p class="cap">スカウターの紹介動画です。</p>
   </section>
-
-  <section>
-    <h2>関連リンク</h2>
-    <ul>
-      <li>ハブ（オープン民謡）: <a href="https://github.com/bonsai/open-minyo">bonsai/open-minyo</a></li>
-      <li>街道民謡（スポットデータの正本）: <a href="https://github.com/bonsai/kaidou-minyou">bonsai/kaidou-minyou</a></li>
-      <li>曲と動き（全国制覇・ボーンデータ）: <a href="https://github.com/bonsai/zenkoku-seiha">bonsai/zenkoku-seiha</a></li>
-      <li>この repo: <a href="https://github.com/bonsai/minyo-radar">bonsai/minyo-radar</a></li>
-    </ul>
-  </section>
 </main>
 <footer>民謡レーダー ― オープン民謡プロジェクト</footer>
+<script>
+  document.getElementById('demo-toggle').addEventListener('click', function () {
+    var d = document.getElementById('demo');
+    d.classList.toggle('open');
+    if (d.classList.contains('open')) { d.scrollIntoView({ behavior: 'smooth' }); }
+  });
+</script>
 </body>
 </html>
