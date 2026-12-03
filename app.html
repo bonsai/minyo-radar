@@ -7,37 +7,37 @@
 <style>
   :root{ color-scheme: dark; }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body{ margin:0; background:radial-gradient(circle at 50% 42%, #0d2136 0%, #050b14 70%); color:#e8e0c8; font-family:"Hiragino Mincho ProN","Yu Mincho",serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; }
+  body{ margin:0; background:radial-gradient(circle at 50% 42%, #14301c 0%, #0d1b12 70%); color:#eef4ea; font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; }
   header{ padding:14px 0 2px; text-align:center; }
   header .pref{ font-size:13px; letter-spacing:.35em; opacity:.75; }
   header h1{ font-size:19px; margin:2px 0 0; letter-spacing:.2em; font-weight:600; }
   #radarWrap{ position:relative; width:min(88vw,420px); aspect-ratio:1; margin-top:8px; }
   svg{ width:100%; height:100%; display:block; }
-  .ring{ fill:none; stroke:#2e5d50; stroke-width:1; opacity:.7; }
-  .ringLabel{ fill:#7fae9d; font-size:10px; font-family:sans-serif; }
+  .ring{ fill:none; stroke:#2c5a36; stroke-width:1; opacity:.7; }
+  .ringLabel{ fill:#9fd6a8; font-size:10px; font-family:sans-serif; }
   #sweep{ transform-origin:200px 200px; animation:spin 8s linear infinite; }
   body.inrange #sweep{ animation-duration:1.2s; }
   @keyframes spin{ to{ transform:rotate(360deg); } }
-  .dot{ fill:#ffb85c; }
-  .dot.got{ fill:#4fae9d; }
-  .dotLabel{ fill:#ffcf90; font-size:12px; font-family:sans-serif; }
+  .dot{ fill:#ffd166; }
+  .dot.got{ fill:#58b368; }
+  .dotLabel{ fill:#ffd166; font-size:12px; font-family:sans-serif; }
   body.inrange #radarWrap{ animation:pulse .5s ease-in-out infinite alternate; }
   @keyframes pulse{ from{ filter:brightness(1);} to{ filter:brightness(1.5);} }
   #status{ margin-top:10px; font-size:14px; min-height:1.5em; text-align:center; opacity:.9; padding:0 16px; }
   #nearest{ font-family:sans-serif; font-size:13px; opacity:.75; min-height:1.4em; }
-  #card{ display:none; margin:14px 16px 0; max-width:420px; background:rgba(20,36,30,.85); border:1px solid #c9a227; border-radius:12px; padding:16px 18px; }
+  #card{ display:none; margin:14px 16px 0; max-width:420px; background:rgba(20,48,28,.9); border:1px solid #2c5a36; border-radius:12px; padding:16px 18px; }
   #card h2{ margin:0 0 2px; font-size:19px; }
   #card .place{ font-size:13px; opacity:.8; margin-bottom:8px; }
   #card p{ font-size:14px; line-height:1.7; margin:6px 0; }
-  #card .theme{ font-size:13px; color:#ffcf90; }
-  button{ font-family:sans-serif; background:#c9a227; color:#141c14; border:none; border-radius:999px; padding:11px 22px; font-size:15px; font-weight:700; margin-top:10px; }
-  button.sub{ background:transparent; color:#e8e0c8; border:1px solid #557; font-weight:400; font-size:13px; padding:8px 16px; }
+  #card .theme{ font-size:13px; color:#ffd166; }
+  button{ font-family:sans-serif; background:#58b368; color:#0d1b12; border:none; border-radius:999px; padding:11px 22px; font-size:15px; font-weight:700; margin-top:10px; }
+  button.sub{ background:transparent; color:#eef4ea; border:1px solid #2c5a36; font-weight:400; font-size:13px; padding:8px 16px; }
   #collection{ margin:18px 16px 30px; max-width:420px; width:calc(100% - 32px); }
   #collection h3{ font-size:14px; letter-spacing:.2em; opacity:.85; }
   .medals{ display:flex; flex-wrap:wrap; gap:8px; }
   .medal{ width:52px; height:52px; border-radius:50%; border:2px solid #c9a227; display:flex; align-items:center; justify-content:center; font-size:10px; text-align:center; padding:4px; background:radial-gradient(circle at 35% 30%, #ffe9a8, #b8860b); color:#241a00; font-family:sans-serif; }
   .medal.empty{ background:transparent; border:1px dashed #445; color:#667; }
-  #badgeLine{ margin-top:10px; font-size:14px; color:#ffcf90; min-height:1.4em; }
+  #badgeLine{ margin-top:10px; font-size:14px; color:#ffd166; min-height:1.4em; }
   #simBar{ margin:6px 0 0; }
 </style>
 </head>
@@ -57,20 +57,20 @@
     <text class="ringLabel" x="206" y="113">4里 16km</text>
     <text class="ringLabel" x="206" y="161">2里 8km</text>
     <text class="ringLabel" x="206" y="18">8里 32km</text>
-    <line x1="200" y1="10" x2="200" y2="390" stroke="#2e5d50" opacity=".4"/>
-    <line x1="10" y1="200" x2="390" y2="200" stroke="#2e5d50" opacity=".4"/>
+    <line x1="200" y1="10" x2="200" y2="390" stroke="#2c5a36" opacity=".4"/>
+    <line x1="10" y1="200" x2="390" y2="200" stroke="#2c5a36" opacity=".4"/>
     <g id="sweep">
-      <path d="M200 200 L200 10 A190 190 0 0 1 295 35 Z" fill="rgba(110,231,183,.18)"/>
-      <line x1="200" y1="200" x2="200" y2="10" stroke="#6ee7b7" stroke-width="2"/>
+      <path d="M200 200 L200 10 A190 190 0 0 1 295 35 Z" fill="rgba(123,228,149,.18)"/>
+      <line x1="200" y1="200" x2="200" y2="10" stroke="#7be495" stroke-width="2"/>
     </g>
     <g id="dots"></g>
-    <circle cx="200" cy="200" r="5" fill="#e8e0c8"/>
+    <circle cx="200" cy="200" r="5" fill="#eef4ea"/>
   </svg>
 </div>
 
 <div id="status">位置情報を待っています…</div>
 <div id="nearest"></div>
-<div style="margin-top:10px; font-family:sans-serif; font-size:13px;"><a href="scouter.html" style="color:#ffcf90;">▶ スカウター（音のみナビ）（別ページ：全36スポット）</a></div>
+<div style="margin-top:10px; font-family:sans-serif; font-size:13px;"><a href="scouter.html" style="color:#ffd166;">▶ スカウター（音のみナビ）（別ページ：全36スポット）</a></div>
 <div id="simBar"><button class="sub" id="simBtn">テスト：最寄りスポットに仮想移動</button>
 <button class="sub" id="dbgBtn">デバッグモード</button></div>
 <div id="dbgPanel" style="display:none; margin-top:8px; font-family:sans-serif; font-size:13px;">

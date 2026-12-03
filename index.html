@@ -5,31 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>民謡レーダー（公式） ― bonsai/minyo-radar</title>
 <style>
-  :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; background: #0a1410; color: #e8f5ee; line-height: 1.7; }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 28px; margin: 8px 0 4px; letter-spacing: .05em; }
-  .official { display: inline-block; background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; border-radius: 999px; padding: 2px 12px; font-size: 13px; margin-bottom: 8px; }
-  .sub { color: #a7c4b5; font-size: 14px; margin: 0 0 20px; }
-  section { background: #101f18; border: 1px solid #1e3a2a; border-radius: 12px; padding: 16px; margin: 16px 0; }
-  h2 { font-size: 18px; margin: 0 0 10px; color: #86efac; }
-  p { margin: 8px 0; font-size: 15px; }
-  .app-link { display: block; text-align: center; background: #16a34a; color: #fff; font-size: 20px; font-weight: bold; text-decoration: none; border-radius: 12px; padding: 18px 12px; margin: 8px 0 4px; }
-  .app-link:active { background: #15803d; }
-  video { width: 100%; border-radius: 8px; background: #000; margin: 6px 0 2px; }
-  .cap { font-size: 13px; color: #a7c4b5; margin: 2px 0 12px; }
-  a { color: #7dd3fc; }
-  ul { margin: 8px 0; padding-left: 20px; font-size: 15px; }
-  .note { font-size: 13px; color: #a7c4b5; }
-  footer { margin-top: 24px; font-size: 13px; color: #6b8a7a; text-align: center; }
+  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; background: #0d1b12; color: #eef4ea; line-height: 1.8; }
+  header { text-align: center; padding: 48px 20px 8px; }
+  h1 { font-size: 44px; margin: 0; letter-spacing: .12em; }
+  .sub { color: #9fd6a8; letter-spacing: .2em; margin-top: 4px; }
+  main { max-width: 760px; margin: 0 auto; padding: 0 20px 80px; }
+  section { margin-top: 56px; }
+  h2 { font-size: 22px; border-left: 6px solid #58b368; padding-left: 12px; margin-bottom: 8px; }
+  .tag { display: inline-block; font-size: 12px; background: #58b368; color: #0d1b12; border-radius: 999px; padding: 2px 10px; font-weight: bold; }
+  .note { font-size: 13px; color: #a9c4ad; }
+  main a { color: #ffd166; font-weight: bold; }
+  .app-link { display: block; text-align: center; background: #14301c; border: 1px solid #2c5a36; border-radius: 12px; padding: 22px; margin: 28px 0; font-size: 21px; color: #ffd166; font-weight: bold; text-decoration: none; }
+  video { width: 100%; border-radius: 12px; border: 1px solid #2c5a36; background: #000; margin: 6px 0 2px; }
+  .cap { font-size: 13px; color: #a9c4ad; margin: 2px 0 12px; }
+  ul { margin: 8px 0; padding-left: 20px; }
+  svg { display: block; margin: 16px auto; max-width: 100%; height: auto; }
+  .sweep { transform-origin: 200px 200px; animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .blip { animation: pulse 2.4s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+  .blip.d2 { animation-delay: .8s; } .blip.d3 { animation-delay: 1.6s; }
+  @keyframes pulse { 0% { opacity: .9; transform: scale(.4); } 70% { opacity: 0; transform: scale(2.6); } 100% { opacity: 0; } }
+  footer { text-align: center; font-size: 13px; color: #a9c4ad; padding-bottom: 40px; }
+  @media (max-width: 600px) { h1 { font-size: 32px; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <span class="official">公式ページ</span>
+<header>
+  <span class="tag">公式ページ</span>
   <h1>民謡レーダー</h1>
-  <p class="sub">位置情報をもとに、近くの民謡スポットをレーダー表示で探すアプリ。民謡レーダーの正本はこの repo（bonsai/minyo-radar）です。オープン民謡プロジェクト（ハブ＝bonsai/open-minyo）の配下にあります。</p>
+  <div class="sub">MINYO RADAR — 公式</div>
+</header>
+<main>
+
+  <!-- レーダー -->
+  <svg viewBox="0 0 400 400" width="360" role="img" aria-label="レーダーのアニメーション">
+    <circle cx="200" cy="200" r="190" fill="#122a18" stroke="#58b368" stroke-width="2"/>
+    <circle cx="200" cy="200" r="140" fill="none" stroke="#2c5a36"/>
+    <circle cx="200" cy="200" r="90" fill="none" stroke="#2c5a36"/>
+    <circle cx="200" cy="200" r="40" fill="none" stroke="#2c5a36"/>
+    <line x1="200" y1="10" x2="200" y2="390" stroke="#2c5a36"/>
+    <line x1="10" y1="200" x2="390" y2="200" stroke="#2c5a36"/>
+    <g class="sweep"><line x1="200" y1="200" x2="200" y2="20" stroke="#7be495" stroke-width="3"/><circle cx="200" cy="200" r="6" fill="#7be495"/></g>
+    <circle class="blip" cx="270" cy="120" r="12" fill="none" stroke="#ffd166" stroke-width="2"/>
+    <circle cx="270" cy="120" r="6" fill="#ffd166"/>
+    <circle class="blip d2" cx="130" cy="250" r="12" fill="none" stroke="#ffd166" stroke-width="2"/>
+    <circle cx="130" cy="250" r="6" fill="#ffd166"/>
+    <circle class="blip d3" cx="300" cy="280" r="12" fill="none" stroke="#ffd166" stroke-width="2"/>
+    <circle cx="300" cy="280" r="6" fill="#ffd166"/>
+    <text x="200" y="395" fill="#9fd6a8" font-size="13" text-anchor="middle">近づくと、民謡の地がレーダーに映る</text>
+  </svg>
+
+  <p>位置情報をもとに、近くの民謡スポットをレーダー表示で探すアプリ。民謡レーダーの正本はこの repo（bonsai/minyo-radar）です。オープン民謡プロジェクト（ハブ＝bonsai/open-minyo）の配下にあります。</p>
 
   <section>
     <h2>レーダーアプリ（メイン）</h2>
@@ -66,8 +93,7 @@
       <li>この repo: <a href="https://github.com/bonsai/minyo-radar">bonsai/minyo-radar</a></li>
     </ul>
   </section>
-
-  <footer>民謡レーダー ― オープン民謡プロジェクト</footer>
-</div>
+</main>
+<footer>民謡レーダー ― オープン民謡プロジェクト</footer>
 </body>
 </html>
