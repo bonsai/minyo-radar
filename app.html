@@ -120,9 +120,9 @@
 </div>
 
 <script>
-// スポットデータの正本は kaidou-minyou:data/wakayama.json（related.json uses）
+// スポットデータは data/wakayama-50.geojson（県文化情報アーカイブの50地域をベース）
 // フォールバックは最小限の埋め込み。fetch 成功時に上書きされる。
-const SPOTS_URL = "https://raw.githubusercontent.com/bonsai/kaidou-minyou/master/data/wakayama.json";
+const SPOTS_URL = "data/wakayama-50.geojson";
 const SPOTS_FALLBACK = [
  {id:"wakayama-kushimoto",song:"串本節",place:"東牟婁郡串本町",lat:33.4858,lng:135.7869,radius_m:500,theme:"漁船と港",memory:"本州最南端の港町・串本。漁と行き交う人の唄。",hint:"海のほうから、賑やかな唄が聞こえる"},
  {id:"wakayama-katsuura",song:"勝浦節",place:"東牟婁郡那智勝浦町",lat:33.6259,lng:135.9411,radius_m:500,theme:"港と鮪",memory:"勝浦の港の唄。遠くトロントの民謡ユニットの動画で再発見された。",hint:"港のほうに、唄の気配"},
@@ -138,12 +138,25 @@ async function loadSpots(){
     const res = await fetch(SPOTS_URL);
     if(!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    if(!data.spots || !Array.isArray(data.spots)) throw new Error("bad data");
-    SPOTS = data.spots.map(s => ({
-      id: s.id, song: s.song, place: s.municipality || s.place,
-      lat: s.lat, lng: s.lng, radius_m: s.radius_m,
-      theme: s.theme, memory: s.memory, hint: s.hint
-    }));
+    if(data.type === "FeatureCollection" && data.features){
+      SPOTS = data.features.map(f => ({
+        id: f.properties.id, song: f.properties.song, place: f.properties.place,
+        lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0],
+        radius_m: f.properties.radius_m || 500,
+        theme: f.properties.theme || "", memory: f.properties.memory || "",
+        hint: f.properties.hint || "", region: f.properties.region,
+        category: f.properties.category, nearby: f.properties.nearby,
+        note: f.properties.note, source: f.properties.source
+      }));
+    } else if(data.spots && Array.isArray(data.spots)){
+      SPOTS = data.spots.map(s => ({
+        id: s.id, song: s.song, place: s.municipality || s.place,
+        lat: s.lat, lng: s.lng, radius_m: s.radius_m,
+        theme: s.theme, memory: s.memory, hint: s.hint
+      }));
+    } else {
+      throw new Error("bad data format");
+    }
     localStorage.setItem("minyo-spots-cache", JSON.stringify(SPOTS));
   }catch(e){
     const cached = localStorage.getItem("minyo-spots-cache");
