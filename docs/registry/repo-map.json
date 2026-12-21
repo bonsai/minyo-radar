@@ -1,9 +1,0 @@
-{
-  "repo-map": {
-    "bonsai/minyo-radar": {
-      "role": "アプリ ― 民謡レーダー本体（公式。2026-12-01にkaidou-minyouから分離）",
-      "hub": "bonsai/openMinyo",
-      "source": "https://github.com/bonsai/minyo-radar"
-    }
-  }
-}
