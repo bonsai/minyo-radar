@@ -1,1 +1,31 @@
-{"version":1,"repo":"bonsai/minyo-radar","hub":"bonsai/openMinyo","hub_map":"https://github.com/bonsai/openMinyo/blob/main/docs/registry/repo-map.json","role":"アプリ ― 民謡レーダー本体（公式。2026-12-01にkaidou-minyouから分離）","canon":["app.html","docs/adr/ADR-001-pwa-apk.md","docs/adr/ADR-002-guide-experience.md","docs/adr/ADR-003-xr-implementation.md","spec/ux.yaml","spec/ui.yaml"],"uses":[{"ref":"kaidou-minyou:data/wakayama.json","for":"スポット表示"},{"ref":"zenkoku-seiha:bone/<曲>/poses.json","for":"踊り再生"}],"used_by":[{"ref":"openMinyo:demo/index.html","for":"UDC2026 デモのレーダーモード（12/27まで凍結）"}]}
+{
+  "version": 1,
+  "repo": "bonsai/minyo-radar",
+  "hub": "bonsai/minyou-projects",
+  "hub_map": "https://github.com/bonsai/minyou-projects/blob/main/docs/registry/repo-map.json",
+  "role": "アプリ ― 民謡レーダー本体（公式。2026-12-01にkaidou-minyouから分離）",
+  "canon": [
+    "app.html",
+    "docs/adr/ADR-001-pwa-apk.md",
+    "docs/adr/ADR-002-guide-experience.md",
+    "docs/adr/ADR-003-xr-implementation.md",
+    "spec/ux.yaml",
+    "spec/ui.yaml"
+  ],
+  "uses": [
+    {
+      "ref": "kaidou-minyou:data/wakayama.json",
+      "for": "スポット表示"
+    },
+    {
+      "ref": "zenkoku-seiha:bone/<曲>/poses.json",
+      "for": "踊り再生"
+    }
+  ],
+  "used_by": [
+    {
+      "ref": "openMinyo:demo/index.html",
+      "for": "UDC2026 デモのレーダーモード（12/27まで凍結）"
+    }
+  ]
+}
