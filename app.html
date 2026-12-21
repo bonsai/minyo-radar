@@ -114,7 +114,13 @@
 </div>
 
 <div id="collection">
-  <h3>コレクション ― 和歌山のメダル</h3>
+  <h3>コレクション</h3>
+  <div id="prefFilter" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-family:sans-serif;font-size:12px;">
+    <button class="sub prefBtn active" data-pref="">全て</button>
+    <button class="sub prefBtn" data-pref="osaka">大阪</button>
+    <button class="sub prefBtn" data-pref="nara">奈良</button>
+    <button class="sub prefBtn" data-pref="wakayama">和歌山</button>
+  </div>
   <div class="medals" id="medals"></div>
   <div id="badgeLine"></div>
 </div>
@@ -237,7 +243,7 @@ function render(){
     if(p && p !== currentPref){
       currentPref = p;
       document.getElementById("prefName").textContent = PREF_NAMES[p] || "不明";
-      document.querySelector("#collection h3").textContent = "コレクション ― " + (PREF_NAMES[p] || "") + "のメダル";
+      renderMedals();  // 県が変わったらメダル表示を更新
     }
   }
   if(mockMode && myPos && mockTrail.length > 1){
@@ -325,26 +331,45 @@ document.getElementById("medalBtn").addEventListener("click", ()=>{
   if(navigator.vibrate) navigator.vibrate(200);
   render();
 });
+let medalfFilter = "";  // "", "osaka", "nara", "wakayama"
 function renderMedals(){
   const m = document.getElementById("medals"); m.innerHTML = "";
-  // 現在の県のスポットだけ表示（currentPref が null の場合は全て）
-  const filtered = currentPref ? SPOTS.filter(s => {
-    if(s.pref) return s.pref === currentPref;
-    if(s.region) return s.region === currentPref;
-    return s.id.startsWith(currentPref);
+  const pref = medalfFilter || currentPref;  // フィルタ優先、なければ現在地
+  const filtered = pref ? SPOTS.filter(s => {
+    if(s.pref) return s.pref === pref;
+    if(s.region) return s.region === pref;
+    return s.id.startsWith(pref);
   }) : SPOTS;
   for(const s of filtered){
     const d = document.createElement("div");
     d.className = "medal" + (got.has(s.id) ? "" : " empty");
+    d.title = s.song + "（" + s.place + "）";
     d.textContent = got.has(s.id) ? (s.theme || s.song) : "？";
     m.appendChild(d);
   }
   const total = filtered.length;
   const gotInPref = filtered.filter(s => got.has(s.id)).length;
-  const prefName = currentPref ? (PREF_NAMES[currentPref] || "") : "全県";
-  document.getElementById("badgeLine").textContent =
-    gotInPref >= total ? prefName + "のバッジ完成！ 県章ゴールドバッジ" : "メダル " + gotInPref + " / " + total + " ― そろうと" + prefName + "バッジ";
+  const prefName = pref ? (PREF_NAMES[pref] || "") : "全県";
+  // 全県制覇チェック
+  const allPrefs = ["osaka","nara","wakayama"];
+  const allDone = allPrefs.every(p => SPOTS.filter(s => (s.pref||s.id.split('-')[0]) === p && got.has(s.id)).length >= SPOTS.filter(s => (s.pref||s.id.split('-')[0]) === p).length);
+  let badgeText;
+  if(allDone && SPOTS.length > 0){
+    badgeText = "🏆 全県制覇！ グランドバッジ獲得";
+  } else {
+    badgeText = gotInPref >= total ? prefName + "のバッジ完成！" : "メダル " + gotInPref + " / " + total + " ― そろうと" + prefName + "バッジ";
+  }
+  document.getElementById("badgeLine").textContent = badgeText;
 }
+// 県フィルタボタン
+document.querySelectorAll(".prefBtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".prefBtn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    medalfFilter = btn.dataset.pref;
+    renderMedals();
+  });
+});
 document.getElementById("simBtn").addEventListener("click", ()=>{
   if(!myPos){ alert("先に位置情報が来るのを待ってください"); return; }
   let best = null;
