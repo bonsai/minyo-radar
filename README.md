@@ -45,6 +45,19 @@ UI について：民謡レーダーのメインはレーダー表示のアプ�
 - 連携の登録簿と共有契約の正本は、全体のハブである bonsai/open-minyo の `docs/repo-map.json` です（2026-12-01 に bonsai/neo-minyo-land から移転）。街道民謡・民謡レーダー・全国制覇・サイケ民謡などはすべてオープン民謡の配下です。
 - 都道府県キーは JIS 都道府県コード、相互参照は `<repo名>:<IDまたはパス>` 形式です。
 
+## ドキュメント構成（2026-12-22 統合）
+
+資料は `docs/` に一本化した（旧 `doc/` は廃止）。
+
+- `docs/adr/` — ADR-001 PWA/APK／ADR-002 ガイド体験／ADR-003 XR 実装（設計決定の正本）
+- `docs/CONCEPT.md` — 企画（2026-11-25）／`docs/MRD.md` — 市場要求／`docs/PRD.md` — 製品要求／`docs/TODO.md`
+- `docs/network-analysis.md` / `docs/cross-influence.md` / `docs/spot-competition.md` — スポット分析
+- `docs/cm-30s.md` — CM 脚本／`docs/minyo-radar-pitch.html` — ピッチページ／`docs/*.svg` — 図版
+- `spec/` — UX/UI 設計（`ux.yaml` / `ui.yaml`）。README が役割を明記しているので残す
+- `cm/` — ナレーション・動画（GitHub Pages の公式ページから参照）
+
+ミンヨウレーダー全体の位置づけ（歌を掘る／祭で踊るの接続インタフェース）は openMinyo [#103](https://github.com/bonsai/openMinyo/issues/103) が正本。
+
 ## 関連 repo
 
 - 街道・スポットデータ: https://github.com/bonsai/kaidou-minyou

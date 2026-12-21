@@ -1,7 +1,7 @@
 # 民謡ネットワークの類推 ― 5県36スポット
 
 データ（data/*.json）から、スポット間の「つながり」を5つの規則で類推し、ネットワークとして構築した。
-成果物：`data/network.json`（ノード36・エッジ45）、`doc/network.svg`／`doc/network.png`、公開ページ network.html。
+成果物：`data/network.json`（ノード36・エッジ45）、`docs/network.svg`／`docs/network.png`、公開ページ network.html。
 
 ## 類推の規則（エッジの種類）
 | 種類 | 規則 | 本数 |

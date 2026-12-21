@@ -1,6 +1,6 @@
 # 民謡レーダー PRD（製品要求文書）
 
-作成：2026-11-25 ／ 上位文書：doc/MRD.md、doc/CONCEPT.md ／ 体験設計：spec/ux.yaml、spec/ui.yaml
+作成：2026-11-25 ／ 上位文書：docs/MRD.md、docs/CONCEPT.md ／ 体験設計：spec/ux.yaml、spec/ui.yaml
 
 ## 1. 製品概要
 
@@ -9,7 +9,7 @@
 ## 2. スコープ
 
 ### 初期スコープ（モデル県）
-- 奈良県・和歌山県の2県、各7スポット（厳選は評価軸によるコンペで決定：doc/spot-competition.md）
+- 奈良県・和歌山県の2県、各7スポット（厳選は評価軸によるコンペで決定：docs/spot-competition.md）
 - レーダー／接近／圏内／到着／メダル／バッジの一連の体験
 - スポットDBは JSON 形式（data/*.json）を正とする
 
