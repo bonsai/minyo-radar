@@ -39,6 +39,21 @@
   .medal.empty{ background:transparent; border:1px dashed #445; color:#667; }
   #badgeLine{ margin-top:10px; font-size:14px; color:#ffd166; min-height:1.4em; }
   #simBar{ margin:6px 0 0; }
+  #mockPanel{ display:none; margin:14px 16px 0; max-width:420px; width:calc(100% - 32px); text-align:center; }
+  #mockPanel.active{ display:block; }
+  .warajiWrap{ position:relative; width:120px; height:120px; margin:0 auto; }
+  .stoneRing{ position:absolute; inset:0; border:3px dashed #5a7a6a; border-radius:50%; animation:none; }
+  .warajiWrap.stepping .stoneRing{ animation:spinStone .45s ease-out; }
+  @keyframes spinStone{ from{ transform:rotate(0deg);} to{ transform:rotate(150deg);} }
+  #warajiBtn{ position:absolute; inset:12px; border-radius:50%; background:#58b368; color:#0d1b12; font-size:42px; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:none; }
+  #warajiBtn:active{ background:#7be495; transform:scale(.94); }
+  #warajiBtn small{ position:absolute; bottom:16px; font-size:10px; font-weight:700; line-height:1; }
+  #mockInfo{ margin-top:10px; font-size:13px; opacity:.9; }
+  #footprints{ display:flex; justify-content:center; flex-wrap:wrap; gap:5px; margin-top:10px; min-height:24px; }
+  .footprint{ font-size:14px; opacity:.55; }
+  .mockNote{ font-size:12px; opacity:.65; margin-top:8px; }
+  #trail circle{ fill:rgba(123,228,149,.35); }
+  #trail path{ fill:none; stroke:rgba(123,228,149,.35); stroke-width:2; stroke-linecap:round; stroke-dasharray:4 6; }
 </style>
 </head>
 <body>
@@ -64,6 +79,7 @@
       <line x1="200" y1="200" x2="200" y2="10" stroke="#7be495" stroke-width="2"/>
     </g>
     <g id="dots"></g>
+    <g id="trail"></g>
     <circle cx="200" cy="200" r="5" fill="#eef4ea"/>
   </svg>
 </div>
@@ -77,6 +93,16 @@
   移動速度：<select id="dbgSpeed"><option value="1">徒歩 ×1（4km/h）</option><option value="10">×10（40km/h）</option><option value="60" selected>×60（240km/h）</option><option value="300">×300（1200km/h）</option></select>
   <button class="sub" id="walkBtn">最寄りへ歩く</button>
   <div style="opacity:.7; margin-top:4px;">デバッグ中は仮想位置で移動します（チート可・テスト専用）</div>
+</div>
+
+<div id="mockPanel">
+  <div class="warajiWrap" id="warajiWrap">
+    <div class="stoneRing"></div>
+    <button id="warajiBtn" aria-label="わらじで1歩進む">🩴<small>わらじ</small></button>
+  </div>
+  <div id="mockInfo">GPSなしモック：わらじをタップして歩く</div>
+  <div id="footprints"></div>
+  <div class="mockNote">長押しで連続歩行。再読込で通常モードに戻ります。</div>
 </div>
 
 <div id="card">
@@ -109,6 +135,43 @@ const LANDMARKS = [
 const RANGE_KM = 32, CX = 200, CY = 200, R = 190;
 const got = new Set(JSON.parse(localStorage.getItem("minyo-medals") || "[]"));
 let myPos = null, inRangeSpot = null, simOffset = null;
+const MOCK_START = {lat:34.1256474, lng:135.1598889}; // 加茂郷駅
+let mockMode = false, mockTrail = [], mockWalkTimer = null;
+function destination(lat,lng,bearingDeg,distKm){
+  const Rk=6371, rad=x=>x*Math.PI/180, deg=x=>x*180/Math.PI;
+  const d=distKm/Rk, b=rad(bearingDeg);
+  const lat2=Math.asin(Math.sin(rad(lat))*Math.cos(d)+Math.cos(rad(lat))*Math.sin(d)*Math.cos(b));
+  const lng2=rad(lng)+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(rad(lat)), Math.cos(d)-Math.sin(rad(lat))*Math.sin(lat2));
+  return {lat:deg(lat2), lng:deg(lng2)};
+}
+function enableMockMode(){
+  mockMode = true; myPos = {...MOCK_START}; mockTrail = [{...MOCK_START}];
+  document.getElementById("mockPanel").classList.add("active");
+  document.getElementById("status").textContent = "わらじモード：タップして歩き始めてください";
+  renderMockTrail();
+  render();
+}
+function renderMockTrail(){
+  const fp = document.getElementById("footprints"); fp.innerHTML = "";
+  for(let i=0;i<mockTrail.length;i+=2){
+    const span = document.createElement("span"); span.className = "footprint"; span.textContent = "👣"; fp.appendChild(span);
+  }
+}
+function mockStep(){
+  if(!mockMode || !myPos) return;
+  let best = null;
+  for(const s of SPOTS){ const d = haversineKm(myPos.lat, myPos.lng, s.lat, s.lng); if(!best || d < best.d) best = {s,d}; }
+  if(!best) return;
+  if(best.d * 1000 <= best.s.radius_m) return;
+  const brg = bearingDeg(myPos.lat, myPos.lng, best.s.lat, best.s.lng);
+  myPos = destination(myPos.lat, myPos.lng, brg, 0.0008);
+  mockTrail.push({...myPos});
+  if(mockTrail.length > 24) mockTrail.shift();
+  const wrap = document.getElementById("warajiWrap");
+  wrap.classList.remove("stepping"); void wrap.offsetWidth; wrap.classList.add("stepping");
+  renderMockTrail();
+  render();
+}
 
 function haversineKm(a,b,c,d){ const Rk=6371, rad=x=>x*Math.PI/180;
   const dLat=rad(c-a), dLng=rad(d-b);
@@ -121,6 +184,23 @@ function bearingDeg(a,b,c,d){ const rad=x=>x*Math.PI/180;
 
 function render(){
   const g = document.getElementById("dots"); g.innerHTML = "";
+  const trailG = document.getElementById("trail"); trailG.innerHTML = "";
+  if(mockMode && myPos && mockTrail.length > 1){
+    let dPath = "";
+    mockTrail.forEach((p,i)=>{
+      const d = haversineKm(myPos.lat, myPos.lng, p.lat, p.lng);
+      const b = bearingDeg(myPos.lat, myPos.lng, p.lat, p.lng) * Math.PI/180;
+      const rr = Math.min(R, (d / RANGE_KM) * R);
+      const x = CX + rr * Math.sin(b), y = CY - rr * Math.cos(b);
+      if(i===0) dPath += `M${x} ${y}`; else dPath += ` L${x} ${y}`;
+      if(i % 2 === 0){
+        const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+        c.setAttribute("cx",x); c.setAttribute("cy",y); c.setAttribute("r",2.5); trailG.appendChild(c);
+      }
+    });
+    const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+    path.setAttribute("d",dPath); trailG.appendChild(path);
+  }
   const status = document.getElementById("status"), nearest = document.getElementById("nearest");
   if(!myPos){ status.textContent = "位置情報を待っています…"; return; }
   let best = null;
@@ -245,8 +325,16 @@ document.getElementById("walkBtn").addEventListener("click", (e)=>{
     render();
   }, 500);
 });
+function startMockWalking(e){ if(e && e.preventDefault) e.preventDefault(); if(mockWalkTimer) return; mockStep(); mockWalkTimer = setInterval(mockStep, 360); }
+function stopMockWalking(){ if(mockWalkTimer){ clearInterval(mockWalkTimer); mockWalkTimer = null; } }
+const warajiBtn = document.getElementById("warajiBtn");
+warajiBtn.addEventListener("pointerdown", startMockWalking);
+warajiBtn.addEventListener("pointerup", stopMockWalking);
+warajiBtn.addEventListener("pointerleave", stopMockWalking);
+warajiBtn.addEventListener("pointercancel", stopMockWalking);
 renderMedals();
-startGeo();
+if(new URLSearchParams(location.search).get("mock") === "waraji") enableMockMode();
+else startGeo();
 </script>
 </body>
 </html>
