@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ミンヨウレーダー UDC2026 デモ</title>
+<style>
+  :root{ color-scheme: dark; }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body{ height:100%; overflow:hidden; }
+  body{ margin:0; background:radial-gradient(circle at 50% 40%, #14301c 0%, #0d1b12 70%); color:#eef4ea; font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; display:flex; flex-direction:column; align-items:center; }
+  header{ padding:10px 0 2px; text-align:center; flex-shrink:0; }
+  header .pref{ font-size:12px; letter-spacing:.3em; opacity:.75; }
+  header h1{ font-size:17px; margin:2px 0 0; letter-spacing:.15em; font-weight:600; }
+  #simBadge{ display:none; margin:4px auto 0; font-size:11px; color:#0d1b12; background:#ffd166; border-radius:999px; padding:2px 12px; flex-shrink:0; }
+  body.simmode #simBadge{ display:block; }
+  #radarWrap{ position:relative; width:min(82vw,360px); aspect-ratio:1; margin-top:4px; flex-shrink:0; }
+  svg{ width:100%; height:100%; display:block; }
+  .ring{ fill:none; stroke:#2c5a36; stroke-width:1; opacity:.7; }
+  .ringLabel{ fill:#9fd6a8; font-size:9px; font-family:sans-serif; }
+  #sweep{ transform-origin:200px 200px; animation:spin 8s linear infinite; }
+  body.inrange #sweep{ animation-duration:1.2s; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .dot{ fill:#ffd166; }
+  .dotLabel{ fill:#ffd166; font-size:10px; font-family:sans-serif; }
+  body.inrange #radarWrap{ animation:pulse .6s ease-in-out infinite alternate; }
+  @keyframes pulse{ from{ filter:brightness(1);} to{ filter:brightness(1.45);} }
+  #status{ margin-top:6px; font-size:13px; min-height:1.5em; text-align:center; opacity:.9; padding:0 16px; flex-shrink:0; }
+  #hintBox{ margin-top:2px; min-height:2.4em; display:flex; align-items:center; justify-content:center; padding:0 20px; flex-shrink:0; opacity:0; transition:opacity .9s ease; }
+  #hintBox.show{ opacity:1; }
+  #hintText{ font-size:12.5px; color:#cfe6cf; text-align:center; line-height:1.5; }
+  #hintBox.h1 #hintText{ opacity:.72; }
+  #hintBox.h2 #hintText{ color:#ffe9a8; }
+  #grainWrap{ display:none; margin-top:8px; text-align:center; flex-shrink:0; }
+  body.inrange #grainWrap{ display:block; }
+  #grainBtn{ background:none; border:none; padding:0; cursor:pointer; outline:none; }
+  #grain{ width:64px; height:64px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #e8dfd6, #7a6b5a); box-shadow:0 0 18px rgba(232,223,214,.55), inset 0 -4px 8px rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; font-size:28px; animation:grainPulse 1.2s ease-in-out infinite alternate; }
+  @keyframes grainPulse{ from{ transform:scale(1); box-shadow:0 0 18px rgba(232,223,214,.55);} to{ transform:scale(1.12); box-shadow:0 0 32px rgba(232,223,214,.85);} }
+  #grainLabel{ margin-top:6px; font-size:12px; color:#ffd166; }
+  #panel{ display:none; position:fixed; inset:0; z-index:10; background:rgba(13,27,18,.96); padding:12px 14px 14px; flex-direction:column; }
+  #panel.open{ display:flex; }
+  #panelHeader{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-shrink:0; }
+  #panelTitle{ font-size:16px; font-weight:700; color:#ffd166; }
+  #panelClose{ background:transparent; color:#eef4ea; border:1px solid #2c5a36; border-radius:999px; padding:6px 14px; font-size:13px; cursor:pointer; }
+  #panelGrid{ display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:10px; flex:1; min-height:0; }
+  .layer{ background:rgba(20,48,28,.95); border:1px solid #2c5a36; border-radius:14px; padding:12px; display:flex; flex-direction:column; overflow:hidden; }
+  .layer h3{ margin:0 0 6px; font-size:14px; color:#9fd6a8; }
+  .layer p{ margin:0; font-size:12.5px; line-height:1.55; overflow:hidden; }
+  #simBar{ margin-top:auto; padding:10px 0 14px; text-align:center; flex-shrink:0; }
+  #simBtns{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  button.sub{ background:transparent; color:#eef4ea; border:1px solid #2c5a36; border-radius:999px; padding:8px 16px; font-size:12px; font-family:sans-serif; cursor:pointer; }
+  #audioHint{ font-size:11px; opacity:.65; margin-top:6px; }
+  audio{ display:none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="pref">和歌山県</div>
+  <h1>ミンヨウレーダー</h1>
+  <div id="simBadge">仮想位置でデモ中</div>
+</header>
+
+<div id="radarWrap">
+  <svg viewBox="0 0 400 400" id="radar">
+    <circle class="ring" cx="200" cy="200" r="190"/>
+    <circle class="ring" cx="200" cy="200" r="142"/>
+    <circle class="ring" cx="200" cy="200" r="95"/>
+    <circle class="ring" cx="200" cy="200" r="47"/>
+    <text class="ringLabel" x="206" y="66">6里 24km</text>
+    <text class="ringLabel" x="206" y="113">4里 16km</text>
+    <text class="ringLabel" x="206" y="161">2里 8km</text>
+    <text class="ringLabel" x="206" y="18">8里 32km</text>
+    <line x1="200" y1="10" x2="200" y2="390" stroke="#2c5a36" opacity=".4"/>
+    <line x1="10" y1="200" x2="390" y2="200" stroke="#2c5a36" opacity=".4"/>
+    <g id="sweep">
+      <path d="M200 200 L200 10 A190 190 0 0 1 295 35 Z" fill="rgba(123,228,149,.18)"/>
+      <line x1="200" y1="200" x2="200" y2="10" stroke="#7be495" stroke-width="2"/>
+    </g>
+    <g id="dots"></g>
+    <circle cx="200" cy="200" r="5" fill="#eef4ea"/>
+  </svg>
+</div>
+
+<div id="status">位置情報を待っています…</div>
+
+<div id="hintBox"><span id="hintText"></span></div>
+
+<div id="grainWrap">
+  <button id="grainBtn" aria-label="粒をタップして再生">
+    <div id="grain">🪨</div>
+  </button>
+  <div id="grainLabel">石碑の粒に会った！ タップして聴く</div>
+</div>
+
+<div id="panel">
+  <div id="panelHeader">
+    <div id="panelTitle"></div>
+    <button id="panelClose">閉じる</button>
+  </div>
+  <div id="panelGrid">
+    <div class="layer">
+      <h3>1. 知る</h3>
+      <p id="layerKnow"></p>
+    </div>
+    <div class="layer">
+      <h3>2. 解く</h3>
+      <p id="layerUnderstand"></p>
+    </div>
+    <div class="layer">
+      <h3>3. 参る</h3>
+      <p id="layerVisit"></p>
+    </div>
+    <div class="layer">
+      <h3>4. 仲間になる</h3>
+      <p id="layerJoin"></p>
+    </div>
+  </div>
+</div>
+
+<audio id="player" preload="auto" controlslist="nodownload" src="audio/sample.mp3"></audio>
+
+<div id="simBar">
+  <div id="simBtns">
+    <button class="sub" id="simFreeBtn">GPSなしでデモ</button>
+    <button class="sub" id="simStepBtn">テスト：段階を追って近づく</button>
+  </div>
+  <div id="audioHint">※ スピーカー音量を上げてお試しください<br>距離は実際に歩いた分だけGPSで進みます。クイズ・ヒントは知識を深める仕掛けで、距離は動きません。「GPSなしでデモ」は実到着とは区別した学習体験です。</div>
+</div>
+
+<script>
+const SPOTS = [
+  {
+    id:"demo-kushimoto",
+    name:"串本の石碑",
+    place:"串本町",
+    lat:33.4858,
+    lng:135.7869,
+    radius_m:500,
+    audioUrl:"audio/sample.mp3",
+    hintWhisper:"潮風の中に、港の唄の気配がする",
+    hintVerse:"昔、この港で網を引く声があったんだ",
+    layerKnow:"串本節は本州最南端の港町で歌われた漁師の唄。港に集う人々の声が残る。",
+    layerUnderstand:"歌詞には漁船と灯台、潮風の匂いが詰まっている。子守唄から労働唄へと姿を変えた。",
+    layerVisit:"串本駅から海側へ徒歩10分。港の見える小高い公園に石碑が立つ。",
+    layerJoin:"毎年夏に串本太地祭が開催。地元保存会の練習に参加できる。"
+  },
+  {
+    id:"demo-katsuura",
+    name:"勝浦の石碑",
+    place:"那智勝浦町",
+    lat:33.6259,
+    lng:135.9411,
+    radius_m:500,
+    audioUrl:"audio/sample.mp3",
+    hintWhisper:"賑やかな掛け声の唄の気配",
+    hintVerse:"『ヨイヤサ』の掛け声が、聞こえてきそうだよ",
+    layerKnow:"勝浦節は鮪の港町で生まれた唄。遠く海外の民謡ユニットにも影響を与えた。",
+    layerUnderstand:"「ヨイヤサ」に乗せて網を引く所作が歌に刻まれている。",
+    layerVisit:"勝浦漁港の近く、那智山勝浦線沿いの石碑前。バス停「勝浦港」からすぐ。",
+    layerJoin:"勝浦の夏祭りで御舟行事と共に唄われる。町内会へ声をかけると練習に参加できる。"
+  },
+  {
+    id:"demo-okubo",
+    name:"大窪の石碑",
+    place:"海南市下津町大窪",
+    lat:34.13,
+    lng:135.17,
+    radius_m:500,
+    audioUrl:"audio/sample.mp3",
+    hintWhisper:"土を搗く音が重なる唄の気配",
+    hintVerse:"昔、ここで土を搗いていたんだ",
+    layerKnow:"大窪の地搗唄は、土を固める労働の唄。和歌山県文化情報アーカイブに音源が残る。",
+    layerUnderstand:"リズムは杵の打ち下ろしと踏みしめる足音。その拍が現代の曲にも息づいている。",
+    layerVisit:"海南市下津町大窪の集落入り口。田んぼと古民家の間にある石碑が目印。",
+    layerJoin:"秋の収穫祭で地搗き実演が行われる。当日は観客も杵体験に参加できる。"
+  }
+];
+const RANGE_KM = 32, CX = 200, CY = 200, R = 190;
+let myPos = null, inRangeSpot = null;
+
+/* ── 接近ヒント（段階開示: refs #64）── 0=探知 1=匂わせ(〜2里) 2=一節(〜1里) 3=圏内 */
+const HINT1_KM = 8, HINT2_KM = 4, HYST_KM = 0.1;
+let hintSpot = null, hintStage = 0;
+let voiceOn = true;
+
+function computeStage(s){
+  const d = s._dist;
+  if(d * 1000 <= s.radius_m) return 3;
+  let st = d <= HINT2_KM ? 2 : d <= HINT1_KM ? 1 : 0;
+  if(hintSpot === s.id && (hintStage === 1 || hintStage === 2) && st < hintStage){
+    const th = hintStage === 2 ? HINT2_KM : HINT1_KM;
+    if(d <= th + HYST_KM) st = hintStage; /* GPSブレで段階が往復しない */
+  }
+  return st;
+}
+
+function chime(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if(ctx.state === "suspended") ctx.resume().catch(()=>{});
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = 1320;
+    g.gain.setValueAtTime(0.12, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.9);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 1);
+  }catch(e){}
+  if(navigator.vibrate) navigator.vibrate([60,50,60]);
+}
+
+function showHint(s, st){
+  const box = document.getElementById("hintBox");
+  if(!s || st === 0){ box.classList.remove("show"); return; }
+  if(st === 3) return; /* 圏内は render() の圏内処理に任せる */
+  const txt = document.getElementById("hintText");
+  const changed = hintSpot !== s.id || hintStage !== st;
+  hintSpot = s.id; hintStage = st;
+  if(!changed){ box.classList.add(st === 1 ? "h1" : "h2", "show"); return; }
+  if(st === 2 && !s._hint2Shown){ s._hint2Shown = true; chime(); speakVerse(s); }
+  txt.textContent = st === 1 ? s.hintWhisper : s.hintVerse;
+  box.classList.remove("show"); box.classList.remove("h1","h2");
+  void box.offsetWidth;
+  box.classList.add(st === 1 ? "h1" : "h2", "show");
+}
+
+function speakVerse(s){
+  if(!voiceOn) return;
+  try{
+    if(!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(s.hintVerse);
+    u.lang = "ja-JP"; u.rate = 0.9;
+    const km = s._dist;
+    u.volume = km > 3 ? 0.35 : km > 1.5 ? 0.6 : 0.85;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stopSpeak(){
+  try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+}
+
+function haversineKm(a,b,c,d){
+  const Rk=6371, rad=x=>x*Math.PI/180;
+  const dLat=rad(c-a), dLng=rad(d-b);
+  const h=Math.sin(dLat/2)**2 + Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dLng/2)**2;
+  return 2*Rk*Math.asin(Math.sqrt(h));
+}
+function bearingDeg(a,b,c,d){
+  const rad=x=>x*Math.PI/180;
+  const y=Math.sin(rad(d-b))*Math.cos(rad(c));
+  const x=Math.cos(rad(a))*Math.sin(rad(c))-Math.sin(rad(a))*Math.cos(rad(c))*Math.cos(rad(d-b));
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+
+function render(){
+  const g = document.getElementById("dots"); g.innerHTML = "";
+  const status = document.getElementById("status");
+  if(!myPos){ status.textContent = "位置情報を待っています…"; return; }
+
+  let best = null;
+  for(const s of SPOTS){
+    const dist = haversineKm(myPos.lat, myPos.lng, s.lat, s.lng);
+    s._dist = dist;
+    if(!best || dist < best._dist) best = s;
+    if(dist > RANGE_KM) continue;
+    const brg = bearingDeg(myPos.lat, myPos.lng, s.lat, s.lng) * Math.PI/180;
+    const rr = (dist / RANGE_KM) * R;
+    const x = CX + rr * Math.sin(brg), y = CY - rr * Math.cos(brg);
+    const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx",x); c.setAttribute("cy",y);
+    c.setAttribute("r", Math.max(4, 11 - dist/3));
+    c.setAttribute("class","dot");
+    g.appendChild(c);
+    const t = document.createElementNS("http://www.w3.org/2000/svg","text");
+    t.setAttribute("x", x+10); t.setAttribute("y", y+4); t.setAttribute("class","dotLabel");
+    t.textContent = dist < 1 ? Math.round(dist*1000) + "m" : dist.toFixed(1) + "km";
+    g.appendChild(t);
+  }
+  const newIn = best && best._dist * 1000 <= best.radius_m ? best : null;
+  if(newIn && (!inRangeSpot || inRangeSpot.id !== newIn.id)) enterRange(newIn);
+  if(!newIn && inRangeSpot) exitRange();
+  if(best && !inRangeSpot){
+    status.textContent = best._dist <= RANGE_KM
+      ? best.name + " まで " + (best._dist < 1 ? Math.round(best._dist*1000)+"m" : best._dist.toFixed(1)+"km")
+      : "レーダーの輪（8里）の外。もっと近づくと何か出てくる";
+  }
+  if(newIn){ document.getElementById("hintBox").classList.remove("show"); }
+  else if(best && best._dist <= RANGE_KM){ showHint(best, computeStage(best)); }
+  else { document.getElementById("hintBox").classList.remove("show"); }
+}
+
+function enterRange(s){
+  inRangeSpot = s;
+  document.body.classList.add("inrange");
+  document.getElementById("status").textContent = s.name + " の圏内だよ";
+  if(navigator.vibrate) navigator.vibrate([120,60,120]);
+  stopSpeak();
+  const player = document.getElementById("player");
+  player.src = s.audioUrl;
+  player.load();
+}
+function exitRange(){
+  inRangeSpot = null;
+  document.body.classList.remove("inrange");
+  stopSpeak();
+  const panel = document.getElementById("panel");
+  if(panel.classList.contains("open")) closePanel();
+}
+
+function openPanel(){
+  if(!inRangeSpot) return;
+  const s = inRangeSpot;
+  document.getElementById("panelTitle").textContent = s.name + " ― " + s.place;
+  document.getElementById("layerKnow").textContent = s.layerKnow;
+  document.getElementById("layerUnderstand").textContent = s.layerUnderstand;
+  document.getElementById("layerVisit").textContent = s.layerVisit;
+  document.getElementById("layerJoin").textContent = s.layerJoin;
+  document.getElementById("panel").classList.add("open");
+}
+function closePanel(){
+  document.getElementById("panel").classList.remove("open");
+}
+
+async function playAudio(){
+  if(!inRangeSpot) return;
+  const player = document.getElementById("player");
+  try{
+    player.currentTime = 0;
+    await player.play();
+  }catch(e){
+    document.getElementById("status").textContent = "音の再生がブロックされました。もう一度タップしてください。";
+  }
+}
+
+document.getElementById("grainBtn").addEventListener("click", async ()=>{
+  await playAudio();
+  openPanel();
+});
+document.getElementById("panelClose").addEventListener("click", closePanel);
+
+document.getElementById("simFreeBtn").addEventListener("click", ()=>{
+  enterSim("GPSなしデモ開始（和歌山駅付近の仮想位置）");
+});
+
+/* 段階を追って近づくテスト（refs #64 受け入れ条件） */
+function destinationKm(lat, lng, brgDeg, km){
+  const rad = x=>x*Math.PI/180, deg = x=>x*180/Math.PI;
+  const Rk = 6371, br = rad(brgDeg), la1 = rad(lat), lo1 = rad(lng), dr = km / Rk;
+  const la2 = Math.asin(Math.sin(la1)*Math.cos(dr) + Math.cos(la1)*Math.sin(dr)*Math.cos(br));
+  const lo2 = lo1 + Math.atan2(Math.sin(br)*Math.sin(dr)*Math.cos(la1), Math.cos(dr) - Math.sin(la1)*Math.sin(la2));
+  return { lat: deg(la2), lng: deg(lo2) };
+}
+const SIM_STEPS_KM = [12, 8, 4, 1.2, 0.4];
+let simStepIdx = 0, simStepSpot = null;
+document.getElementById("simStepBtn").addEventListener("click", ()=>{
+  if(!myPos){ alert("先に位置情報が来るのを待ってください"); return; }
+  let best = null;
+  for(const s of SPOTS){ const d = haversineKm(myPos.lat, myPos.lng, s.lat, s.lng); if(!best || d < best.d) best = {s, d}; }
+  if(!best) return;
+  if(simStepSpot !== best.s.id){ simStepSpot = best.s.id; simStepIdx = 0; }
+  if(simStepIdx >= SIM_STEPS_KM.length) simStepIdx = 0;
+  const km = SIM_STEPS_KM[simStepIdx++];
+  const brg = bearingDeg(best.s.lat, best.s.lng, myPos.lat, myPos.lng);
+  myPos = destinationKm(best.s.lat, best.s.lng, brg, km);
+  render();
+  document.getElementById("simStepBtn").textContent = "テスト中：" + km + "km 地点（次へ）";
+});
+
+/* ── GPSなしシミュレーション（refs #66）── */
+const SIM_HOME = { lat: 34.2306, lng: 135.2190 }; /* 和歌山駅付近＝3スポットの圏外スタート（約12km） */
+let simMode = false;
+
+function enterSim(reason){
+  if(simMode) return;
+  simMode = true;
+  document.body.classList.add("simmode");
+  myPos = { lat: SIM_HOME.lat, lng: SIM_HOME.lng };
+  document.getElementById("status").textContent = reason;
+  render();
+}
+
+function startGeo(){
+  const Cap = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Geolocation;
+  const onFix = (lat, lng) => { if(!simMode){ myPos = { lat: lat, lng: lng }; render(); } };
+  const onErr = () => { if(!simMode) enterSim("位置情報が使えないため、仮想位置でデモします"); };
+  if(Cap){
+    Cap.requestPermissions().catch(()=>{});
+    Cap.watchPosition({ enableHighAccuracy:true }, (pos)=>{
+      if(pos && pos.coords){ onFix(pos.coords.latitude, pos.coords.longitude); } else { onErr(); }
+    });
+  } else if(navigator.geolocation){
+    const opts = { enableHighAccuracy:true, maximumAge:5000, timeout:20000 };
+    if(navigator.permissions && navigator.permissions.query){
+      navigator.permissions.query({ name:"geolocation" })
+        .then(r => { if(r.state === "denied") enterSim("位置情報が拒否されているため、仮想位置でデモします"); })
+        .catch(()=>{});
+    }
+    navigator.geolocation.watchPosition(
+      pos => onFix(pos.coords.latitude, pos.coords.longitude),
+      onErr, opts);
+  } else {
+    enterSim("この端末では位置情報が使えないため、仮想位置でデモします");
+  }
+}
+
+startGeo();
+</script>
+</body>
+</html>
