@@ -6,7 +6,7 @@
 **この repo が民謡レーダーの公式（正本）です。** オープン民謡プロジェクト（ハブ＝bonsai/openMinyo）の配下にあります。
 
 - **公式ページ（GitHub Pages）**: https://bonsai.github.io/minyo-radar/（GitHub Pages の公開ディレクトリを `src/` に変更するか、ルートに index.html を戻す必要あり）
-- **メイン＝レーダーアプリ**: [src/src/app.html?](https://bonsai.github.io/minyo-radar/src/src/app.html?)（レーダー表示のアプリ。Pages 公開ディレクトリ設定要確認）
+- **メイン＝レーダーアプリ**: [src/app.html](https://bonsai.github.io/minyo-radar/src/app.html)（レーダー表示のアプリ。Pages 公開ディレクトリ設定要確認）
 - **動画**: 公式ページに組み込み済み ― 民謡レーダー15秒ナレーション（`cm/radar-narration-15s.mp4`）、スカウター紹介動画30秒（`cm/scouter-promo-30s.mp4`）
 
 ## コンセプト（2026-12-03 本人定義）
@@ -26,8 +26,8 @@ UI について：民謡レーダーのメインはレーダー表示のアプ�
 
 もとは bonsai/kaidou-minyou に同居していましたが、役割を分けて管理するため分離しました。
 
-- **この repo（minyo-radar）**：レーダーアプリ本体（src/www）、Web版（src/src/app.html?）、APK化（src/android、GitHub Actions）、UX/UI設計（docs/spec/）、CM・ピッチ資料
-- **スカウター（音のみナビ）（src/src/scouter.html）**：レーダー本体とは混ぜない独立ページ。全36スポットをレーダー＋近い順リストで表示し、「音のみナビ」（距離でピング間隔・音程が変わり、方角をステレオパンで示す）モードを持つ。もとは bonsai/kaidou-minyou 側のモックとして作られたものを 2026-12-03 に移植した。スポットデータはこのページ内に埋め込み（bonsai/kaidou-minyou＝街道民謡のデータのスナップショット）。
+- **この repo（minyo-radar）**：レーダーアプリ本体（src/www）、Web版（src/app.html）、APK化（src/android、GitHub Actions）、UX/UI設計（docs/spec/）、CM・ピッチ資料
+- **スカウター（音のみナビ）（src/scouter.html）**：レーダー本体とは混ぜない独立ページ。全36スポットをレーダー＋近い順リストで表示し、「音のみナビ」（距離でピング間隔・音程が変わり、方角をステレオパンで示す）モードを持つ。もとは bonsai/kaidou-minyou 側のモックとして作られたものを 2026-12-03 に移植した。スポットデータはこのページ内に埋め込み（bonsai/kaidou-minyou＝街道民謡のデータのスナップショット）。
   - **音のみナビの設計意図**：目的は2つ。①サブちゃんが迷子になったとき、画面を見られない状況でも音声のみで辿って助けられること。②歩きながら、その土地の観光情報（スポット）を音で拾う仕組みでもあること。この着想は奈良の杉下さんとの話に由来する（要点を外さない指摘だった、という本人の評価）。
 - **街道民謡（bonsai/kaidou-minyou）**：場所・スポットデータのプロジェクト（データの正本。data/*.json、ルート、ネットワーク）
 
@@ -36,8 +36,8 @@ UI について：民謡レーダーのメインはレーダー表示のアプ�
 混同を避けるため、呼称を次のとおり使い分ける。
 
 - **街道民謡（bonsai/kaidou-minyou）**＝場所・スポットデータのプロジェクト（データの正本）
-- **民謡レーダー（bonsai/minyo-radar）**＝レーダーアプリ本体（公式）。メインはレーダー表示のアプリ（src/src/app.html?）。
-- **スカウター（音のみナビ）**＝minyo-radar 内の独立ページ（src/src/scouter.html）。レーダー本体とは混ぜない。
+- **民謡レーダー（bonsai/minyo-radar）**＝レーダーアプリ本体（公式）。メインはレーダー表示のアプリ（src/app.html）。
+- **スカウター（音のみナビ）**＝minyo-radar 内の独立ページ（src/scouter.html）。レーダー本体とは混ぜない。
 
 ## 疎結合の契約
 
@@ -50,15 +50,16 @@ UI について：民謡レーダーのメインはレーダー表示のアプ�
 資料は `docs/` に一本化した（旧 `doc/` は廃止）。
 
 - `docs/adr/` — ADR-001 PWA/APK／ADR-002 ガイド体験／ADR-003 XR 実装（設計決定の正本）
-- `docs/CONCEPT.md` — 企画（2026-11-25）／`docs/MRD.md` — 市場要求／`docs/PRD.md` — 製品要求／`docs/TODO.md` — 作業計画
-- `docs/radar-variants.md` — src/src/src/app.html? / src/src/scouter.html / src/demo.html の3variant整理
+- `docs/spec/CONCEPT.md` — 企画（2026-11-25）／`docs/spec/MRD.md` — 市場要求／`docs/spec/PRD.md` — 製品要求／`docs/spec/TODO.md` — 作業計画
+- `docs/radar-variants.md` — src/app.html / src/scouter.html / src/demo.html の3variant整理
+- `docs/src-radar-memo.md` — src/ 内 radar HTML それぞれのいいところメモ
 - `docs/radar-architecture-ideas.md` — 分離理由とCSS/ブロック/プラグイン化のアーキテクチャ案
 - `docs/learning-ux-organization.md` — UI/UX 整理：学習体験としての評価と spec↔実装差分表
 - `docs/feature-toggle-spec.md` — 機能ブロックON/OFF仕様（ナラティブ/UI/UX中心・強み弱み明記）
 - `docs/verification-log-20261223.md` — 提出前静的検証結果（21/21 PASS）
 - `scripts/verify-static.js` — 静的整合性検証スクリプト（`node scripts/verify-static.js`）
-- `docs/network-analysis.md` / `docs/cross-influence.md` / `docs/spot-competition.md` — スポット分析
-- `docs/cm-30s.md` — CM 脚本／`docs/minyo-radar-pitch.html` — ピッチページ／`docs/*.svg` — 図版
+- `data/network-analysis.md` / `docs/cross-influence.md` / `docs/spot-competition.md` — スポット分析
+- `docs/spec/cm-30s.md` — CM 脚本／`docs/minyo-radar-pitch.html` — ピッチページ／`docs/*.svg` — 図版
 - `docs/spec/` — UX/UI 設計（`ux.yaml` / `ui.yaml`）。README が役割を明記しているので残す
 - `cm/` — ナレーション・動画（GitHub Pages の公式ページから参照）
 
