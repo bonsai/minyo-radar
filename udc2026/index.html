@@ -180,17 +180,16 @@ let myPos = null, inRangeSpot = null;
 
 /* ── 接近ヒント（段階開示: refs #64）── 0=探知 1=匂わせ(〜2里) 2=一節(〜1里) 3=圏内 */
 const HINT1_KM = 8, HINT2_KM = 4, HYST_KM = 0.1;
-const EPS_KM = 1e-6; // #112: haversine浮動小数点誤差の吸収（1e-6km=1mm相当）
 let hintSpot = null, hintStage = 0;
 let voiceOn = true;
 
 function computeStage(s){
   const d = s._dist;
-  if(d * 1000 <= s.radius_m + 0.001) return 3; // radiusもm単位でepsilon
-  let st = (d <= HINT2_KM + EPS_KM) ? 2 : (d <= HINT1_KM + EPS_KM) ? 1 : 0;
+  if(d * 1000 <= s.radius_m) return 3;
+  let st = d <= HINT2_KM ? 2 : d <= HINT1_KM ? 1 : 0;
   if(hintSpot === s.id && (hintStage === 1 || hintStage === 2) && st < hintStage){
     const th = hintStage === 2 ? HINT2_KM : HINT1_KM;
-    if(d <= th + HYST_KM + EPS_KM) st = hintStage; /* GPSブレで段階が往復しない */
+    if(d <= th + HYST_KM) st = hintStage; /* GPSブレで段階が往復しない */
   }
   return st;
 }
