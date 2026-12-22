@@ -2,8 +2,8 @@
 
 ## 12/27 UDC本応募までのガイドライン
 
-- **凍結対象**: `udc2026/index.html` と `https://openminyo-udc2026.pages.dev/` は回帰修正のみ。
-- **安全に進められる**: `app.html` / `scouter.html` / `index.html` / `docs/` / `manifest` / `sw.js` の改善・証拠化。
+- **凍結対象**: `src/demo.html` と `https://openminyo-udc2026.pages.dev/` は回帰修正のみ。
+- **安全に進められる**: `src/src/app.html?` / `src/src/scouter.html` / `src/index.html` / `docs/` / `manifest` / `sw.js` の改善・証拠化。
 - **加点優先**: S3 デモ動作の証明、S6 公開/出典/ADRの整備、S1 幹とvariantの明確化。
 - **現地検証**: 12/27前に海南・下津町大窪でのフィールドテスト実施を目指す（`docs/field-verification-checklist.md`）。
 
@@ -23,13 +23,13 @@
 
 ## アプリとして（実装TODO）
 
-- [ ] UIモード分岐の実装：年齢層入力→自動割当→設定で変更可（子供／一般／シニア／インバウンド）※ spec/ui.yaml
+- [ ] UIモード分岐の実装：年齢層入力→自動割当→設定で変更可（子供／一般／シニア／インバウンド）※ docs/spec/ui.yaml
 - [ ] シニア向け御朱印型（唄印・唄巡り帳）の画面
 - [ ] インバウンド向け多言語（英語ほか、ローマ字併記、里の解説）
 - [ ] 奈良の7件確定：コンペ推奨 N-A（お蔭踊を外す）の本決定と data/nara.json 反映
 - [ ] 里塚データの整備（紀伊路・熊野古道の一里塚の位置と出典）
 - [ ] 小山レイヤーの拡充（龍門山以外の目印、座標検証）
-- [x] 隣県データ：大阪7・奈良8・和歌山50 の3県65件を `app.html` で読み込み（2026-12-22）
+- [x] 隣県データ：大阪7・奈良8・和歌山50 の3県65件を `src/src/app.html?` で読み込み（2026-12-22）
 - [ ] 常時起動の本実装：フォアグラウンドサービス＋ジオフェンス（現試作は画面を開いている間）
 - [ ] 県章バッジの実デザイン（県ごとの許諾確認が前提）
 - [ ] メダル絵柄の描き起こし（歌のテーマ→モチーフ絵）
@@ -53,8 +53,8 @@
 
 ## 12/27後のロードマップ
 
-- [ ] `udc2026/index.html` の段階開示UIを `app.html` に統合し、提出デモを一本化
-- [ ] `scouter.html` と `app.html` の共通ユーティリティ（haversine/bearing）を切り出し検討
+- [ ] `src/demo.html` の段階開示UIを `src/src/app.html?` に統合し、提出デモを一本化
+- [ ] `src/src/scouter.html` と `src/src/app.html?` の共通ユーティリティ（haversine/bearing）を切り出し検討
 - [ ] 市民参加型データ補完：チェックインが座標検証・未収録曲発見につながる仕組みを設計
 - [ ] 濃い道グラフ・踏破分布図を可視化して応募資料に活用
 - [ ] 音源権利確認済みデータを `audioUrl` に反映（`docs/audio-rights-memo.md`）

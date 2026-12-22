@@ -1,6 +1,6 @@
 # 民謡レーダー 投資家向け30秒CM 脚本・制作プラン
 
-作成：2026-11-25 ／ 根拠：docs/MRD.md、docs/CONCEPT.md、spec/ux.yaml
+作成：2026-11-25 ／ 根拠：docs/MRD.md、docs/CONCEPT.md、docs/spec/ux.yaml
 状態：脚本案。**ナレーション合成はユーザーの原稿確認のあと**（恒常ルール：TTSは原稿確認後に合成）。
 
 ## 1. ナレーション原稿（1案・156字）

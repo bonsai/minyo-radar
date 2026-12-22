@@ -104,7 +104,7 @@ MVPは **`memory-card` + `stamp`**（音源なしでも成立）。音源は #29
 
 - **P0 (now, docsのみ)**: 本メモ + 距離CSV/マトリクス（済）で成立性を確認
 - **P1 (post-12/27)**: issue化・3地点のレッグJSON固定・紙芝居UI
-- **P2**: app.html に `memory-card+stamp` の配達1レッグ実装（バーチャル既定）
+- **P2**: src/src/app.html? に `memory-card+stamp` の配達1レッグ実装（バーチャル既定）
 - **P3**: 権利確認済み音源の解放(#29) / 近距離実到着レッグ / UGC
 
 ## 10. リスクと対策

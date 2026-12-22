@@ -1,6 +1,6 @@
 # 民謡レーダー PRD（製品要求文書）
 
-作成：2026-11-25 ／ 上位文書：docs/MRD.md、docs/CONCEPT.md ／ 体験設計：spec/ux.yaml、spec/ui.yaml
+作成：2026-11-25 ／ 上位文書：docs/MRD.md、docs/CONCEPT.md ／ 体験設計：docs/spec/ux.yaml、docs/spec/ui.yaml
 
 ## 1. 製品概要
 
@@ -23,7 +23,7 @@
 - **Android APK を本体とする**（2026-11-25 検討）
   - 理由：常時起動が前提。バックグラウンドでの位置検知とジオフェンス反応は PWA では成立しない（画面を閉じると検知が止まる）
   - 見るだけの面（企画説明・コレクション閲覧）は Web でもよい
-- 縦持ち・片手操作、ダークテーマのみ（spec/ui.yaml）
+- 縦持ち・片手操作、ダークテーマのみ（docs/spec/ui.yaml）
 
 ## 4. 機能要求
 

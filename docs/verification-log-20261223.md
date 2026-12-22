@@ -14,10 +14,10 @@ Node.jsでファイル存在・JSON構文・必要フィールド・コード内
 | 項目 | 結果 | 備考 |
 |---|---|---|
 | manifest.webmanifest | PASS | valid JSON + required fields |
-| ./index.html | PASS |  |
-| ./app.html | PASS |  |
-| ./scouter.html | PASS |  |
-| ./cm.html | PASS |  |
+| ./src/index.html | PASS |  |
+| ./src/src/app.html? | PASS |  |
+| ./src/scouter.html | PASS |  |
+| ./src/cm.html | PASS |  |
 | ./manifest.webmanifest | PASS |  |
 | ./icons/icon-192.png | PASS |  |
 | ./icons/icon-512.png | PASS |  |
@@ -32,8 +32,8 @@ Node.jsでファイル存在・JSON構文・必要フィールド・コード内
 | data/wakayama-poc.geojson | PASS |  |
 | data/wakayama-mvp.geojson | PASS |  |
 | data/wakayama-50.geojson | PASS |  |
-| udc2026/index.html spots | PASS | embedded spots: 3 |
-| app.html wakayama-max alias | PASS | wakayama-max alias present |
+| src/demo.html spots | PASS | embedded spots: 3 |
+| src/src/app.html? wakayama-max alias | PASS | wakayama-max alias present |
 
 ## 判定
 提出前の静的整合性は確保されている。
