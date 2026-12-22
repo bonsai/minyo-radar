@@ -1,0 +1,15 @@
+{
+  "name": "民謡レーダー (minyo-radar)",
+  "short_name": "民謡レーダー",
+  "description": "近くの民謡スポットをレーダー表示で探す（オープンミンヨウ）",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1b12",
+  "theme_color": "#14301c",
+  "lang": "ja",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
