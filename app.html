@@ -145,7 +145,19 @@
 <script>
 // スポットデータは data/minyo-3pref.geojson（大阪7・奈良8・和歌山50 = 計65件）
 // フォールバックは最小限の埋め込み。fetch 成功時に上書きされる。
-const SPOTS_URL = "data/minyo-3pref.geojson";
+// データセット切替（テスト用）: app.html?data=wakayama-poc / wakayama-mvp / wakayama-50
+// （別名 wakayama-1 / wakayama-7 も可）。省略時は従来の3県65件。許可リスト外は既定にフォールバック。
+const DATASETS = {
+  "": "data/minyo-3pref.geojson",
+  "wakayama-poc": "data/wakayama-poc.geojson",   // 和歌山1地点
+  "wakayama-mvp": "data/wakayama-mvp.geojson",   // 和歌山7地点
+  "wakayama-50": "data/wakayama-50.geojson",     // 和歌山50地点（#34で追加済み）
+  "wakayama-1": "data/wakayama-poc.geojson",
+  "wakayama-7": "data/wakayama-mvp.geojson"
+};
+const DATA_KEY = new URLSearchParams(location.search).get("data") || "";
+const SPOTS_URL = DATASETS[DATA_KEY] ? DATA_KEY : "";
+const SPOTS_PATH = DATASETS[SPOTS_URL] || DATASETS[""];
 const SPOTS_FALLBACK = [
  {id:"wakayama-kushimoto",song:"串本節",place:"東牟婁郡串本町",lat:33.4858,lng:135.7869,radius_m:500,theme:"漁船と港",memory:"本州最南端の港町・串本。漁と行き交う人の唄。",hint:"海のほうから、賑やかな唄が聞こえる"},
  {id:"wakayama-katsuura",song:"勝浦節",place:"東牟婁郡那智勝浦町",lat:33.6259,lng:135.9411,radius_m:500,theme:"港と鮪",memory:"勝浦の港の唄。遠くトロントの民謡ユニットの動画で再発見された。",hint:"港のほうに、唄の気配"},
@@ -158,7 +170,7 @@ const SPOTS_FALLBACK = [
 let SPOTS = SPOTS_FALLBACK;
 async function loadSpots(){
   try{
-    const res = await fetch(SPOTS_URL);
+    const res = await fetch(SPOTS_PATH);
     if(!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     if(data.type === "FeatureCollection" && data.features){
@@ -183,9 +195,9 @@ async function loadSpots(){
     } else {
       throw new Error("bad data format");
     }
-    localStorage.setItem("minyo-spots-cache", JSON.stringify(SPOTS));
+    localStorage.setItem("minyo-spots-cache-" + SPOTS_URL, JSON.stringify(SPOTS));
   }catch(e){
-    const cached = localStorage.getItem("minyo-spots-cache");
+    const cached = localStorage.getItem("minyo-spots-cache-" + SPOTS_URL);
     if(cached){ try{ SPOTS = JSON.parse(cached); }catch(_){} }
     console.warn("spots fetch failed, using fallback", e);
   }
