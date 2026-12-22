@@ -23,6 +23,8 @@
   .dotLabel{ fill:#ffd166; font-size:12px; font-family:sans-serif; }
   body.inrange #radarWrap{ animation:pulse .5s ease-in-out infinite alternate; }
   @keyframes pulse{ from{ filter:brightness(1);} to{ filter:brightness(1.5);} }
+  #simBadge{ display:none; margin:6px auto 0; font-size:11px; color:#0d1b12; background:#ffd166; border-radius:999px; padding:2px 12px; width:fit-content; }
+  body.simmode #simBadge{ display:block; }
   #status{ margin-top:10px; font-size:14px; min-height:1.5em; text-align:center; opacity:.9; padding:0 16px; }
   #nearest{ font-family:sans-serif; font-size:13px; opacity:.75; min-height:1.4em; }
   #card{ display:none; margin:14px 16px 0; max-width:420px; background:rgba(20,48,28,.9); border:1px solid #2c5a36; border-radius:12px; padding:16px 18px; }
@@ -30,6 +32,9 @@
   #card .place{ font-size:13px; opacity:.8; margin-bottom:8px; }
   #card p{ font-size:14px; line-height:1.7; margin:6px 0; }
   #card .theme{ font-size:13px; color:#ffd166; }
+  #audioRow{ margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  #audioStatus{ font-size:12px; opacity:.8; }
+  audio{ width:100%; margin-top:8px; display:none; }
   button{ font-family:sans-serif; background:#58b368; color:#0d1b12; border:none; border-radius:999px; padding:11px 22px; font-size:15px; font-weight:700; margin-top:10px; }
   button.sub{ background:transparent; color:#eef4ea; border:1px solid #2c5a36; font-weight:400; font-size:13px; padding:8px 16px; }
   #collection{ margin:18px 16px 30px; max-width:420px; width:calc(100% - 32px); }
@@ -60,6 +65,7 @@
 <header>
   <div class="pref" id="prefName">和歌山県</div>
   <h1>民謡レーダー</h1>
+  <div id="simBadge">仮想位置でデモ中</div>
 </header>
 
 <div id="radarWrap">
@@ -110,6 +116,11 @@
   <div class="place" id="cardPlace"></div>
   <div class="theme" id="cardTheme"></div>
   <p id="cardMemory"></p>
+  <div id="audioRow">
+    <button id="audioBtn" class="sub" type="button">▶ 音源を再生</button>
+    <span id="audioStatus"></span>
+  </div>
+  <audio id="spotAudio" preload="none" controls></audio>
   <button id="medalBtn">メダルを手に入れる</button>
 </div>
 
@@ -153,13 +164,15 @@ async function loadSpots(){
         hint: f.properties.hint || "", region: f.properties.region,
         pref: f.properties.region === "紀北" || f.properties.region === "紀中" || f.properties.region === "紀南" ? "wakayama" : f.properties.region,
         category: f.properties.category, nearby: f.properties.nearby,
-        note: f.properties.note, source: f.properties.source
+        note: f.properties.note, source: f.properties.source,
+        audioUrl: f.properties.audioUrl || f.properties.audio_url || "" // #29: 任意。権利確認済み音源のみ設定
       }));
     } else if(data.spots && Array.isArray(data.spots)){
       SPOTS = data.spots.map(s => ({
         id: s.id, song: s.song, place: s.municipality || s.place,
         lat: s.lat, lng: s.lng, radius_m: s.radius_m,
-        theme: s.theme, memory: s.memory, hint: s.hint
+        theme: s.theme, memory: s.memory, hint: s.hint,
+        audioUrl: s.audioUrl || s.audio_url || "" // #29: 任意
       }));
     } else {
       throw new Error("bad data format");
@@ -310,6 +323,27 @@ function beep(){ try{ const ctx = new (window.AudioContext||window.webkitAudioCo
   [0,0.18,0.36].forEach((d,i)=>{ const o=ctx.createOscillator(), gn=ctx.createGain();
     o.frequency.value = 660 + i*220; o.connect(gn); gn.connect(ctx.destination);
     gn.gain.setValueAtTime(0.15, ctx.currentTime+d); o.start(ctx.currentTime+d); o.stop(ctx.currentTime+d+0.14); }); }catch(e){} }
+function setupAudio(s){
+  const player = document.getElementById("spotAudio");
+  const btn = document.getElementById("audioBtn");
+  const status = document.getElementById("audioStatus");
+  player.pause();
+  player.removeAttribute("src");
+  player.load();
+  player.style.display = "none";
+  if(s.audioUrl){
+    player.src = s.audioUrl;
+    player.style.display = "block";
+    btn.disabled = false;
+    btn.textContent = "▶ 音源を再生";
+    status.textContent = "音源あり（タップで再生）";
+  } else {
+    btn.disabled = true;
+    btn.textContent = "音源準備中";
+    status.textContent = "このスポットの音源はまだありません";
+  }
+}
+
 function enterRange(s){
   inRangeSpot = s; document.body.classList.add("inrange");
   document.getElementById("status").textContent = "圏内だよ。何かある";
@@ -320,9 +354,20 @@ function enterRange(s){
   document.getElementById("cardTheme").textContent = "メダルのモチーフ：" + s.theme;
   document.getElementById("cardMemory").textContent = s.memory;
   document.getElementById("medalBtn").textContent = got.has(s.id) ? "獲得済みのメダル" : "メダルを手に入れる";
+  setupAudio(s);
   document.getElementById("card").style.display = "block";
 }
-function exitRange(){ inRangeSpot = null; document.body.classList.remove("inrange"); document.getElementById("card").style.display = "none"; }
+function exitRange(){
+  inRangeSpot = null;
+  document.body.classList.remove("inrange");
+  const player = document.getElementById("spotAudio");
+  if(player){ player.pause(); player.removeAttribute("src"); player.load(); player.style.display = "none"; }
+  const btn = document.getElementById("audioBtn");
+  const status = document.getElementById("audioStatus");
+  if(btn){ btn.disabled = true; btn.textContent = "音源準備中"; }
+  if(status){ status.textContent = ""; }
+  document.getElementById("card").style.display = "none";
+}
 document.getElementById("medalBtn").addEventListener("click", ()=>{
   if(!inRangeSpot) return;
   got.add(inRangeSpot.id);
@@ -330,6 +375,19 @@ document.getElementById("medalBtn").addEventListener("click", ()=>{
   document.getElementById("medalBtn").textContent = "獲得済みのメダル";
   if(navigator.vibrate) navigator.vibrate(200);
   render();
+});
+document.getElementById("audioBtn").addEventListener("click", async ()=>{
+  const player = document.getElementById("spotAudio");
+  if(!inRangeSpot || !inRangeSpot.audioUrl) return;
+  try{
+    if(player.paused){ await player.play(); document.getElementById("audioBtn").textContent = "■ 停止"; }
+    else { player.pause(); document.getElementById("audioBtn").textContent = "▶ 音源を再生"; }
+  }catch(e){
+    document.getElementById("audioStatus").textContent = "再生できませんでした（タップし直してください）";
+  }
+});
+document.getElementById("spotAudio").addEventListener("ended", ()=>{
+  document.getElementById("audioBtn").textContent = "▶ 音源を再生";
 });
 let medalfFilter = "";  // "", "osaka", "nara", "wakayama"
 function renderMedals(){
@@ -370,28 +428,54 @@ document.querySelectorAll(".prefBtn").forEach(btn => {
     renderMedals();
   });
 });
-document.getElementById("simBtn").addEventListener("click", ()=>{
-  if(!myPos){ alert("先に位置情報が来るのを待ってください"); return; }
+// デモ用の基準点（和歌山県庁付近）。GPSなし屋内リハーサル/審査用（#55相当）。
+const DEMO_HOME = { lat: 34.2305, lng: 135.1708 };
+let simMode = false;
+function enterDemoMode(reason){
+  if(simMode) return;
+  simMode = true;
+  document.body.classList.add("simmode");
+  myPos = { lat: DEMO_HOME.lat, lng: DEMO_HOME.lng };
+  document.getElementById("status").textContent = reason;
+  render();
+}
+function nearestSpot(){
+  if(!myPos) return null;
   let best = null;
   for(const s of SPOTS){ const d = haversineKm(myPos.lat, myPos.lng, s.lat, s.lng); if(!best || d < best.d) best = {s, d}; }
+  return best;
+}
+
+document.getElementById("simBtn").addEventListener("click", ()=>{
+  if(!myPos){ enterDemoMode("GPSなしデモ：和歌山県庁付近の仮想位置で開始"); }
+  const best = nearestSpot();
   if(best){ simOffset = { lat: best.s.lat - myPos.lat, lng: best.s.lng - myPos.lng };
     myPos = { lat: best.s.lat, lng: best.s.lng }; render();
     document.getElementById("simBtn").textContent = "テスト中：" + best.s.song + " の圏内（再読込で解除）"; }
 });
 async function startGeo(){
+  const onFix = (lat,lng) => { if(!simMode){ myPos = { lat, lng }; render(); } };
+  const onErr = () => { if(!simMode) enterDemoMode("位置情報が使えないため、仮想位置でデモします（再読込で再試行）"); };
   const Cap = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Geolocation;
   if(Cap){
     try{ await Cap.requestPermissions(); }catch(e){}
-    Cap.watchPosition({ enableHighAccuracy:true }, (pos)=>{
-      if(pos){ myPos = { lat: pos.coords.latitude, lng: pos.coords.longitude }; render(); }
-    });
+    try{
+      Cap.watchPosition({ enableHighAccuracy:true }, (pos)=>{
+        if(pos && pos.coords) onFix(pos.coords.latitude, pos.coords.longitude); else onErr();
+      });
+    }catch(e){ onErr(); }
   } else if(navigator.geolocation){
+    const opts = { enableHighAccuracy:true, maximumAge:5000, timeout:20000 };
+    if(navigator.permissions && navigator.permissions.query){
+      navigator.permissions.query({ name:"geolocation" })
+        .then(r => { if(r.state === "denied") enterDemoMode("位置情報が拒否されたため、仮想位置でデモします（再読込で再試行）"); })
+        .catch(()=>{});
+    }
     navigator.geolocation.watchPosition(
-      p => { myPos = { lat: p.coords.latitude, lng: p.coords.longitude }; render(); },
-      e => { document.getElementById("status").textContent = "位置情報が取れませんでした（許可を確認してください）"; },
-      { enableHighAccuracy:true, maximumAge:5000 });
+      p => onFix(p.coords.latitude, p.coords.longitude),
+      onErr, opts);
   } else {
-    document.getElementById("status").textContent = "この端末では位置情報が使えません";
+    enterDemoMode("この端末では位置情報が使えないため、仮想位置でデモします");
   }
 }
 let walkTimer = null;
@@ -401,7 +485,7 @@ document.getElementById("dbgBtn").addEventListener("click", ()=>{
 });
 document.getElementById("walkBtn").addEventListener("click", (e)=>{
   if(walkTimer){ clearInterval(walkTimer); walkTimer = null; e.target.textContent = "最寄りへ歩く"; return; }
-  if(!myPos){ alert("先に位置情報が来るのを待ってください"); return; }
+  if(!myPos){ enterDemoMode("GPSなしデモ：仮想位置から歩行テスト開始"); }
   e.target.textContent = "止まる";
   walkTimer = setInterval(()=>{
     let best = null;
