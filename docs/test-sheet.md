@@ -9,7 +9,7 @@
 | 種別 | URL / ファイル | 備考 |
 |---|---|---|
 | 本体アプリ（最新） | https://bonsai.github.io/minyo-radar/app.html | GitHub Pages（main反映）。今回の主対象 |
-| データ密度切替（POC MVP MAX） | `app.html?data=wakayama-poc` / `?data=wakayama-mvp` / `?data=wakayama-50` | 和歌山1・7・50地点。省略時は3県65件（別名 `wakayama-1`/`wakayama-7` も可） |
+| データ密度切替（POC MVP MAX） | `app.html?data=wakayama-poc` / `?data=wakayama-mvp` / `?data=wakayama-max` | 和歌山1・7・50地点。省略時は3県65件（別名 `wakayama-1`/`wakayama-7`/`wakayama-50` も可） |
 | 公式ページ | https://bonsai.github.io/minyo-radar/ | manifest導線確認 |
 | UDCデモ（提出URL） | https://openminyo-udc2026.pages.dev/ | **凍結対象**。回帰確認のみ（変更しない） |
 | ローカル | `app.html` をブラウザで開く | ファイル直開き確認用 |
