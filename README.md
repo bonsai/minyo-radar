@@ -50,7 +50,8 @@ UI について：民謡レーダーのメインはレーダー表示のアプ�
 資料は `docs/` に一本化した（旧 `doc/` は廃止）。
 
 - `docs/adr/` — ADR-001 PWA/APK／ADR-002 ガイド体験／ADR-003 XR 実装（設計決定の正本）
-- `docs/CONCEPT.md` — 企画（2026-11-25）／`docs/MRD.md` — 市場要求／`docs/PRD.md` — 製品要求／`docs/TODO.md`
+- `docs/CONCEPT.md` — 企画（2026-11-25）／`docs/MRD.md` — 市場要求／`docs/PRD.md` — 製品要求／`docs/TODO.md` — 作業計画
+- `docs/radar-variants.md` — app.html / scouter.html / udc2026/index.html の3variant整理
 - `docs/network-analysis.md` / `docs/cross-influence.md` / `docs/spot-competition.md` — スポット分析
 - `docs/cm-30s.md` — CM 脚本／`docs/minyo-radar-pitch.html` — ピッチページ／`docs/*.svg` — 図版
 - `spec/` — UX/UI 設計（`ux.yaml` / `ui.yaml`）。README が役割を明記しているので残す
