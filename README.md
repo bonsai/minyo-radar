@@ -53,6 +53,7 @@ UI について：民謡レーダーのメインはレーダー表示のアプ�
 - `docs/CONCEPT.md` — 企画（2026-11-25）／`docs/MRD.md` — 市場要求／`docs/PRD.md` — 製品要求／`docs/TODO.md` — 作業計画
 - `docs/radar-variants.md` — app.html / scouter.html / udc2026/index.html の3variant整理
 - `docs/radar-architecture-ideas.md` — 分離理由とCSS/ブロック/プラグイン化のアーキテクチャ案
+- `docs/learning-ux-organization.md` — UI/UX 整理：学習体験としての評価と spec↔実装差分表
 - `docs/verification-log-20261223.md` — 提出前静的検証結果（21/21 PASS）
 - `scripts/verify-static.js` — 静的整合性検証スクリプト（`node scripts/verify-static.js`）
 - `docs/network-analysis.md` / `docs/cross-influence.md` / `docs/spot-competition.md` — スポット分析
