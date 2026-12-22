@@ -48,10 +48,19 @@
 ```
 assets/themes/
   default.css      # app.html 現在のApple HIG風
-  scouter.css      # 音のみナビ向け高コントラスト
+  scouter.css      # 音のみナビ向け高コントラスト（レーダーデザインは scouter.html が参照実装）
   udc2026.css      # 段階開示デモ向け
   retro.css        # 実験的テーマ
 ```
+
+**scouterテーマの特徴**:
+- フォスフォグリーン（`#22c55e`）のレーダー線と同心円
+- 暗い背景に対する高コントラスト
+- 方位カード（北南東西）を明示
+- CSSベースのスイープアニメーション
+- 歩行中・野外でも視認性が高い
+
+`scouter.html` はこのデザインの参照実装であり、12/27後に `app.html` のテーマ切替に取り込む際の基盤になる。
 
 切り替え:
 - `<link rel="stylesheet" href="assets/themes/default.css" id="theme">`
