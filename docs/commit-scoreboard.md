@@ -28,7 +28,7 @@
 |---|---|---|---|---|---|
 | `4bfca72` feat(app): `?data=wakayama-max` alias + test-sheet更新 | 暗黙(本来必須) | S2,S3,S6 | **採用候補** (+1) | `app.html` DATASETSに `wakayama-max` 追加、`docs/test-sheet.md` URL表更新 | 既定は `minyo-3pref` のまま（#37未決） |
 | `50afd09` feat(pwa): SW追加 | 本文にscoreあり | S3,S5,S6 | **採用候補** (+2) | `sw.js`、`app/index/cm/scouter.html` SW登録、precache対象明示 | キャッシュ更新ずれ/Pages配下scope確認が必要 |
-| `a0cc852` fix(udc2026): 距離epsilon | 本文にscoreあり | S3 | **保留(veto)** | `udc2026/index.html` diff | **12/27前凍結/提出URL影響のため未push。`hold/udc2026-epsilon-112` に隔離推奨** |
+| `a0cc852` fix(udc2026): 距離epsilon | 本文にscoreあり | S3 | **保留(veto)** | `udc2026/index.html` diff | **12/27前凍結/提出URL影響のため main から revert。内容は `hold/udc2026-epsilon-112` に保存** |
 | `8341212` docs(index): CTA表記修正 | 本文にscoreあり | S1,S6 | **採用候補** (+1) | `index.html` CTA文言修正 | 軽微 |
 | `d6a1be1` docs(radar-variants): 3variant整理 | 本文にscoreあり | S1,S2,S6 | **採用候補** (+1) | `docs/radar-variants.md` | 棚卸しのみ |
 | `4205fc5` docs(adr-001): PWA Accepted更新 | 本文にscoreあり | S3,S6 | **採用候補** (+1) | `docs/adr/ADR-001-pwa-apk.md` evidence追記 | 実機確認は未完 |
@@ -47,4 +47,5 @@
 | SW/Pages実機確認ログ追記 | S3,S6 | +2 | 低 | 手順・結果・スクショ/ログを issue/comment |
 | #37 既定データセット決定メモ | S1,S2 | +1 | 低 | #23結果 or 密度根拠リンク |
 | POC/MVP/MAX 切替の自動スモーク | S3 | +2 | 中 | node script + 実行結果 |
-| udc2026 epsilon (#112) | S3 | +1 | **凍結veto** | 12/27後に別commitで再投入 |
+| udc2026 epsilon (#112) | S3 | +1 | **凍結veto** | 12/27後に `hold/udc2026-epsilon-112` から再投入 |
+| `5bfa7b6` revert(udc2026): epsilon修正をmainから分離 | S6 | +1 | 低 | `git log`, `hold/udc2026-epsilon-112` | 凍結ルールを守るための運用コミット |
