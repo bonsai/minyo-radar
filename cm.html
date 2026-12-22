@@ -118,5 +118,8 @@ document.getElementById("playBtn").addEventListener("click", async ()=>{
 });
 audio.addEventListener("ended", ()=>{ telop.textContent = ""; });
 </script>
+<script>
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
+</script>
 </body>
 </html>

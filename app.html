@@ -715,5 +715,8 @@ loadSpots();
 if(new URLSearchParams(location.search).get("mock") === "waraji") enableMockMode();
 else startGeo();
 </script>
+<script>
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
+</script>
 </body>
 </html>

@@ -663,5 +663,8 @@ document.getElementById("statusText").innerHTML =
   "<strong>現在地を取得中…</strong> ― 取れない場合はデモ位置（海南市下津）で表示します。";
 requestLocation();
 </script>
+<script>
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
+</script>
 </body>
 </html>
