@@ -1,6 +1,6 @@
 # ADR-001: PWAを標準配布面とし、Android APKを補完チャネルにする
 
-- Status: Proposed（PoCで検証後にAcceptedへ更新）
+- Status: Accepted（PWA最小構成実装済み: manifest + Service Worker + icons）
 - Date: 2026-12-21
 - Scope: 民謡レーダー（GUIDE / GAME）。XRはWebXRを第一候補とする方針までを定め、ネイティブARの採否・実装方式は別ADRで判断する。
 
@@ -68,8 +68,11 @@
 
 ## Repository evidence
 
+- `manifest.webmanifest`: Web App Manifest（start_url=app.html, icons 192/512, theme_color）
+- `sw.js`: Service Worker v1 — 静的資産・geojson・CM動画のprecache + cache-first戦略
+- `icons/`: 丸「民」アイコン（192x192/512x512, any + maskable）
+- `index.html` / `app.html`: manifestリンク・apple-touch-icon・Service Worker登録
 - src/package.json: Capacitor Android / Geolocation dependencies
 - src/capacitor.config.json: Capacitor app configuration
 - .github/workflows/build-apk.yml: debug APK build workflow
-- src/www/index.html: current web application entry
 - README.md: GitHub Pages and APK project roles
