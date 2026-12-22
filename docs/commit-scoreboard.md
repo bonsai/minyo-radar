@@ -33,6 +33,7 @@
 | `d6a1be1` docs(radar-variants): 3variant整理 | 本文にscoreあり | S1,S2,S6 | **採用候補** (+1) | `docs/radar-variants.md` | 棚卸しのみ |
 | `4205fc5` docs(adr-001): PWA Accepted更新 | 本文にscoreあり | S3,S6 | **採用候補** (+1) | `docs/adr/ADR-001-pwa-apk.md` evidence追記 | 実機確認は未完 |
 | `1503853` docs(todo): ロードマップ更新 | 本文にscoreあり | S1,S6 | **採用候補** (+1) | `docs/TODO.md` | 計画のみ |
+| `bfe92e1` docs(uiux): 学習体験としてのUI/UX整理 (#41) | 本文にscoreあり | S1,S2,S6 | **採用** (+2) | `docs/learning-ux-organization.md`（spec↔`app.html`差分表＋6ステップ）、verify 21/21、#41 | 設計のみ・実装は凍結明け |
 
 ## 競争結果（現時点）
 
