@@ -11,113 +11,258 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>民謡レーダー</title>
 <style>
-  :root{ color-scheme: dark; }
+  /* Apple HIG風: system font stack, large title, frosted bars, bottom sheet, tab bar */
+  :root{
+    color-scheme: dark;
+    --bg:#000000;
+    --bg-grouped:#1c1c1e;
+    --card:#2c2c2e;
+    --separator:rgba(84,84,88,.65);
+    --label:#ffffff;
+    --label-2:rgba(235,235,245,.6);
+    --label-3:rgba(235,235,245,.3);
+    --accent:#0a84ff;
+    --green:#30d158;
+    --green-soft:#7dff9e;
+    --amber:#ffd60a;
+    --radius:14px;
+    --tabbar-h:64px;
+    --safe-bottom:env(safe-area-inset-bottom, 0px);
+  }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body{ margin:0; background:radial-gradient(circle at 50% 42%, #14301c 0%, #0d1b12 70%); color:#eef4ea; font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; }
-  header{ padding:14px 0 2px; text-align:center; }
-  header .pref{ font-size:13px; letter-spacing:.35em; opacity:.75; }
-  header h1{ font-size:19px; margin:2px 0 0; letter-spacing:.2em; font-weight:600; }
-  #radarWrap{ position:relative; width:min(88vw,420px); aspect-ratio:1; margin-top:8px; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--label);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    min-height:100vh; min-height:100dvh;
+    display:flex; flex-direction:column;
+    padding-bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 12px);
+  }
+  /* ---------- nav bar (large title style) ---------- */
+  .navbar{
+    position:sticky; top:0; z-index:30;
+    padding:calc(env(safe-area-inset-top, 0px) + 10px) 20px 10px;
+    background:rgba(0,0,0,.72);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:.5px solid var(--separator);
+  }
+  .navbar .pref{ font-size:13px; color:var(--label-2); }
+  .navbar h1{ font-size:28px; font-weight:700; letter-spacing:-.02em; margin:2px 0 0; }
+  #simBadge{ display:none; margin-top:8px; font-size:12px; font-weight:600; color:#052e16; background:var(--green-soft); border-radius:999px; padding:4px 12px; width:fit-content; }
+  body.simmode #simBadge{ display:inline-block; }
+  /* ---------- views ---------- */
+  main{ flex:1; width:100%; max-width:560px; margin:0 auto; padding:0 16px; }
+  .view{ display:none; }
+  .view.active{ display:block; animation:viewIn .25s ease-out; }
+  @keyframes viewIn{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:none;} }
+  /* ---------- discovery ---------- */
+  #radarWrap{ position:relative; width:min(88vw,400px); aspect-ratio:1; margin:14px auto 4px; }
   svg{ width:100%; height:100%; display:block; }
-  .ring{ fill:none; stroke:#2c5a36; stroke-width:1; opacity:.7; }
-  .ringLabel{ fill:#9fd6a8; font-size:10px; font-family:sans-serif; }
+  .ring{ fill:none; stroke:rgba(84,84,88,.55); stroke-width:1; }
+  .ringLabel{ fill:var(--label-3); font-size:10px; font-family:inherit; }
   #sweep{ transform-origin:200px 200px; animation:spin 8s linear infinite; }
   body.inrange #sweep{ animation-duration:1.2s; }
   @keyframes spin{ to{ transform:rotate(360deg); } }
-  .dot{ fill:#ffd166; }
-  .dot.got{ fill:#58b368; }
-  .dotLabel{ fill:#ffd166; font-size:12px; font-family:sans-serif; }
+  .dot{ fill:var(--amber); }
+  .dot.got{ fill:var(--green); }
+  .dot.dim{ fill:var(--label-3); opacity:.5; }
+  .dotLabel{ fill:var(--amber); font-size:12px; font-family:inherit; }
+  .dotLabel.dim{ fill:var(--label-3); opacity:.6; }
+  .dotLabel.cluster{ fill:var(--green-soft); font-size:10px; font-weight:600; }
   body.inrange #radarWrap{ animation:pulse .5s ease-in-out infinite alternate; }
-  @keyframes pulse{ from{ filter:brightness(1);} to{ filter:brightness(1.5);} }
-  #simBadge{ display:none; margin:6px auto 0; font-size:11px; color:#0d1b12; background:#ffd166; border-radius:999px; padding:2px 12px; width:fit-content; }
-  body.simmode #simBadge{ display:block; }
-  #status{ margin-top:10px; font-size:14px; min-height:1.5em; text-align:center; opacity:.9; padding:0 16px; }
-  #nearest{ font-family:sans-serif; font-size:13px; opacity:.75; min-height:1.4em; }
-  #card{ display:none; margin:14px 16px 0; max-width:420px; background:rgba(20,48,28,.9); border:1px solid #2c5a36; border-radius:12px; padding:16px 18px; }
-  #card h2{ margin:0 0 2px; font-size:19px; }
-  #card .place{ font-size:13px; opacity:.8; margin-bottom:8px; }
-  #card p{ font-size:14px; line-height:1.7; margin:6px 0; }
-  #card .theme{ font-size:13px; color:#ffd166; }
-  #audioRow{ margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  #audioStatus{ font-size:12px; opacity:.8; }
+  @keyframes pulse{ from{ filter:brightness(1);} to{ filter:brightness(1.25);} }
+  #status{ margin-top:12px; font-size:15px; font-weight:500; min-height:1.4em; text-align:center; color:var(--label); }
+  #nearest{ font-size:13px; color:var(--label-2); min-height:1.3em; text-align:center; margin-top:2px; }
+  .scouterLink{ display:block; text-align:center; margin-top:14px; font-size:13px; color:var(--accent); text-decoration:none; }
+  /* ---------- grouped list (Apple settings style) ---------- */
+  .group{ margin-top:18px; }
+  .group h3{ font-size:13px; font-weight:600; color:var(--label-2); text-transform:none; margin:0 0 6px 4px; letter-spacing:.01em; }
+  .cell{
+    display:flex; align-items:center; gap:12px;
+    background:var(--card); border-radius:var(--radius);
+    padding:12px 14px; margin-bottom:8px;
+    font-size:15px; color:var(--label); text-decoration:none;
+  }
+  .cell .chev{ margin-left:auto; color:var(--label-3); font-size:18px; }
+  .cell .sub{ display:block; font-size:12px; color:var(--label-2); margin-top:2px; }
+  /* ---------- buttons ---------- */
+  button{
+    font-family:inherit; font-size:15px; font-weight:600;
+    background:var(--accent); color:#fff; border:none;
+    border-radius:12px; padding:11px 18px; margin-top:10px;
+    cursor:pointer; transition:opacity .15s, transform .05s;
+  }
+  button:active{ opacity:.7; transform:scale(.98); }
+  button.sub{ background:var(--bg-grouped); color:var(--label); font-weight:500; border:.5px solid var(--separator); }
+  button:disabled{ opacity:.35; }
+  /* ---------- collection ---------- */
+  #collection h3{ font-size:22px; font-weight:700; letter-spacing:-.01em; margin:18px 0 10px; }
+  #prefFilter{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  #prefFilter .sub{ margin-top:0; padding:7px 14px; font-size:13px; border-radius:999px; }
+  #prefFilter .prefBtn.active{ background:var(--accent); color:#fff; border-color:transparent; }
+  .medals{ display:grid; grid-template-columns:repeat(auto-fill, minmax(64px, 1fr)); gap:10px; }
+  .medal{
+    aspect-ratio:1; border-radius:12px;
+    border:1px solid var(--separator);
+    background:linear-gradient(160deg,#3a2f12,#1c1c1e);
+    display:flex; align-items:center; justify-content:center;
+    font-size:10px; text-align:center; padding:6px;
+    color:var(--amber); font-family:inherit; font-weight:600;
+  }
+  .medal.empty{ background:var(--card); border-style:dashed; color:var(--label-3); font-weight:400; }
+  .medal.cluster-member{ opacity:.7; }
+  #badgeLine{ margin-top:14px; font-size:14px; color:var(--amber); font-weight:600; min-height:1.4em; }
+  /* ---------- bottom sheet card ---------- */
+  #card{
+    display:none; position:fixed; left:0; right:0; bottom:0; z-index:40;
+    margin:0 auto; max-width:560px;
+    background:rgba(44,44,46,.92);
+    -webkit-backdrop-filter:blur(24px) saturate(160%);
+    backdrop-filter:blur(24px) saturate(160%);
+    border-radius:20px 20px 0 0;
+    border-top:.5px solid var(--separator);
+    padding:8px 20px calc(20px + var(--safe-bottom));
+    box-shadow:0 -8px 30px rgba(0,0,0,.5);
+    animation:sheetUp .3s cubic-bezier(.32,.72,0,1);
+  }
+  @keyframes sheetUp{ from{ transform:translateY(30%); opacity:.5;} to{ transform:none; opacity:1;} }
+  #card .grab{ width:36px; height:5px; border-radius:3px; background:var(--label-3); margin:4px auto 10px; }
+  #card h2{ margin:0; font-size:22px; font-weight:700; letter-spacing:-.01em; }
+  #card .place{ font-size:14px; color:var(--label-2); margin:3px 0 10px; }
+  #card p{ font-size:15px; line-height:1.65; color:var(--label); margin:8px 0; }
+  #card .theme{ font-size:13px; color:var(--amber); font-weight:600; }
+  #audioRow{ margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  #audioStatus{ font-size:12px; color:var(--label-2); }
   audio{ width:100%; margin-top:8px; display:none; }
-  button{ font-family:sans-serif; background:#58b368; color:#0d1b12; border:none; border-radius:999px; padding:11px 22px; font-size:15px; font-weight:700; margin-top:10px; }
-  button.sub{ background:transparent; color:#eef4ea; border:1px solid #2c5a36; font-weight:400; font-size:13px; padding:8px 16px; }
-  #collection{ margin:18px 16px 30px; max-width:420px; width:calc(100% - 32px); }
-  #collection h3{ font-size:14px; letter-spacing:.2em; opacity:.85; }
-  .medals{ display:flex; flex-wrap:wrap; gap:8px; }
-  .medal{ width:52px; height:52px; border-radius:50%; border:2px solid #c9a227; display:flex; align-items:center; justify-content:center; font-size:10px; text-align:center; padding:4px; background:radial-gradient(circle at 35% 30%, #ffe9a8, #b8860b); color:#241a00; font-family:sans-serif; }
-  .medal.empty{ background:transparent; border:1px dashed #445; color:#667; }
-  #badgeLine{ margin-top:10px; font-size:14px; color:#ffd166; min-height:1.4em; }
-  #simBar{ margin:6px 0 0; }
-  #mockPanel{ display:none; margin:14px 16px 0; max-width:420px; width:calc(100% - 32px); text-align:center; }
+  #card #medalBtn{ width:100%; margin-top:14px; }
+  /* ---------- mock panel ---------- */
+  #mockPanel{ display:none; }
   #mockPanel.active{ display:block; }
   .warajiWrap{ position:relative; width:120px; height:120px; margin:0 auto; }
-  .stoneRing{ position:absolute; inset:0; border:3px dashed #5a7a6a; border-radius:50%; animation:none; }
+  .stoneRing{ position:absolute; inset:0; border:3px dashed var(--label-3); border-radius:50%; }
   .warajiWrap.stepping .stoneRing{ animation:spinStone .45s ease-out; }
   @keyframes spinStone{ from{ transform:rotate(0deg);} to{ transform:rotate(150deg);} }
-  #warajiBtn{ position:absolute; inset:12px; border-radius:50%; background:#58b368; color:#0d1b12; font-size:42px; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:none; }
-  #warajiBtn:active{ background:#7be495; transform:scale(.94); }
+  #warajiBtn{
+    position:absolute; inset:12px; border-radius:50%;
+    background:var(--green); color:#052e16; font-size:42px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:none;
+  }
+  #warajiBtn:active{ transform:scale(.94); }
   #warajiBtn small{ position:absolute; bottom:16px; font-size:10px; font-weight:700; line-height:1; }
-  #mockInfo{ margin-top:10px; font-size:13px; opacity:.9; }
+  #mockInfo{ margin-top:10px; font-size:14px; color:var(--label); text-align:center; }
   #footprints{ display:flex; justify-content:center; flex-wrap:wrap; gap:5px; margin-top:10px; min-height:24px; }
   .footprint{ font-size:14px; opacity:.55; }
-  .mockNote{ font-size:12px; opacity:.65; margin-top:8px; }
-  #trail circle{ fill:rgba(123,228,149,.35); }
-  #trail path{ fill:none; stroke:rgba(123,228,149,.35); stroke-width:2; stroke-linecap:round; stroke-dasharray:4 6; }
+  .mockNote{ font-size:12px; color:var(--label-2); margin-top:8px; text-align:center; }
+  #trail circle{ fill:rgba(123,228,149,.3); }
+  #trail path{ fill:none; stroke:rgba(123,228,149,.3); stroke-width:2; stroke-linecap:round; stroke-dasharray:4 6; }
+  /* ---------- tab bar ---------- */
+  #tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:50;
+    display:flex; justify-content:space-around;
+    background:rgba(22,22,24,.82);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    backdrop-filter:saturate(180%) blur(20px);
+    border-top:.5px solid var(--separator);
+    padding:6px 0 calc(6px + var(--safe-bottom));
+    max-width:560px; margin:0 auto;
+  }
+  .tab{
+    flex:1; background:none; border:none; margin:0; padding:6px 0 2px;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    color:var(--label-2); font-size:10px; font-weight:500;
+    cursor:pointer;
+  }
+  .tab svg{ width:24px; height:24px; }
+  .tab.active{ color:var(--accent); }
+  .tab:active{ opacity:.6; }
 </style>
 </head>
 <body>
-<header>
+<header class="navbar">
   <div class="pref" id="prefName">和歌山県</div>
   <h1>民謡レーダー</h1>
   <div id="simBadge">仮想位置でデモ中</div>
 </header>
 
-<div id="radarWrap">
-  <svg viewBox="0 0 400 400" id="radar">
-    <circle class="ring" cx="200" cy="200" r="190"/>
-    <circle class="ring" cx="200" cy="200" r="142"/>
-    <circle class="ring" cx="200" cy="200" r="95"/>
-    <circle class="ring" cx="200" cy="200" r="47"/>
-    <text class="ringLabel" x="206" y="66">6里 24km</text>
-    <text class="ringLabel" x="206" y="113">4里 16km</text>
-    <text class="ringLabel" x="206" y="161">2里 8km</text>
-    <text class="ringLabel" x="206" y="18">8里 32km</text>
-    <line x1="200" y1="10" x2="200" y2="390" stroke="#2c5a36" opacity=".4"/>
-    <line x1="10" y1="200" x2="390" y2="200" stroke="#2c5a36" opacity=".4"/>
-    <g id="sweep">
-      <path d="M200 200 L200 10 A190 190 0 0 1 295 35 Z" fill="rgba(123,228,149,.18)"/>
-      <line x1="200" y1="200" x2="200" y2="10" stroke="#7be495" stroke-width="2"/>
-    </g>
-    <g id="dots"></g>
-    <g id="trail"></g>
-    <circle cx="200" cy="200" r="5" fill="#eef4ea"/>
-  </svg>
-</div>
+<main>
+  <!-- タブ: 発見 -->
+  <section class="view active" id="view-discover">
+    <div id="radarWrap">
+      <svg viewBox="0 0 400 400" id="radar">
+        <circle class="ring" cx="200" cy="200" r="190"/>
+        <circle class="ring" cx="200" cy="200" r="142"/>
+        <circle class="ring" cx="200" cy="200" r="95"/>
+        <circle class="ring" cx="200" cy="200" r="47"/>
+        <text class="ringLabel" x="206" y="66">6里 24km</text>
+        <text class="ringLabel" x="206" y="113">4里 16km</text>
+        <text class="ringLabel" x="206" y="161">2里 8km</text>
+        <text class="ringLabel" x="206" y="18">8里 32km</text>
+        <line x1="200" y1="10" x2="200" y2="390" stroke="rgba(84,84,88,.55)"/>
+        <line x1="10" y1="200" x2="390" y2="200" stroke="rgba(84,84,88,.55)"/>
+        <g id="sweep">
+          <path d="M200 200 L200 10 A190 190 0 0 1 295 35 Z" fill="rgba(125,255,158,.14)"/>
+          <line x1="200" y1="200" x2="200" y2="10" stroke="#7dff9e" stroke-width="2"/>
+        </g>
+        <g id="dots"></g>
+        <g id="trail"></g>
+        <circle cx="200" cy="200" r="5" fill="#fff"/>
+      </svg>
+    </div>
+    <div id="status">位置情報を待っています…</div>
+    <div id="nearest"></div>
+    <a class="scouterLink" href="scouter.html">▶ スカウター（音のみナビ）</a>
+  </section>
 
-<div id="status">位置情報を待っています…</div>
-<div id="nearest"></div>
-<div style="margin-top:10px; font-family:sans-serif; font-size:13px;"><a href="scouter.html" style="color:#ffd166;">▶ スカウター（音のみナビ）（別ページ：全36スポット）</a></div>
-<div id="simBar"><button class="sub" id="simBtn">テスト：最寄りスポットに仮想移動</button>
-<button class="sub" id="dbgBtn">デバッグモード</button></div>
-<div id="dbgPanel" style="display:none; margin-top:8px; font-family:sans-serif; font-size:13px;">
-  移動速度：<select id="dbgSpeed"><option value="1">徒歩 ×1（4km/h）</option><option value="10">×10（40km/h）</option><option value="60" selected>×60（240km/h）</option><option value="300">×300（1200km/h）</option></select>
-  <button class="sub" id="walkBtn">最寄りへ歩く</button>
-  <div style="opacity:.7; margin-top:4px;">デバッグ中は仮想位置で移動します（チート可・テスト専用）</div>
-</div>
+  <!-- タブ: コレクション -->
+  <section class="view" id="view-collection">
+    <div id="collection">
+      <h3>コレクション</h3>
+      <div id="prefFilter">
+        <button class="sub prefBtn active" data-pref="">全て</button>
+        <button class="sub prefBtn" data-pref="osaka">大阪</button>
+        <button class="sub prefBtn" data-pref="nara">奈良</button>
+        <button class="sub prefBtn" data-pref="wakayama">和歌山</button>
+      </div>
+      <div class="medals" id="medals"></div>
+      <div id="badgeLine"></div>
+    </div>
+  </section>
 
-<div id="mockPanel">
-  <div class="warajiWrap" id="warajiWrap">
-    <div class="stoneRing"></div>
-    <button id="warajiBtn" aria-label="わらじで1歩進む">🩴<small>わらじ</small></button>
-  </div>
-  <div id="mockInfo">GPSなしモック：わらじをタップして歩く</div>
-  <div id="footprints"></div>
-  <div class="mockNote">長押しで連続歩行。再読込で通常モードに戻ります。</div>
-</div>
+  <!-- タブ: ツール（テスト・デバッグ） -->
+  <section class="view" id="view-tools">
+    <div class="group">
+      <h3>テスト・デバッグ</h3>
+      <div class="cell"><button class="sub" id="simBtn" style="margin:0;">テスト：最寄りスポットに仮想移動</button></div>
+      <div class="cell"><button class="sub" id="dbgBtn" style="margin:0;">デバッグモード</button></div>
+    </div>
+    <div id="dbgPanel" class="cell" style="display:none; flex-direction:column; align-items:stretch;">
+      <span style="font-size:13px; color:var(--label-2);">移動速度：</span>
+      <select id="dbgSpeed" style="margin-top:6px; padding:8px; border-radius:8px; background:var(--bg-grouped); color:var(--label); border:.5px solid var(--separator);">
+        <option value="1">徒歩 ×1（4km/h）</option><option value="10">×10（40km/h）</option><option value="60" selected>×60（240km/h）</option><option value="300">×300（1200km/h）</option>
+      </select>
+      <button class="sub" id="walkBtn" style="margin-top:10px;">最寄りへ歩く</button>
+      <div class="sub" style="margin-top:8px; font-size:11px;">デバッグ中は仮想位置で移動します（チート可・テスト専用）</div>
+    </div>
+    <div id="mockPanel" class="group">
+      <h3>わらじモック（GPSなし）</h3>
+      <div class="cell" style="flex-direction:column; align-items:center;">
+        <div class="warajiWrap" id="warajiWrap">
+          <div class="stoneRing"></div>
+          <button id="warajiBtn" aria-label="わらじで1歩進む">🩴<small>わらじ</small></button>
+        </div>
+        <div id="mockInfo">わらじをタップして歩く</div>
+        <div id="footprints"></div>
+        <div class="mockNote">長押しで連続歩行。再読込で通常モードに戻ります。</div>
+      </div>
+    </div>
+  </section>
+</main>
 
+<!-- 圏内スポット：ボトムシート -->
 <div id="card">
+  <div class="grab"></div>
   <h2 id="cardSong"></h2>
   <div class="place" id="cardPlace"></div>
   <div class="theme" id="cardTheme"></div>
@@ -130,17 +275,21 @@
   <button id="medalBtn">メダルを手に入れる</button>
 </div>
 
-<div id="collection">
-  <h3>コレクション</h3>
-  <div id="prefFilter" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-family:sans-serif;font-size:12px;">
-    <button class="sub prefBtn active" data-pref="">全て</button>
-    <button class="sub prefBtn" data-pref="osaka">大阪</button>
-    <button class="sub prefBtn" data-pref="nara">奈良</button>
-    <button class="sub prefBtn" data-pref="wakayama">和歌山</button>
-  </div>
-  <div class="medals" id="medals"></div>
-  <div id="badgeLine"></div>
-</div>
+<!-- タブバー -->
+<nav id="tabbar">
+  <button class="tab active" data-view="discover" aria-label="発見">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+    発見
+  </button>
+  <button class="tab" data-view="collection" aria-label="コレクション">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>
+    コレクション
+  </button>
+  <button class="tab" data-view="tools" aria-label="ツール">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.6 5.6L4 17l3 3 4.9-4.9a4 4 0 0 0 5.6-5.6l-2.8 2.8-2.1-2.1 2.9-2.7z"/></svg>
+    ツール
+  </button>
+</nav>
 
 <script>
 // スポットデータは data/minyo-3pref.geojson（大阪7・奈良8・和歌山50 = 計65件）
@@ -201,6 +350,7 @@ async function loadSpots(){
     if(cached){ try{ SPOTS = JSON.parse(cached); }catch(_){} }
     console.warn("spots fetch failed, using fallback", e);
   }
+  SPOT_CLUSTERS = buildClusters();
   renderMedals();
   if(myPos) render();
 }
@@ -208,7 +358,30 @@ const LANDMARKS = [
  {type:"山", name:"龍門山", lat:34.257, lng:135.385, note:"座標は概略・要検証"}
 ];
 const RANGE_KM = 32, CX = 200, CY = 200, R = 190;
+const CLUSTER_KM = 4.0; // #39: 4km以内の密集スポットはクラスタ代表のみ表示
 const got = new Set(JSON.parse(localStorage.getItem("minyo-medals") || "[]"));
+// 4km以内のスポットをクラスタ化。代表=未クラスタ化スポットのうち配列先頭（データ順）。
+// s._cluster = { rep: <代表spot>, members: [spot,...], size }
+function buildClusters(){
+  const un = [...SPOTS];
+  const clusters = [];
+  while(un.length){
+    const rep = un.shift();
+    const members = [rep];
+    for(let i=un.length-1;i>=0;i--){
+      if(haversineKm(rep.lat,rep.lng,un[i].lat,un[i].lng) <= CLUSTER_KM){
+        members.push(un[i]); un.splice(i,1);
+      }
+    }
+    clusters.push({rep, members, size: members.length});
+  }
+  for(const c of clusters) for(const m of c.members){
+    m._cluster = c;
+    m._isClusterRep = (m === c.rep);
+  }
+  return clusters;
+}
+let SPOT_CLUSTERS = [];
 let myPos = null, inRangeSpot = null, simOffset = null, currentPref = null;
 const PREF_NAMES = { osaka:"大阪府", nara:"奈良県", wakayama:"和歌山県" };
 function detectPref(lat, lng){
@@ -304,15 +477,22 @@ function render(){
     const brg = bearingDeg(myPos.lat, myPos.lng, s.lat, s.lng) * Math.PI/180;
     const rr = (dist / RANGE_KM) * R;
     const x = CX + rr * Math.sin(brg), y = CY - rr * Math.cos(brg);
+    const inCluster = s._cluster && !s._isClusterRep;
     const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
     c.setAttribute("cx",x); c.setAttribute("cy",y);
-    c.setAttribute("r", Math.max(5, 13 - dist/3));
-    c.setAttribute("class","dot" + (got.has(s.id) ? " got" : ""));
+    c.setAttribute("r", Math.max(5, 13 - dist/3) * (inCluster ? 0.7 : 1));
+    c.setAttribute("class","dot" + (got.has(s.id) ? " got" : "") + (inCluster ? " dim" : ""));
     g.appendChild(c);
     const t = document.createElementNS("http://www.w3.org/2000/svg","text");
-    t.setAttribute("x", x+12); t.setAttribute("y", y+4); t.setAttribute("class","dotLabel");
+    t.setAttribute("x", x+12); t.setAttribute("y", y+4); t.setAttribute("class","dotLabel" + (inCluster ? " dim" : ""));
     t.textContent = dist < 1 ? Math.round(dist*1000) + "m" : dist.toFixed(1) + "km";
     g.appendChild(t);
+    if(s._cluster && s._cluster.size > 1){
+      const ct = document.createElementNS("http://www.w3.org/2000/svg","text");
+      ct.setAttribute("x", x+12); ct.setAttribute("y", y+16); ct.setAttribute("class","dotLabel cluster");
+      ct.textContent = inCluster ? "+" + (s._cluster.size - 1) : "他" + (s._cluster.size - 1) + "件";
+      g.appendChild(ct);
+    }
   }
   for(const lm of LANDMARKS){
     const d = haversineKm(myPos.lat, myPos.lng, lm.lat, lm.lng);
@@ -364,6 +544,7 @@ function setupAudio(s){
 
 function enterRange(s){
   inRangeSpot = s; document.body.classList.add("inrange");
+  if(typeof switchTab === "function") switchTab("discover");
   document.getElementById("status").textContent = "圏内だよ。何かある";
   if(navigator.vibrate) navigator.vibrate([120,60,120,60,240]);
   beep();
@@ -418,8 +599,8 @@ function renderMedals(){
   }) : SPOTS;
   for(const s of filtered){
     const d = document.createElement("div");
-    d.className = "medal" + (got.has(s.id) ? "" : " empty");
-    d.title = s.song + "（" + s.place + "）";
+    d.className = "medal" + (got.has(s.id) ? "" : " empty") + (s._cluster && s._cluster.size > 1 && !s._isClusterRep ? " cluster-member" : "");
+    d.title = s.song + "（" + s.place + "）" + (s._cluster && s._cluster.size > 1 ? " ／ 4km以内に他" + (s._cluster.size - 1) + "件" : "");
     d.textContent = got.has(s.id) ? (s.theme || s.song) : "？";
     m.appendChild(d);
   }
@@ -523,6 +704,12 @@ warajiBtn.addEventListener("pointerdown", startMockWalking);
 warajiBtn.addEventListener("pointerup", stopMockWalking);
 warajiBtn.addEventListener("pointerleave", stopMockWalking);
 warajiBtn.addEventListener("pointercancel", stopMockWalking);
+// タブ切替（iOS式ボトムタブバー）
+function switchTab(name){
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.view)));
 renderMedals();
 loadSpots();
 if(new URLSearchParams(location.search).get("mock") === "waraji") enableMockMode();
