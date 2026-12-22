@@ -52,6 +52,8 @@ UI について：民謡レーダーのメインはレーダー表示のアプ�
 - `docs/adr/` — ADR-001 PWA/APK／ADR-002 ガイド体験／ADR-003 XR 実装（設計決定の正本）
 - `docs/CONCEPT.md` — 企画（2026-11-25）／`docs/MRD.md` — 市場要求／`docs/PRD.md` — 製品要求／`docs/TODO.md` — 作業計画
 - `docs/radar-variants.md` — app.html / scouter.html / udc2026/index.html の3variant整理
+- `docs/verification-log-20261223.md` — 提出前静的検証結果（21/21 PASS）
+- `scripts/verify-static.js` — 静的整合性検証スクリプト（`node scripts/verify-static.js`）
 - `docs/network-analysis.md` / `docs/cross-influence.md` / `docs/spot-competition.md` — スポット分析
 - `docs/cm-30s.md` — CM 脚本／`docs/minyo-radar-pitch.html` — ピッチページ／`docs/*.svg` — 図版
 - `spec/` — UX/UI 設計（`ux.yaml` / `ui.yaml`）。README が役割を明記しているので残す
