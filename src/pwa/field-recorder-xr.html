@@ -115,6 +115,16 @@
       <button type="button" class="btn" id="ossuaryBtn" disabled>⛩ 納骨する</button>
     </div>
     <div class="subtle" style="margin-top:6px">納骨 = 取得したボーンに名前を付けてアーカイブに永久保存。盆→ボーン→盆の「盆」に相当。</div>
+    <div id="gradeBox" style="display:none;margin-top:8px">
+      <div class="kv">
+        <div class="cell"><div class="k">可視関節 平均</div><div class="v" id="gradeVis">- / 33</div></div>
+        <div class="cell"><div class="k">フレーム数</div><div class="v" id="gradeFrames">-</div></div>
+        <div class="cell"><div class="k">時間的滑らかさ</div><div class="v" id="gradeSmooth">-</div></div>
+        <div class="cell"><div class="k">体幹の安定性</div><div class="v" id="gradeTorso">-</div></div>
+      </div>
+      <div style="margin-top:6px;font-size:12.5px;font-weight:800" id="gradeVerdict"></div>
+      <div class="subtle" id="gradeTips" style="margin-top:4px"></div>
+    </div>
   </div>
 
   <!-- 4. クイズ（到達後・学習） -->
@@ -437,11 +447,55 @@ $("boneBtn").onclick = async ()=>{
     xrCtx.clearRect(0,0,xrCanvas.width,xrCanvas.height);
     if(pendingBones.length){
       $("ossuaryBtn").disabled = false;
-      const avgVis = Math.round(pendingBones.reduce((s,f)=>s+f.visJoints,0)/pendingBones.length);
-      setStatus("ボーン取得完了", `${pendingBones.length}フレーム・平均可視関節${avgVis}/33 → 納骨へ`);
+      gradeBone(pendingBones);
     }
   }
 };
+// ---- 骨格認識精度の自己評価（取得停止時に自動採点） ----
+// 指標: ①可視関節率 ②時間的滑らかさ（関節移動の跳び幅） ③体幹安定性（両肩・両腰の揺れ）
+function gradeBone(frames){
+  const avgVis = frames.reduce((s,f)=>s+f.visJoints,0)/frames.length;
+  $("gradeVis").textContent = avgVis.toFixed(1) + " / 33";
+  $("gradeFrames").textContent = frames.length + " f";
+  // ②滑らかさ: 隣接フレーム間の関節移動量。1フレームで全身が0.3超ワープ → 追従外れ
+  let jumps = 0, segs = 0;
+  for(let i=1;i<frames.length;i++){
+    const a = frames[i-1].keypoints, b = frames[i].keypoints;
+    for(let j=0;j<a.length;j++){
+      if(a[j].visibility>0.5 && b[j].visibility>0.5){
+        segs++;
+        const d = Math.hypot(a[j].x-b[j].x, a[j].y-b[j].y);
+        if(d>0.25) jumps++;
+      }
+    }
+  }
+  const jumpRate = segs ? jumps/segs : 1;
+  $("gradeSmooth").textContent = (100-jumpRate*100).toFixed(0) + " %";
+  // ③体幹安定性: 肩中心と腰中心の位置のフレーム間標準偏差
+  const centers = frames.filter(f=>f.keypoints[11].visibility>0.5 && f.keypoints[12].visibility>0.5)
+    .map(f=>({x:(f.keypoints[11].x+f.keypoints[12].x)/2, y:(f.keypoints[11].y+f.keypoints[12].y)/2}));
+  let torsoStd = 1;
+  if(centers.length>1){
+    const mx = centers.reduce((s,c)=>s+c.x,0)/centers.length, my = centers.reduce((s,c)=>s+c.y,0)/centers.length;
+    torsoStd = Math.sqrt(centers.reduce((s,c)=>s+(c.x-mx)**2+(c.y-my)**2,0)/centers.length);
+  }
+  $("gradeTorso").textContent = torsoStd<0.05 ? "安定" : torsoStd<0.12 ? "やや揺れ" : "不安定";
+  // 総合判定（BONE-SPEC納入可否の目安）
+  const smoothScore = 100-jumpRate*100;
+  let verdict, tips;
+  if(avgVis>=24 && smoothScore>=90 && torsoStd<0.12){
+    verdict = "⭕ 高精度（教材・アバター変換に耐える品質）"; tips = "この品質なら手順ごとの代表キーポイント化（DanceStep）に使用可能。";
+  } else if(avgVis>=18 && smoothScore>=75){
+    verdict = "△ 実用ライン（納骨可・細部の手は揺れる）"; tips = "手首・指は光の当たりで外れやすい。照明を明るく・全身が画面に入る距離で再取得すると上がる。";
+  } else if(avgVis>=12){
+    verdict = "✗ 部分的（体幹のみ・四肢が頻繁に外れる）"; tips = "全身を画面に収める・逆光を避ける・動きを1割遅く、の3点で再取得。";
+  } else {
+    verdict = "✗ 低精度（ほぼ追従していない）"; tips = "距離・角度・照明を見直し。人数は1人で。背景に人物ポスターがあると誤検出する。";
+  }
+  $("gradeVerdict").textContent = verdict;
+  $("gradeTips").textContent = tips;
+  $("gradeBox").style.display = "";
+}
 // 骨格オーバーレイ（接続線＋関節点・可視度で色分け）
 function drawSkeleton(kps){
   xrCtx.clearRect(0,0,xrCanvas.width,xrCanvas.height);
