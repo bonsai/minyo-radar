@@ -141,7 +141,7 @@ src/app.html?mode=senior
 [score]
 axes: S1,S5,S6
 hypothesis: +2
-evidence: docs/feature-toggle-spec.md, docs/learning-ux-organization.md, src/app.html
+evidence: docs/03-tech/feature-toggle-spec.md, docs/02-ux-experience/learning-ux-organization.md, src/app.html
 trunk: 出会い・遡及
 risk: 仕様のみ。データ提供待ちを前提に、未提供時の体験を設計。
 ```

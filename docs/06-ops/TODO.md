@@ -5,11 +5,11 @@
 - **凍結対象**: `src/demo.html` と `https://openminyo-udc2026.pages.dev/` は回帰修正のみ。
 - **安全に進められる**: `src/app.html` / `src/scouter.html` / `src/index.html` / `docs/` / `src/src/manifest.webmanifest` / `src/src/sw.js` の改善・証拠化。
 - **加点優先**: S3 デモ動作の証明、S6 公開/出典/ADRの整備、S1 幹とvariantの明確化。
-- **現地検証**: 12/27前に海南・下津町大窪でのフィールドテスト実施を目指す（`docs/field-verification-checklist.md`）。
+- **現地検証**: 12/27前に海南・下津町大窪でのフィールドテスト実施を目指す（`docs/06-ops/field-verification-checklist.md`）。
 
 ## テスト項目 ― 和歌山市フィールドテスト（Issue #7/#23）
 
-詳細は `docs/field-verification-checklist.md` へ移動。
+詳細は `docs/06-ops/field-verification-checklist.md` へ移動。
 
 - [ ] APKを実機に入れ、位置情報の許可まで済ませる
 - [ ] 和歌山市内でレーダーを開く：8里圏の点（大窪の地搗唄・みかん摘み唄）と距離km表示が見えるか
@@ -23,7 +23,7 @@
 
 ## アプリとして（実装TODO）
 
-- [ ] UIモード分岐の実装：年齢層入力→自動割当→設定で変更可（子供／一般／シニア／インバウンド）※ docs/spec/ui.yaml
+- [ ] UIモード分岐の実装：年齢層入力→自動割当→設定で変更可（子供／一般／シニア／インバウンド）※ docs/02-ux-experience/ui.yaml
 - [ ] シニア向け御朱印型（唄印・唄巡り帳）の画面
 - [ ] インバウンド向け多言語（英語ほか、ローマ字併記、里の解説）
 - [ ] 奈良の7件確定：コンペ推奨 N-A（お蔭踊を外す）の本決定と data/nara.json 反映
@@ -57,10 +57,10 @@
 - [ ] `src/scouter.html` と `src/app.html` の共通ユーティリティ（haversine/bearing）を切り出し検討
 - [ ] 市民参加型データ補完：チェックインが座標検証・未収録曲発見につながる仕組みを設計
 - [ ] 濃い道グラフ・踏破分布図を可視化して応募資料に活用
-- [ ] 音源権利確認済みデータを `audioUrl` に反映（`docs/audio-rights-memo.md`）
+- [ ] 音源権利確認済みデータを `audioUrl` に反映（`docs/05-rights/audio-rights-memo.md`）
 - [ ] 里塚データ・小山レイヤーの整備と座標検証
 
 ## 後ほど（次段階）
 
-- [x] 県をまたいだ歌の相互の影響の分析 → docs/cross-influence.md（2026-11-26）
+- [x] 県をまたいだ歌の相互の影響の分析 → docs/01-strategy/cross-influence.md（2026-11-26）
 - [ ] 汎用版（音声案内ナビ）との基盤共有の検討

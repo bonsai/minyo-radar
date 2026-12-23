@@ -1,22 +1,22 @@
 # UI/UX 整理 ― 「学習体験」としての評価と構成（2026-12-23）
 
-上位: `docs/spec/CONCEPT.md`（幹）／設計: `docs/spec/ux.yaml`, `docs/spec/ui.yaml`／実装: `src/app.html`, `src/scouter.html`
+上位: `docs/01-strategy/CONCEPT.md`（幹）／設計: `docs/02-ux-experience/ux.yaml`, `docs/02-ux-experience/ui.yaml`／実装: `src/app.html`, `src/scouter.html`
 対象: 12/27 前は**整理・設計文書のみ**。コード変更と `udc2026/` は触らない（凍結 veto）。
 
 ## 1. 結論：学習体験としてどうか
 
 **企画・仕様は「学習体験」として筋がよい。いまの実装は「学習体験」ではなく「収集＋デバッグ道具」に寄っている。**
 
-- 良い根拠（`docs/spec/CONCEPT.md` / `docs/spec/ux.yaml`）
+- 良い根拠（`docs/01-strategy/CONCEPT.md` / `docs/02-ux-experience/ux.yaml`）
   - 無形文化遺産の4作用に **教育（土地の歴史と暮らしを、歩きながら学ぶ）** と **inform（情報としての歌）** が最初から入っている。
   - 「歌は土地のメモリー／ヨスガ／失われた生活の記録」→ 歌を**教材**ではなく**手がかり**にしている点が、観光解説アプリとの決定的な差。
   - 1里=4km・8里=32km（昔の旅人の1日歩行圏）を距離スケールに埋め込んでおり、**身体感覚で土地の距離を学ぶ**設計になっている。`src/app.html` の同心円は 2里/4里/6里/8里 と既に整合。
   - 段階開示（匂わせ → 一節 → 圏内 → 到着 → 遡及）は「答えを先に出さない」学習設計として正しい。
 - いまの弱点（`src/app.html` 実装との差分）
-  - 学習の落とし所である **「遡及」が1段落の `memory` ＋「メダルを手に入れる」ボタンで終わっている**。歌詞／由来／暮らし／出典の4層（`docs/radar-variants.md` の `udc2026` 側強み）が `src/app.html` に入っていない。
-  - `docs/spec/ux.yaml` の「音声ファースト・歩きながら耳で使う」に対し、主画面は **画面注視＋タブ操作**（発見／コレクション／ツール）。音声ナビは `src/scouter.html` へ分離されており、学びの主経路が画面に戻っている。
+  - 学習の落とし所である **「遡及」が1段落の `memory` ＋「メダルを手に入れる」ボタンで終わっている**。歌詞／由来／暮らし／出典の4層（`docs/02-ux-experience/radar-variants.md` の `udc2026` 側強み）が `src/app.html` に入っていない。
+  - `docs/02-ux-experience/ux.yaml` の「音声ファースト・歩きながら耳で使う」に対し、主画面は **画面注視＋タブ操作**（発見／コレクション／ツール）。音声ナビは `src/scouter.html` へ分離されており、学びの主経路が画面に戻っている。
   - テスト用の仮想移動・わらじモック・速度切替が「ツール」タブとして常時見えるため、体験のトーンが「学び」より「検証用プロトタイプ」に寄る（仕様上はフィールドテスト専用・本番無効化の前提）。
-  - 音源は権利未確認のため「音源準備中」表示が多く、**教材の本体（歌）が鳴らない**状態が学習体験の最大の穴（#29 / `docs/audio-rights-memo.md`）。
+  - 音源は権利未確認のため「音源準備中」表示が多く、**教材の本体（歌）が鳴らない**状態が学習体験の最大の穴（#29 / `docs/05-rights/audio-rights-memo.md`）。
 
 判定（幹3条件）: 現地性 ✅ / 出会い △（気づきはあるが音声主経路が弱い） / 遡及 △（メモ1段落＋出典なし）。
 → **「気づく」までは成立、「学ぶ（遡る）」が未完成**。12/27 前はこの差分を仕様として固定し、実装は凍結明けに回す。
@@ -25,9 +25,9 @@
 
 | 層 | 問い | 正本 | いまの状態 |
 |---|---|---|---|
-| **A. 学びの順序**（UX） | 何をどの順に気づかせるか | `docs/spec/ux.yaml` flow | 企画は完成／実装は前半のみ |
-| **B. 画面の役割**（UI） | どの画面が何を担うか | `docs/spec/ui.yaml` screens | 3画面 spec vs 3タブ実装で乖離 |
-| **C. 学び方の違い**（モード） | 誰にどう届けるか | `docs/spec/ui.yaml` modes | 未実装（TODO） |
+| **A. 学びの順序**（UX） | 何をどの順に気づかせるか | `docs/02-ux-experience/ux.yaml` flow | 企画は完成／実装は前半のみ |
+| **B. 画面の役割**（UI） | どの画面が何を担うか | `docs/02-ux-experience/ui.yaml` screens | 3画面 spec vs 3タブ実装で乖離 |
+| **C. 学び方の違い**（モード） | 誰にどう届けるか | `docs/02-ux-experience/ui.yaml` modes | 未実装（TODO） |
 
 ### A. 学びの順序（6ステップ・既存用語のみ）
 
@@ -45,7 +45,7 @@
 
 ### B. 画面の役割：spec と実装の差分表（証拠つき）
 
-| 項目 | spec（`docs/spec/ui.yaml` / `ux.yaml`） | 実装（`src/app.html`） | 整理方針 |
+| 項目 | spec（`docs/02-ux-experience/ui.yaml` / `ux.yaml`） | 実装（`src/app.html`） | 整理方針 |
 |---|---|---|---|
 | 画面遷移 | 実質3画面、タブを使わずスワイプ／状態変化 | `#tabbar` 3タブ（発見/コレクション/ツール）:279-291 | 「3画面」は維持、**ツールを本体から外す**（テスト専用フラグ／別ページ） |
 | 主経路 | 音声ファースト、画面を注視させない | `#radar`＋`#status`＋`#nearest`、音声ナビなし | 音声は `src/scouter.html` と契約を共通化、レーダーは「ある」だけに戻す |
@@ -74,15 +74,15 @@
 - `memory` → 1段落ではなく「**何をしていた／なぜ唄われた／いま何が残る**」の3点を短く書く（文字数上限は設けず、歩きながら読める長さを目安に）
 - `hint` → 接近時に一度だけ。**答え（曲名）を言わない**
 - `links` → 出典（自治体アーカイブ等）を必ず1つ持つ。#40 の「出典表示」と同一要求
-- `audioUrl` → **権利確認済みのみ**（`docs/audio-rights-memo.md`）。未確認は再生ボタンを出さず「音源準備中」＋外部アーカイブ導線
+- `audioUrl` → **権利確認済みのみ**（`docs/05-rights/audio-rights-memo.md`）。未確認は再生ボタンを出さず「音源準備中」＋外部アーカイブ導線
 
-`src/demo.html` の「匂わせ→一節→圏内」段階開示は、学習設計としては**最も完成した参照実装**。12/27 後に `src/app.html` へ移植する際の設計基準にする（TODO.md:56、`docs/radar-variants.md`）。
+`src/demo.html` の「匂わせ→一節→圏内」段階開示は、学習設計としては**最も完成した参照実装**。12/27 後に `src/app.html` へ移植する際の設計基準にする（TODO.md:56、`docs/02-ux-experience/radar-variants.md`）。
 
 ## 4. 12/27 前後でやること（整理のみ／実装しない）
 
 **12/27 前（いま）**
-1. 本ドキュメントを `docs/spec/ux.yaml` / `docs/spec/ui.yaml` の「学習体験としての読み解き」として参照登録（README 追記は #40 の doc 整備と一括）。
-2. #23/#22 の現地検証で「3→5（出会って遡れたか）」を5項目目として記録（`docs/field-verification-checklist.md` と接続）。
+1. 本ドキュメントを `docs/02-ux-experience/ux.yaml` / `docs/02-ux-experience/ui.yaml` の「学習体験としての読み解き」として参照登録（README 追記は #40 の doc 整備と一括）。
+2. #23/#22 の現地検証で「3→5（出会って遡れたか）」を5項目目として記録（`docs/06-ops/field-verification-checklist.md` と接続）。
 3. #40 の出典表示要求と `links` の約束を一本化。
 
 **12/27 後（凍結明け・issue 化済み）**
@@ -96,7 +96,7 @@
 ```text
 [score]
 axes: S1,S2,S6; hypothesis=+2
-evidence: docs/learning-ux-organization.md（docs/spec/ux.yaml・docs/spec/ui.yaml・src/app.html:196-291・CONCEPT.md・#40 の差分対照表）
+evidence: docs/02-ux-experience/learning-ux-organization.md（docs/02-ux-experience/ux.yaml・docs/02-ux-experience/ui.yaml・src/app.html:196-291・CONCEPT.md・#40 の差分対照表）
 trunk: 出会い・遡及
 risk: 設計整理のみ・実装変更なし。12/27凍結違反なし。音源権利未確認は「4 聴く」を実装しない制約として明記。
 ```

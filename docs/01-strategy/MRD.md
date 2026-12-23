@@ -1,6 +1,6 @@
 # 民謡レーダー MRD（市場要求文書）
 
-作成：2026-11-25 ／ 企画の正本：docs/spec/CONCEPT.md
+作成：2026-11-25 ／ 企画の正本：docs/01-strategy/CONCEPT.md
 
 ## 1. 背景
 

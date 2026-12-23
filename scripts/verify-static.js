@@ -87,5 +87,5 @@ ${results.map(r => `| ${r.file} | ${r.ok ? 'PASS' : 'FAIL'} | ${r.note || ''} |`
 ${okCount === total ? '提出前の静的整合性は確保されている。' : 'FAIL項目は手動で確認が必要。'}
 `;
 
-fs.writeFileSync(path.join(root, 'docs/verification-log-20261223.md'), log);
-console.log('Log written to docs/verification-log-20261223.md');
+fs.writeFileSync(path.join(root, 'docs/06-ops/verification-log-20261223.md'), log);
+console.log('Log written to docs/06-ops/verification-log-20261223.md');

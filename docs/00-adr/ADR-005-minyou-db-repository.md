@@ -144,9 +144,9 @@
 ## Related
 
 - ADR-004: TypeScript フレームワーク選定
-- `docs/pinpoint-experience.md`
+- `docs/04-data/pinpoint-experience.md`
 - `data/pinpoint-bon-odori.geojson`
-- `docs/feature-toggle-spec.md`
+- `docs/03-tech/feature-toggle-spec.md`
 
 ## 採点
 
@@ -154,7 +154,7 @@
 [score]
 axes: S1,S6
 hypothesis: +3
-evidence: docs/adr/ADR-005-minyou-db-repository.md
+evidence: docs/00-adr/ADR-005-minyou-db-repository.md
 trunk: 継続性・出典
 risk: 別リポ運用の同期コスト。12/27前は実装せずADRのみ。
 ```

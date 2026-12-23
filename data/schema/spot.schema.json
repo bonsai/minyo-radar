@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://bonsai.github.io/minyo-radar/data/schema/spot.schema.json",
+  "title": "Minyo Radar Spot",
+  "description": "民謡レーダーの民謡スポット構造化データスキーマ",
+  "type": "object",
+  "required": ["version", "spots"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "スキーマバージョン"
+    },
+    "spots": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/Spot" }
+    }
+  },
+  "definitions": {
+    "Spot": {
+      "type": "object",
+      "required": ["id", "song", "location"],
+      "properties": {
+        "id": { "type": "string" },
+        "song": { "$ref": "#/definitions/LocalizedString" },
+        "location": { "$ref": "#/definitions/Location" },
+        "category": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "knowledge": { "$ref": "#/definitions/KnowledgeLayer" },
+        "audio": { "$ref": "#/definitions/AudioBlock" },
+        "events": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Event" }
+        },
+        "verification_logs": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/VerificationLog" }
+        }
+      }
+    },
+    "LocalizedString": {
+      "type": "object",
+      "required": ["ja"],
+      "properties": {
+        "ja": { "type": "string" },
+        "en": { "type": "string" },
+        "roman": { "type": "string" }
+      }
+    },
+    "Location": {
+      "type": "object",
+      "required": ["name", "coordinates"],
+      "properties": {
+        "name": { "type": "string" },
+        "coordinates": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number" },
+          "description": "[longitude, latitude]"
+        },
+        "accuracy": {
+          "type": "string",
+          "enum": ["point", "area", "region"]
+        },
+        "radius_m": { "type": "number", "minimum": 0 }
+      }
+    },
+    "KnowledgeLayer": {
+      "type": "object",
+      "properties": {
+        "geography": { "type": "string" },
+        "song": { "type": "string" },
+        "life": { "type": "string" },
+        "source": { "type": "string" },
+        "memory": { "type": "string" }
+      }
+    },
+    "AudioBlock": {
+      "type": "object",
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/AudioSource" }
+        },
+        "fallback_text": { "type": "string" }
+      }
+    },
+    "AudioSource": {
+      "type": "object",
+      "required": ["url", "rights_status"],
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "title": { "type": "string" },
+        "artist": { "type": "string" },
+        "license": { "type": "string" },
+        "rights_status": {
+          "type": "string",
+          "enum": ["rights-cleared", "external-link", "pending", "restricted"]
+        }
+      }
+    },
+    "Event": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "month": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "VerificationLog": {
+      "type": "object",
+      "required": ["date"],
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "gps_offset_m": { "type": "number" },
+        "memo": { "type": "string" }
+      }
+    }
+  }
+}

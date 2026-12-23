@@ -1,6 +1,6 @@
 # 民謡レーダー PRD（製品要求文書）
 
-作成：2026-11-25 ／ 上位文書：docs/spec/MRD.md、docs/spec/CONCEPT.md ／ 体験設計：docs/spec/ux.yaml、docs/spec/ui.yaml
+作成：2026-11-25 ／ 上位文書：docs/01-strategy/MRD.md、docs/01-strategy/CONCEPT.md ／ 体験設計：docs/02-ux-experience/ux.yaml、docs/02-ux-experience/ui.yaml
 
 ## 1. 製品概要
 
@@ -9,7 +9,7 @@
 ## 2. スコープ
 
 ### 初期スコープ（モデル県）
-- 奈良県・和歌山県の2県、各7スポット（厳選は評価軸によるコンペで決定：docs/spot-competition.md）
+- 奈良県・和歌山県の2県、各7スポット（厳選は評価軸によるコンペで決定：docs/01-strategy/spot-competition.md）
 - レーダー／接近／圏内／到着／メダル／バッジの一連の体験
 - スポットDBは JSON 形式（data/*.json）を正とする
 
@@ -23,7 +23,7 @@
 - **Android APK を本体とする**（2026-11-25 検討）
   - 理由：常時起動が前提。バックグラウンドでの位置検知とジオフェンス反応は PWA では成立しない（画面を閉じると検知が止まる）
   - 見るだけの面（企画説明・コレクション閲覧）は Web でもよい
-- 縦持ち・片手操作、ダークテーマのみ（docs/spec/ui.yaml）
+- 縦持ち・片手操作、ダークテーマのみ（docs/02-ux-experience/ui.yaml）
 
 ## 4. 機能要求
 
@@ -71,7 +71,7 @@
 | hint / voice_arrive | 接近ヒントと到着時の一言 |
 | links | 外部連携（祭り・観光・音源・自治体アーカイブ） |
 
-スポット選定は評価軸6つでコンペ採点する：代表性／徒歩ロジー／現地性／検証可能性／分布バランス／外部連携（各5点・幹3条件への対応とveto条件は docs/spot-competition.md、幹の定義は docs/spec/CONCEPT.md）。
+スポット選定は評価軸6つでコンペ採点する：代表性／徒歩ロジー／現地性／検証可能性／分布バランス／外部連携（各5点・幹3条件への対応とveto条件は docs/01-strategy/spot-competition.md、幹の定義は docs/01-strategy/CONCEPT.md）。
 
 ## 6. 非機能要求
 

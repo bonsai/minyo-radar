@@ -163,7 +163,7 @@ window.MinyoRadar.registerPlugin({
 
 ## 5. 関連
 
-- `docs/radar-variants.md` — 現状の3variant整理
-- `docs/spec/TODO.md` — 12/27後のロードマップ
-- `docs/adr/ADR-001-pwa-apk.md` — PWAを標準とする判断
-- `docs/adr/ADR-003-xr-implementation.md` — 視点切替の設計判断
+- `docs/02-ux-experience/radar-variants.md` — 現状の3variant整理
+- `docs/06-ops/TODO.md` — 12/27後のロードマップ
+- `docs/00-adr/ADR-001-pwa-apk.md` — PWAを標準とする判断
+- `docs/00-adr/ADR-003-xr-implementation.md` — 視点切替の設計判断

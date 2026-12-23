@@ -84,7 +84,7 @@
 [score]
 axes: S1,S5
 hypothesis: +2
-evidence: docs/pinpoint-experience.md, data/pinpoint-bon-odori.geojson
+evidence: docs/04-data/pinpoint-experience.md, data/pinpoint-bon-odori.geojson
 trunk: 出会い・遡及
 risk: 座標・出典は仮。12/27前に検証が必要。権利未確認のため音源は外部リンクのみ。
 ```

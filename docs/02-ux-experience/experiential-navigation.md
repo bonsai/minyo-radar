@@ -108,10 +108,10 @@ STORY      → 歌と解説を聴く
 
 ## 関連
 
-- `docs/adr/ADR-002-guide-experience.md` — 状態機械と距離しきい値
-- `docs/learning-ux-organization.md` — 学習体験としての整理
-- `docs/feature-toggle-spec.md` — 機能ブロックON/OFF仕様
-- `docs/radar-architecture-ideas.md` — 3variant統合案
+- `docs/00-adr/ADR-002-guide-experience.md` — 状態機械と距離しきい値
+- `docs/02-ux-experience/learning-ux-organization.md` — 学習体験としての整理
+- `docs/03-tech/feature-toggle-spec.md` — 機能ブロックON/OFF仕様
+- `docs/03-tech/radar-architecture-ideas.md` — 3variant統合案
 
 ## 採点
 
@@ -119,7 +119,7 @@ STORY      → 歌と解説を聴く
 [score]
 axes: S1,S5
 hypothesis: +2
-evidence: docs/experiential-navigation.md, docs/adr/ADR-002-guide-experience.md, src/demo.html, src/scouter.html
+evidence: docs/02-ux-experience/experiential-navigation.md, docs/00-adr/ADR-002-guide-experience.md, src/demo.html, src/scouter.html
 trunk: 出会い
 risk: 概念文書化のみ。実装済み部分を整理した。新規技術開発はない。
 ```

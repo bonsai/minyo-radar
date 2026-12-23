@@ -11,8 +11,8 @@
 
 今後、以下の要求が生じている。
 
-1. **機能ブロックの付け外し**（`docs/feature-toggle-spec.md`）
-2. **プラグイン化**（`docs/radar-architecture-ideas.md`）
+1. **機能ブロックの付け外し**（`docs/03-tech/feature-toggle-spec.md`）
+2. **プラグイン化**（`docs/03-tech/radar-architecture-ideas.md`）
 3. **OpenAPI 的なデータ契約**（スポット・音源・知識項目・ペルソナ）
 4. **状態機械のテスト可能性**（ADR-002 GUIDE体験）
 5. **複数モード対応**（kids/standard/senior/inbound）
@@ -131,8 +131,8 @@ TypeScript フレームワークの導入を検討する価値がある。
 - ADR-001: PWA標準・Android APK補完
 - ADR-002: GUIDE探索体験を状態駆動・データ駆動で実装する
 - ADR-003: XR実装に関する判断
-- `docs/feature-toggle-spec.md`
-- `docs/radar-architecture-ideas.md`
+- `docs/03-tech/feature-toggle-spec.md`
+- `docs/03-tech/radar-architecture-ideas.md`
 
 ## 採点
 
@@ -140,7 +140,7 @@ TypeScript フレームワークの導入を検討する価値がある。
 [score]
 axes: S1,S6
 hypothesis: +2
-evidence: docs/adr/ADR-004-typescript-framework.md
+evidence: docs/00-adr/ADR-004-typescript-framework.md
 trunk: 継続性
 risk: ADRのみ。12/27前は実装しない。移行リスクを先送り。
 ```

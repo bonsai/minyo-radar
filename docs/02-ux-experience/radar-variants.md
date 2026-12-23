@@ -55,7 +55,7 @@
 
 ## 関連
 
-- `docs/spec/CONCEPT.md` — 民謡レーダーの位置づけ
-- `docs/spec/PRD.md` — 製品要求
-- `docs/adr/ADR-003-xr-implementation.md` — 視点切替（レーダー/俯瞰）の設計判断
+- `docs/01-strategy/CONCEPT.md` — 民謡レーダーの位置づけ
+- `docs/01-strategy/PRD.md` — 製品要求
+- `docs/00-adr/ADR-003-xr-implementation.md` — 視点切替（レーダー/俯瞰）の設計判断
 - `README.md` — 公式URLと各ページの説明

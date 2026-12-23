@@ -1,13 +1,13 @@
 # 静的検証ログ（2026-12-23）
 
 ## 対象コミット
-- main: a708c6e
+- main: 9ad521b
 
 ## 検証方法
 Node.jsでファイル存在・JSON構文・必要フィールド・コード内参照整合性をチェック。
 
 ## 結果概要
-- **PASS: 29/29**
+- **PASS: 30/30**
 - 全項目PASS
 
 ## 詳細
@@ -40,6 +40,7 @@ Node.jsでファイル存在・JSON構文・必要フィールド・コード内
 | data/wakayama-poc.geojson | PASS |  |
 | data/wakayama-mvp.geojson | PASS |  |
 | data/wakayama-50.geojson | PASS |  |
+| data/pinpoint-bon-odori.geojson | PASS |  |
 | src/demo.html spots | PASS | embedded spots: 3 |
 | src/app.html wakayama-max alias | PASS | wakayama-max alias present |
 
