@@ -52,6 +52,8 @@
   .badge-live{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;
     border:1px solid var(--line-bright);color:var(--phosphor);}
   .badge-gps-off{border-color:var(--amber-dim);color:var(--amber);}
+  .inrange-flash{animation:inFlash 0.8s ease-in-out 2}
+  @keyframes inFlash{0%,100%{box-shadow:0 0 0 0 rgba(125,255,158,0)}50%{box-shadow:0 0 24px 6px rgba(125,255,158,.55)}}
 </style>
 </head>
 <body>
@@ -221,7 +223,7 @@ var DIRS16 = ["北","北北東","北東","東北東","東","東南東","南東",
 var state = {
   pos: null, isDemo: false, rangeKm: 32, selected: -1, computed: [],
   park: null, trail: [], trailOn: false, watchId: null,
-  dialogOn: false, dialogTier: null, ttsOn: true
+  dialogOn: false, dialogTier: null, ttsOn: true, inRangeId: null
 };
 
 /* ===== FieldLog（localStorage・app.html の logger を簡略移植） ===== */
@@ -450,8 +452,28 @@ function render(){
   if (state.selected >= 0) renderDetail();
   updateTrailPanel();
 
-  // 1000m 以下で対話ナビ自動開始（#48）
+  // 500m以内ナビ強化: 圏内に入ったら自動でTTS・バイブ・明滅・方位ロック
   var nearest = state.computed[0];
+  if (nearest){
+    var nearestM = nearest.dist * 1000;
+    var radius = nearest.radiusM || 500;
+    if (nearestM <= radius && state.inRangeId !== nearest.idx){
+      state.inRangeId = nearest.idx;
+      FieldLog.log("enter_range", { spot: nearest.song, place: nearest.place, dist_m: Math.round(nearestM) }, true);
+      // TTS（ONでなければ強制）
+      if (state.ttsOn) speak("到着です。" + nearest.song + "の圏内です。" + dirName(nearest.bearing) + "方向に石碑があります。");
+      // バイブ（対応端末のみ）
+      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      // 明滅（圏内进入の視覚的歓び・宝探し感）
+      var radar = document.getElementById("radar");
+      if (radar){ radar.classList.add("inrange-flash"); setTimeout(function(){ radar.classList.remove("inrange-flash"); }, 1600); }
+    } else if (nearestM > radius && state.inRangeId === nearest.idx){
+      state.inRangeId = null;
+      FieldLog.log("leave_range", { spot: nearest.song, dist_m: Math.round(nearestM) }, true);
+    }
+  }
+
+  // 1000m 以下で対話ナビ自動開始（#48）
   if (nearest && nearest.dist * 1000 <= 1000 && !state.dialogOn && !state.autoDialogDone){
     state.autoDialogDone = true;
     dialogStart();
