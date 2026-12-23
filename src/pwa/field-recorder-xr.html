@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02120a">
+<title>FIELD RECORDER XR｜民謡レーダー 現地記録・ボーン取得・シミュレーション</title>
+<link rel="stylesheet" href="css/scouter.css">
+<style>
+  .panel{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .panel h2{margin:0 0 8px;font-size:13px;color:var(--phosphor);letter-spacing:.08em}
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .btn{appearance:none;border:1px solid var(--line-bright);border-radius:8px;background:#0a3d1c;color:var(--phosphor);font:inherit;font-size:12px;font-weight:700;padding:8px 10px;min-height:36px;cursor:pointer}
+  .btn:active{background:#0f5527}
+  .btn.amber{border-color:var(--amber-dim);background:#2a1a02;color:var(--amber)}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+  .btn.on{box-shadow:inset 0 0 0 1px var(--line-bright),0 0 8px rgba(74,222,128,.25)}
+  .btn.danger{border-color:#7f1d1d;background:#2a0a0a;color:#fca5a5}
+  .mono{font-family:ui-monospace,monospace}
+  .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+  .kv .cell{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:5px 6px;min-width:0}
+  .kv .k{font-size:9px;color:var(--dim);letter-spacing:.08em}.kv .v{font-size:12px;font-weight:700;color:var(--text);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  textarea,input[type=text],input[type=number],select{width:100%;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px}
+  .logbox{font-size:11px;color:var(--muted);background:#04180b;border:1px solid var(--line);border-radius:8px;padding:8px;max-height:180px;overflow:auto;white-space:pre-wrap;line-height:1.5}
+  /* カメラ＋骨格オーバーレイ（XR系） */
+  .xr-stage{position:relative;margin-top:8px;border-radius:var(--radius);overflow:hidden;background:#000;border:1px solid var(--line);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
+  .xr-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .xr-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .xr-idle{font-size:12px;color:var(--muted);padding:24px;text-align:center;line-height:1.7;position:relative}
+  .bone-badge{position:absolute;top:8px;left:8px;background:rgba(2,18,10,.85);border:1px solid var(--phosphor);border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:800;color:var(--phosphor);letter-spacing:.05em}
+  .quiz-card{background:var(--bg2);border:1px solid var(--line-bright);border-radius:10px;padding:10px;margin-top:8px}
+  .quiz-card .q{font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:8px;line-height:1.6}
+  .quiz-card .opt{display:block;width:100%;text-align:left;margin:5px 0;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:12.5px;cursor:pointer}
+  .quiz-card .opt.ok{border-color:var(--phosphor);color:var(--phosphor);background:#0a3d1c}
+  .quiz-card .opt.ng{border-color:#7f1d1d;color:#fca5a5;background:#2a0a0a}
+  .quiz-card .exp{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+  /* 納骨（アーカイブ） */
+  .ossuary{display:flex;gap:6px;flex-wrap:wrap}
+  .ossuary .bone-chip{border:1px solid var(--amber-dim);background:#2a1a02;color:var(--amber);border-radius:8px;padding:4px 8px;font-size:10.5px;font-weight:700}
+  .mode-seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .mode-seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:700;padding:7px 14px;cursor:pointer}
+  .mode-seg button.on{background:#0a3d1c;color:var(--phosphor)}
+  .sim-banner{background:#2a1a02;border:1px solid var(--amber);border-radius:var(--radius);padding:7px 10px;font-size:11.5px;font-weight:800;color:var(--amber);letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+  .sim-banner .dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 7px var(--amber);animation:pulse 2s ease-in-out infinite}
+  .note-item{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:4px 0;font-size:12px;color:var(--text)}
+  .note-item .t{font-size:10px;color:var(--dim)}
+  @media (max-width:420px){ .kv{grid-template-columns:repeat(2,1fr);} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>FIELD RECORDER XR</h1>
+      <div class="subtitle">現地記録 ／ GPSトレイル ／ ボーン取得 ／ クイズ ／ 全てJS内保存</div>
+    </div>
+    <div id="statusBox" class="status demo">
+      <span class="dot"></span>
+      <div class="text">
+        <div><strong id="statusStrong">待機中</strong> <span id="statusNote">モード選択</span></div>
+        <div class="coords mono" id="statusCoords">lat --- / lng --- / acc ---</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- モード切替 -->
+  <div class="row" style="margin-top:10px">
+    <div class="mode-seg" id="modeSeg">
+      <button type="button" data-mode="field" class="on">📍 現地（GPS）</button>
+      <button type="button" data-mode="sim">🧪 シミュレーション</button>
+    </div>
+  </div>
+  <div id="simBanner" class="sim-banner" style="display:none;margin-top:8px">
+    <span class="dot"></span>シミュレーション中 — 実GPS不使用・座標は仮想（src:"sim"）
+  </div>
+
+  <!-- 1. GPSトレイル -->
+  <div class="panel">
+    <h2>1. GPSトレイル（trailme契約: {lat,lon,tst,acc,src}）</h2>
+    <div class="row">
+      <button type="button" class="btn" id="trailBtn">▶ 記録開始</button>
+      <button type="button" class="btn ghost" id="trailStopBtn">⏸ 停止</button>
+      <button type="button" class="btn amber" id="simWalkBtn" style="display:none">⚡ 仮想歩行（10秒）</button>
+    </div>
+    <div class="kv" style="margin-top:8px">
+      <div class="cell"><div class="k">点数</div><div class="v" id="trailPts">0</div></div>
+      <div class="cell"><div class="k">累計距離</div><div class="v" id="trailDist">0 m</div></div>
+    </div>
+  </div>
+
+  <!-- 2. カメラ XR（写真・動画・骨格） -->
+  <div class="panel">
+    <h2>2. カメラ XR（写真／動画／骨格エッジ検出）</h2>
+    <div class="xr-stage" id="xrStage">
+      <video id="xrVideo" playsinline muted autoplay style="display:none"></video>
+      <canvas id="xrCanvas"></canvas>
+      <div class="xr-idle" id="xrIdle">「カメラ開始」で背面カメラを起動します。<br>撮った写真・動画は全てJS内（IndexedDB）に保存されます。</div>
+      <div class="bone-badge" id="boneBadge" style="display:none">BONE 取得中</div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="btn" id="camBtn">カメラ開始</button>
+      <button type="button" class="btn" id="photoBtn" disabled>📷 写真</button>
+      <button type="button" class="btn" id="videoBtn" disabled>🎥 動画 記録開始</button>
+      <button type="button" class="btn amber" id="boneBtn" disabled>🦴 ボーン取得（骨格エッジ）</button>
+    </div>
+    <div class="subtle" style="margin-top:6px">ボーン取得: 動画フレームから骨格（姿勢）のエッジ座標を検出して保存。ボンダンスを踊ると体の動きがボーンデータになる → 納骨へ。</div>
+  </div>
+
+  <!-- 3. ボーン納骨 -->
+  <div class="panel">
+    <h2>3. 納骨（取得ボーンのアーカイブ）</h2>
+    <div class="ossuary" id="ossuary"><span class="subtle">まだ納骨されていません</span></div>
+    <div class="row" style="margin-top:8px">
+      <input type="text" id="boneName" placeholder="納骨名（例: 海南小唄 手順3 地搗）">
+      <button type="button" class="btn" id="ossuaryBtn" disabled>⛩ 納骨する</button>
+    </div>
+    <div class="subtle" style="margin-top:6px">納骨 = 取得したボーンに名前を付けてアーカイブに永久保存。盆→ボーン→盆の「盆」に相当。</div>
+  </div>
+
+  <!-- 4. クイズ（到達後・学習） -->
+  <div class="panel">
+    <h2>4. クイズ（到達証明後の学習・通信簿加点）</h2>
+    <div class="quiz-card" id="quizCard">
+      <div class="q" id="quizQ">「開始」でクイズが出題されます</div>
+      <div id="quizOpts"></div>
+      <div class="exp" id="quizExp" style="display:none"></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="btn ghost" id="quizBtn">クイズ 開始</button>
+      <span class="subtle" id="quizScore">正解 0 ／ 出題 0</span>
+    </div>
+  </div>
+
+  <!-- 5. ノートテイキング -->
+  <div class="panel">
+    <h2>5. ノート（音声入力可・タイムスタンプ付き）</h2>
+    <textarea id="noteInput" placeholder="現地メモ（写真・動画・ボーン・GPSの時刻と紐付く）"></textarea>
+    <div class="row" style="margin-top:6px">
+      <button type="button" class="btn" id="noteMicBtn">🎙 音声入力</button>
+      <button type="button" class="btn" id="noteAddBtn">ノート追加</button>
+    </div>
+    <div id="noteList" style="margin-top:8px"></div>
+  </div>
+
+  <!-- 6. 書き出し -->
+  <div class="panel">
+    <h2>6. 書き出し（全てJS内・IndexedDB保存）</h2>
+    <div class="row">
+      <button type="button" class="btn" id="exportBtn">⬇ JSON 書き出し</button>
+      <button type="button" class="btn ghost" id="exportMdBtn">📝 Markdown 書き出し</button>
+      <button type="button" class="btn danger" id="clearBtn">全削除</button>
+    </div>
+    <div class="kv" style="margin-top:8px">
+      <div class="cell"><div class="k">trail点</div><div class="v" id="expTrail">0</div></div>
+      <div class="cell"><div class="k">写真</div><div class="v" id="expPhoto">0</div></div>
+      <div class="cell"><div class="k">動画</div><div class="v" id="expVideo">0</div></div>
+      <div class="cell"><div class="k">ボーン（納骨済）</div><div class="v" id="expBone">0</div></div>
+      <div class="cell"><div class="k">ノート</div><div class="v" id="expNote">0</div></div>
+      <div class="cell"><div class="k">クイズ正解</div><div class="v" id="expQuiz">0/0</div></div>
+    </div>
+    <div class="logbox" id="exportLog" style="display:none;margin-top:8px"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ============================================
+// FIELD RECORDER XR — 全データJS内保存（IndexedDB）
+// モード: field（実GPS） / sim（仮想・src:"sim"）
+// ============================================
+
+// ---- 状態 ----
+const DB_NAME = "fieldrec-xr", DB_VER = 1;
+const STORE = "records";
+let MODE = "field";                 // 'field' | 'sim'
+let trail = [];                     // {lat,lon,tst,acc,src}
+let trailDist = 0;
+let lastPt = null;
+let trailWatchId = null;
+let trailOn = false;
+let mediaStream = null;
+let videoRec = null;
+let chunks = [];
+let recOn = false;
+let boneDetectOn = false;
+let boneSamples = [];               // 骨格エッジ検出結果
+let notes = [];                     // {t, text, src}
+let ossuary = [];                   // {t, name, frames, w, h}
+let quiz = {i:0, ok:0, asked:0, log:[]};
+let pendingBones = [];              // 納骨前の一時ボーン
+
+// ---- IndexedDB ----
+function idb(){ return new Promise((res,rej)=>{
+  const r = indexedDB.open(DB_NAME, DB_VER);
+  r.onupgradeneeded = ()=>{ r.result.createObjectStore(STORE, {keyPath:"id", autoIncrement:true}); };
+  r.onsuccess = ()=>res(r.result);
+  r.onerror = ()=>rej(r.error);
+});}
+async function dbPut(rec){ const db = await idb(); return new Promise((res,rej)=>{
+  const tx = db.transaction(STORE,"readwrite");
+  tx.objectStore(STORE).put(rec);
+  tx.oncomplete = ()=>res();
+  tx.onerror = ()=>rej(tx.error);
+});}
+async function dbAll(){ const db = await idb(); return new Promise((res,rej)=>{
+  const tx = db.transaction(STORE,"readonly");
+  const rq = tx.objectStore(STORE).getAll();
+  rq.onsuccess = ()=>res(rq.result||[]);
+  rq.onerror = ()=>rej(rq.error);
+});}
+async function dbClear(){ const db = await idb(); return new Promise((res,rej)=>{
+  const tx = db.transaction(STORE,"readwrite");
+  tx.objectStore(STORE).clear();
+  tx.oncomplete = ()=>res();
+  tx.onerror = ()=>rej(tx.error);
+});}
+
+// ---- ユーティリティ ----
+const $ = id => document.getElementById(id);
+const now = ()=>new Date().toISOString();
+function haversine(a,b){ const R=6371000, rad=x=>x*Math.PI/180;
+  const dLa=rad(b.lat-a.lat), dLo=rad(b.lon-a.lon);
+  const la=rad(a.lat), lb=rad(b.lat);
+  const x=Math.sin(dLa/2)**2+Math.cos(la)*Math.cos(lb)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x)); }
+function setStatus(strong, note){ $("statusStrong").textContent = strong; if(note) $("statusNote").textContent = note; }
+function setCoords(lat,lon,acc){ $("statusCoords").textContent = `lat ${lat?lat.toFixed(5):"---"} / lng ${lon?lon.toFixed(5):"---"} / acc ${acc?"±"+Math.round(acc)+"m":"---"}`; }
+function log(msg){ console.log(msg); }
+
+// ---- モード切替 ----
+$("modeSeg").querySelectorAll("[data-mode]").forEach(b=>{
+  b.onclick = ()=>{
+    $("modeSeg").querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    MODE = b.dataset.mode;
+    $("simBanner").style.display = MODE==="sim" ? "flex" : "none";
+    $("simWalkBtn").style.display = MODE==="sim" ? "" : "none";
+    if(MODE==="sim"){ setStatus("シミュレーション待機中","仮想歩行でトレイル生成（実GPS不使用）"); setCoords(null,null,null); }
+    else { setStatus("現地モード","「記録開始」でGPSトレイル"); }
+    render();
+  };
+});
+
+// ---- 1. GPSトレイル ----
+function emitPoint(lat, lon, acc, src){
+  const pt = {lat, lon, tst: Date.now(), acc: Math.round(acc||0), src};
+  trail.push(pt);
+  if(lastPt) trailDist += haversine(lastPt, pt);
+  lastPt = pt;
+  dbPut({type:"trail", ...pt});
+  render();
+}
+$("trailBtn").onclick = ()=>{
+  if(MODE==="sim"){
+    if(trailOn) return;
+    trailOn = true;
+    setStatus("仮想トレイル 記録中","シミュレーション中（src:\"sim\"）");
+    // 初期点
+    emitPoint(34.12, 135.19, 15, "sim");
+    return;
+  }
+  if(trailOn || !navigator.geolocation) return;
+  trailOn = true;
+  setStatus("GPSトレイル 記録中","現地モード");
+  trailWatchId = navigator.geolocation.watchPosition(
+    p => emitPoint(p.coords.latitude, p.coords.longitude, p.coords.accuracy, "gps"),
+    e => setStatus("GPSエラー", e.message),
+    {enableHighAccuracy:true, maximumAge:0, timeout:20000}
+  );
+};
+$("trailStopBtn").onclick = ()=>{
+  if(trailWatchId){ navigator.geolocation.clearWatch(trailWatchId); trailWatchId=null; }
+  trailOn = false;
+  setStatus("トレイル 停止", `点数 ${trail.length}`);
+  render();
+};
+// 仮想歩行（simモード）: 大窪の地搗唄スポットに向かって10秒で完走
+const SIM_START = {lat:34.12, lng:135.19};
+const SIM_GOAL = {lat:34.1098, lng:135.2098};
+let simWalkTimer = null;
+$("simWalkBtn").onclick = ()=>{
+  if(simWalkTimer) return;
+  if(!trailOn){ trailOn = true; setStatus("仮想トレイル 記録中","シミュレーション中"); }
+  const steps = 20, dt = 500; // 10秒
+  let i = 0;
+  const start = trail.length ? {...trail[trail.length-1]} : {...SIM_START};
+  simWalkTimer = setInterval(()=>{
+    if(i>=steps){ clearInterval(simWalkTimer); simWalkTimer=null;
+      setStatus("仮想歩行 完了","到達（シミュレーション）"); return; }
+    i++;
+    const t = i/steps;
+    emitPoint(start.lat+(SIM_GOAL.lat-start.lat)*t, start.lon+(SIM_GOAL.lon-start.lon)*t, 12, "sim");
+  }, dt);
+};
+
+// ---- 2. カメラ XR（写真・動画・骨格エッジ） ----
+const xrVideo = $("xrVideo"), xrCanvas = $("xrCanvas"), xrCtx = xrCanvas.getContext("2d");
+async function startCam(){
+  try{
+    mediaStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}, audio:videoRec?false:true});
+    xrVideo.srcObject = mediaStream;
+    xrVideo.style.display = "";
+    $("xrIdle").style.display = "none";
+    xrVideo.onloadedmetadata = ()=>{
+      xrCanvas.width = xrVideo.videoWidth;
+      xrCanvas.height = xrVideo.videoHeight;
+    };
+    $("photoBtn").disabled = false;
+    $("videoBtn").disabled = false;
+    $("boneBtn").disabled = false;
+    $("camBtn").textContent = "カメラ動作中";
+    setStatus("カメラ起動","写真・動画・骨格が記録可能");
+  }catch(e){
+    $("xrIdle").innerHTML = `カメラ拒否: ${e.message}<br>写真・動画なしで他の記録は可能です。`;
+    setStatus("カメラ拒否","他の記録は続行可");
+  }
+}
+$("camBtn").onclick = startCam;
+
+function captureFrame(){ return xrVideo.videoWidth ? xrVideo : null; }
+$("photoBtn").onclick = ()=>{
+  const v = captureFrame(); if(!v) return;
+  xrCtx.drawImage(v,0,0);
+  const dataUrl = xrCanvas.toDataURL("image/jpeg",0.85);
+  dbPut({type:"photo", t:now(), dataUrl, note:notes.length?notes[notes.length-1].text:""});
+  render();
+};
+
+// 動画記録（MediaRecorder）
+$("videoBtn").onclick = ()=>{
+  if(recOn){ videoRec.stop(); return; }
+  if(!mediaStream) return;
+  chunks = [];
+  videoRec = new MediaRecorder(mediaStream, {mimeType:"video/webm"});
+  videoRec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+  videoRec.onstop = async ()=>{
+    const blob = new Blob(chunks, {type:"video/webm"});
+    const dataUrl = await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(blob); });
+    dbPut({type:"video", t:now(), dataUrl, durationMs:Date.now()-recT0, note:notes.length?notes[notes.length-1].text:""});
+    recOn = false;
+    $("videoBtn").textContent = "🎥 動画 記録開始";
+    render();
+  };
+  let recT0 = Date.now();
+  videoRec.start();
+  recOn = true;
+  $("videoBtn").textContent = "⏹ 動画 記録停止";
+};
+
+// ボーン取得（骨格エッジ検出: 簡易・フレーム差分＋輪郭重心ベース）
+// 本格MediaPipeは別PR。ここでは「動きのエッジ座標列」をボーンの初期形式として取得
+$("boneBtn").onclick = ()=>{
+  boneDetectOn = !boneDetectOn;
+  $("boneBadge").style.display = boneDetectOn ? "" : "none";
+  $("boneBtn").textContent = boneDetectOn ? "⏹ ボーン取得 停止" : "🦴 ボーン取得（骨格エッジ）";
+  $("boneBtn").classList.toggle("on", boneDetectOn);
+  if(!boneDetectOn){
+    if(pendingBones.length){
+      $("ossuaryBtn").disabled = false;
+      setStatus("ボーン取得完了", `${pendingBones.length} フレーム取得済 → 納骨へ`);
+    }
+    return;
+  }
+  pendingBones = [];
+  let prev = null;
+  const tick = ()=>{
+    if(!boneDetectOn) return;
+    const v = captureFrame();
+    if(v){
+      const w = 160, h = Math.round(v.videoHeight*w/v.videoWidth);
+      const tmp = document.createElement("canvas"); tmp.width=w; tmp.height=h;
+      const tc = tmp.getContext("2d");
+      tc.drawImage(v,0,0,w,h);
+      const img = tc.getImageData(0,0,w,h);
+      // フレーム差分 → 動きエッジ
+      const pts = [];
+      if(prev){
+        for(let y=0;y<h;y+=4){
+          for(let x=0;x<w;x+=4){
+            const i=(y*w+x)*4;
+            const d = Math.abs(img.data[i]-prev[i]) + Math.abs(img.data[i+1]-prev[i+1]) + Math.abs(img.data[i+2]-prev[i+2]);
+            if(d>60) pts.push({x:x/w, y:y/h});
+          }
+        }
+      }
+      prev = new Uint8ClampedArray(img.data);
+      // 重心
+      if(pts.length){
+        const cx = pts.reduce((s,p)=>s+p.x,0)/pts.length;
+        const cy = pts.reduce((s,p)=>s+p.y,0)/pts.length;
+        pendingBones.push({t:Date.now(), pts:pts.slice(0,40), cx, cy, vis:Math.min(1,pts.length/40)});
+        // オーバーレイ描画
+        xrCtx.clearRect(0,0,xrCanvas.width,xrCanvas.height);
+        xrCtx.fillStyle = "#7dff9e";
+        pts.forEach(p=>{
+          xrCtx.beginPath();
+          xrCtx.arc(p.x*xrCanvas.width, p.y*xrCanvas.height, 3, 0, Math.PI*2);
+          xrCtx.fill();
+        });
+        xrCtx.strokeStyle = "#fbbf24";
+        xrCtx.lineWidth = 2;
+        xrCtx.beginPath();
+        xrCtx.arc(cx*xrCanvas.width, cy*xrCanvas.height, 12, 0, Math.PI*2);
+        xrCtx.stroke();
+      }
+    }
+    setTimeout(tick, 200); // 5fps
+  };
+  tick();
+  setStatus("ボーン取得中","踊ると体の動きがエッジ座標列として記録されます");
+};
+
+// ---- 3. 納骨 ----
+$("ossuaryBtn").onclick = ()=>{
+  const name = $("boneName").value.trim() || "無題ボーン";
+  const rec = {type:"bone", t:now(), name, frames:pendingBones.length, data:pendingBones};
+  dbPut(rec);
+  ossuary.push(rec);
+  pendingBones = [];
+  $("boneName").value = "";
+  $("ossuaryBtn").disabled = true;
+  $("boneBadge").style.display = "none";
+  setStatus("納骨完了", `${name}（${rec.frames}フレーム）`);
+  render();
+};
+function renderOssuary(){
+  const el = $("ossuary");
+  if(!ossuary.length){ el.innerHTML = '<span class="subtle">まだ納骨されていません</span>'; return; }
+  el.innerHTML = ossuary.map((b,i)=>`<span class="bone-chip">⛩ ${b.name}（${b.frames}f）</span>`).join("");
+}
+
+// ---- 4. クイズ（大窪の地搗唄・到達学習） ----
+const QUIZ = [
+  {q:"大窪の地搗唄は、どんな作業の時に唄われた？",
+   opts:["家を建てる時の地固め","田植えの時","漁の網を引く時","炭焼きの時"], ok:0,
+   exp:"大窪は坂の多い集落で、家を建てる時の「地搗き（じつき）」が特に念入りだった。唄と太鼓で音頭を取り、能率を上げた。"},
+  {q:"「地搗き」は、主に何を固めるためのもの？",
+   opts:["畑の土","柱を立てる場所（据え石）","道路","井戸の周り"], ok:1,
+   exp:"柱を立てる場所（据え石を置く場所）をしっかり固めるためのものだった。"},
+  {q:"大窪地区は、どんな地形の特徴がある？",
+   opts:["海に近い平地","風が強い山の上","湖のほとり","島"], ok:1,
+   exp:"下津港の東約6kmの山の上にあり、風が強い。家を建てる時には地搗が大切だった。"},
+  {q:"地搗唄の3番で「上がる」のは？",
+   opts:["太鼓","地搗棒","旗","日輪"], ok:1,
+   exp:"「よいさこらしょで 地搗棒が上がる」「よいさこらしょで 地が締まる」と唄われる。"}
+];
+let quizActive = false;
+$("quizBtn").onclick = ()=>{
+  if(quizActive) return;
+  quizActive = true; quiz.i = 0; quiz.asked = 0; quiz.ok = 0; quiz.log = [];
+  renderQuiz();
+};
+function renderQuiz(){
+  if(quiz.i >= QUIZ.length){
+    quizActive = false;
+    $("quizQ").textContent = `終了。正解 ${quiz.ok}/${QUIZ.length}`;
+    $("quizOpts").innerHTML = "";
+    $("quizExp").style.display = "";
+    $("quizExp").textContent = "クイズ結果は書き出しJSONに含まれます（到達後の学習記録として）。";
+    dbPut({type:"quiz", t:now(), ok:quiz.ok, total:QUIZ.length, log:quiz.log});
+    render();
+    return;
+  }
+  const q = QUIZ[quiz.i];
+  quiz.asked++;
+  $("quizQ").textContent = `Q${quiz.i+1}. ${q.q}`;
+  $("quizExp").style.display = "none";
+  $("quizOpts").innerHTML = "";
+  q.opts.forEach((o,idx)=>{
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "opt"; b.textContent = o;
+    b.onclick = ()=>{
+      const ok = idx===q.ok;
+      if(ok){ quiz.ok++; b.classList.add("ok"); } else { b.classList.add("ng"); }
+      quiz.log.push({q:q.q, ans:o, ok});
+      $("quizExp").style.display = "";
+      $("quizExp").textContent = (ok?"⭕ 正解！ ":"❌ 惜しい。 ") + q.exp;
+      quiz.i++;
+      setTimeout(renderQuiz, 2200);
+      render();
+    };
+    $("quizOpts").appendChild(b);
+  });
+}
+
+// ---- 5. ノートテイキング（音声入力可） ----
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let srRec = null;
+$("noteMicBtn").onclick = ()=>{
+  if(!SR){ alert("このブラウザは音声入力に対応していません"); return; }
+  if(srRec){ srRec.stop(); return; }
+  srRec = new SR();
+  srRec.lang = "ja-JP";
+  srRec.interimResults = true;
+  srRec.continuous = true;
+  srRec.onresult = e => {
+    let txt = "";
+    for(const r of e.results) txt += r[0].transcript;
+    $("noteInput").value = txt;
+  };
+  srRec.onend = ()=>{ srRec=null; $("noteMicBtn").textContent = "🎙 音声入力"; };
+  srRec.start();
+  $("noteMicBtn").textContent = "⏹ 音声入力 停止";
+};
+$("noteAddBtn").onclick = ()=>{
+  const text = $("noteInput").value.trim();
+  if(!text) return;
+  const rec = {t:now(), text, src:"manual"};
+  notes.push(rec);
+  dbPut({type:"note", ...rec});
+  $("noteInput").value = "";
+  render();
+};
+function renderNotes(){
+  $("noteList").innerHTML = notes.map(n=>`<div class="note-item"><span class="t">${n.t.slice(11,19)}</span> ${n.text}</div>`).join("");
+}
+
+// ---- 6. 書き出し ----
+$("exportBtn").onclick = async ()=>{
+  const all = await dbAll();
+  const data = {
+    exportedAt: now(),
+    mode: MODE,
+    trail, trailDistM: Math.round(trailDist),
+    notes, ossuary, quiz,
+    records: all.map(r=>({
+      type:r.type, t:r.t, lat:r.lat, lon:r.lon, acc:r.acc, src:r.src,
+      note:r.note, durationMs:r.durationMs, name:r.name, frames:r.frames,
+      hasPhoto:!!r.dataUrl&&r.type==="photo", hasVideo:!!r.dataUrl&&r.type==="video",
+      quizLog:r.type==="quiz"?r.log:undefined
+    }))
+  };
+  const blob = new Blob([JSON.stringify(data,null,1)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `fieldrec-xr_${now().replace(/[:.]/g,"-")}.json`;
+  a.click();
+  $("exportLog").style.display = "";
+  $("exportLog").textContent = `書き出し完了: trail ${trail.length}点 / 写真${all.filter(r=>r.type==="photo").length} / 動画${all.filter(r=>r.type==="video").length} / ボーン${ossuary.length} / ノート${notes.length}`;
+};
+$("exportMdBtn").onclick = async ()=>{
+  const all = await dbAll();
+  let m = `# FIELD RECORDER XR 記録 — ${now().slice(0,10)}\n\n- モード: ${MODE==="sim"?"シミュレーション（src:\"sim\"）":"現地GPS"}\n- trail点数: ${trail.length} ／ 累計 ${Math.round(trailDist)}m\n- 写真 ${all.filter(r=>r.type==="photo").length}件／動画 ${all.filter(r=>r.type==="video").length}件\n- 納骨ボーン ${ossuary.length}件: ${ossuary.map(b=>b.name).join("・")||"なし"}\n- クイズ正解: ${quiz.ok}/${QUIZ.length}\n- ノート ${notes.length}件\n\n## ノート\n` +
+    notes.map(n=>`- ${n.t.slice(11,19)} ${n.text}`).join("\n");
+  const blob = new Blob([m], {type:"text/markdown"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `fieldrec-xr_${now().replace(/[:.]/g,"-")}.md`;
+  a.click();
+};
+$("clearBtn").onclick = async ()=>{
+  if(!confirm("全ての記録（IndexedDB）を削除しますか？")) return;
+  await dbClear();
+  trail=[]; trailDist=0; lastPt=null; notes=[]; ossuary=[]; pendingBones=[]; quiz={i:0,ok:0,asked:0,log:[]};
+  render();
+};
+
+// ---- render ----
+function render(){
+  $("trailPts").textContent = trail.length;
+  $("trailDist").textContent = Math.round(trailDist) + " m";
+  $("expTrail").textContent = trail.length;
+  $("expBone").textContent = ossuary.length;
+  $("expNote").textContent = notes.length;
+  $("expQuiz").textContent = `${quiz.ok}/${QUIZ.length}`;
+  renderNotes(); renderOssuary();
+  // 写真・動画件数は非同期で
+  dbAll().then(all=>{
+    $("expPhoto").textContent = all.filter(r=>r.type==="photo").length;
+    $("expVideo").textContent = all.filter(r=>r.type==="video").length;
+  }).catch(()=>{});
+}
+
+// ---- 復元 ----
+(async ()=>{
+  try{
+    const all = await dbAll();
+    const tr = all.filter(r=>r.type==="trail");
+    if(tr.length){
+      trail = tr.map(r=>({lat:r.lat, lon:r.lon, tst:r.tst||Date.parse(r.t), acc:r.acc, src:r.src}));
+      for(let i=1;i<trail.length;i++) trailDist += haversine(trail[i-1], trail[i]);
+      lastPt = trail[trail.length-1];
+    }
+    notes = all.filter(r=>r.type==="note").map(r=>({t:r.t, text:r.text, src:r.src}));
+    ossuary = all.filter(r=>r.type==="bone").map(r=>({t:r.t, name:r.name, frames:r.frames}));
+    const qz = all.filter(r=>r.type==="quiz").pop();
+    if(qz){ quiz.ok=qz.ok; quiz.asked=qz.total; }
+    render();
+    setStatus("復元完了", `trail ${trail.length}点／ボーン${ossuary.length}／ノート${notes.length}`);
+  }catch(e){ render(); }
+})();
+</script>
+</body>
+</html>
