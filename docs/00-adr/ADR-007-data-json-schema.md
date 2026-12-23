@@ -142,7 +142,7 @@ GeoJSON の座標部分は維持しつつ、
 ### Phase 3（2月）: 移行
 
 - `data/minyo-3pref.geojson` を構造化 JSON に変換
-- `src/app.html` を新 JSON 形式で読み込むように変更
+- `src/pwa/app.html` を新 JSON 形式で読み込むように変更
 
 ### Phase 4（3月）: 検証
 
@@ -184,7 +184,7 @@ GeoJSON の座標部分は維持しつつ、
 - [ ] サンプル JSON `data/pinpoint-bon-odori.json` が作成される
 - [ ] 変換スクリプトが動作する
 - [ ] GitHub Actions で JSON Schema 検証が動作する
-- [ ] `src/app.html` が新 JSON 形式で読み込める
+- [ ] `src/pwa/app.html` が新 JSON 形式で読み込める
 
 ## Revisit when
 

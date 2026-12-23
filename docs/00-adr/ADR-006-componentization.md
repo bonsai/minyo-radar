@@ -2,15 +2,15 @@
 
 - Status: Proposed
 - Date: 2026-12-23
-- Scope: `src/app.html`, `src/scouter.html`, `src/demo.html` をコンポーネント単位に分解する
+- Scope: `src/pwa/app.html`, `src/pwa/scouter.html`, `src/pwa/demo.html` をコンポーネント単位に分解する
 
 ## Context
 
 現状の民謡レーダーは単一HTMLファイルに CSS・SVG・JS が混在している。
 
-- `src/app.html`: Apple HIG風タブUI + レーダー + コレクション
-- `src/scouter.html`: フォスフォグリーン・音のみナビ
-- `src/demo.html`: 段階開示 + 4層パネル
+- `src/pwa/app.html`: Apple HIG風タブUI + レーダー + コレクション
+- `src/pwa/scouter.html`: フォスフォグリーン・音のみナビ
+- `src/pwa/demo.html`: 段階開示 + 4層パネル
 
 ADR-004 で TypeScript + Vite 移行を検討したが、
 その前段階として **CSS/SVG/JS をコンポーネント単位で分離** することで、

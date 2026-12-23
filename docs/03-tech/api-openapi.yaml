@@ -1,0 +1,270 @@
+openapi: 3.1.0
+info:
+  title: 民謡レーダー API
+  description: |
+    民謡レーダーのスポットデータ・音源メタデータ・知識層・イベント情報を配信するバックエンド API。
+    Cloudflare Workers で実装。データ正本は `data/*.json`（構造化JSON・ADR-007）。
+  version: 0.1.0
+servers:
+  - url: https://minyo-radar-api.example.workers.dev
+    description: Cloudflare Workers（仮）
+paths:
+  /v1/spots:
+    get:
+      summary: 全スポット一覧
+      description: 構造化JSON形式で全スポットを返す。`?format=geojson` で FeatureCollection に変換可能。
+      parameters:
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [json, geojson]
+            default: json
+        - name: prefecture
+          in: query
+          schema:
+            type: string
+          description: "都道府県コードでフィルタ（例: osaka, wakayama）"
+      responses:
+        '200':
+          description: スポット一覧
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/SpotCollection'
+                  - $ref: '#/components/schemas/GeoJSONFeatureCollection'
+  /v1/spots/{id}:
+    get:
+      summary: 単一スポット詳細
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "スポットID（例: osaka-kawachi-ondo）"
+      responses:
+        '200':
+          description: スポット詳細（知識層・音源・イベント含む）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Spot'
+        '404':
+          description: スポットが見つからない
+  /v1/spots/{id}/audio:
+    get:
+      summary: 音源メタデータ＋ストリーミングURL
+      description: rights_status が rights-cleared の音源のみ返す。未確認は fallback_text を返す。
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 音源メタデータ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudioBlock'
+  /v1/events:
+    get:
+      summary: 祭り・イベント情報一覧
+      responses:
+        '200':
+          description: イベント一覧
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+  /v1/schema/spot:
+    get:
+      summary: JSON Schema（spot.schema.json）を返す
+      responses:
+        '200':
+          description: JSON Schema draft-07
+          content:
+            application/schema+json:
+              schema:
+                type: object
+  /healthz:
+    get:
+      summary: ヘルスチェック
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+components:
+  schemas:
+    SpotCollection:
+      type: object
+      required: [version, spots]
+      properties:
+        version:
+          type: string
+          example: "1.0"
+        spots:
+          type: array
+          items:
+            $ref: '#/components/schemas/Spot'
+    Spot:
+      type: object
+      required: [id, song, location]
+      properties:
+        id:
+          type: string
+          example: osaka-kawachi-ondo
+        song:
+          $ref: '#/components/schemas/LocalizedString'
+        location:
+          $ref: '#/components/schemas/Location'
+        category:
+          type: string
+          example: 盆踊り唄
+        tags:
+          type: array
+          items:
+            type: string
+        knowledge:
+          $ref: '#/components/schemas/KnowledgeLayer'
+        audio:
+          $ref: '#/components/schemas/AudioBlock'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+        verification_logs:
+          type: array
+          items:
+            $ref: '#/components/schemas/VerificationLog'
+    LocalizedString:
+      type: object
+      required: [ja]
+      properties:
+        ja:
+          type: string
+        en:
+          type: string
+        roman:
+          type: string
+    Location:
+      type: object
+      required: [name, coordinates]
+      properties:
+        name:
+          type: string
+        coordinates:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items:
+            type: number
+          description: [lng, lat]
+        accuracy:
+          type: string
+          enum: [point, area]
+        radius_m:
+          type: number
+    KnowledgeLayer:
+      type: object
+      properties:
+        geography:
+          type: string
+        song:
+          type: string
+        life:
+          type: string
+        source:
+          type: string
+        memory:
+          type: string
+    AudioBlock:
+      type: object
+      properties:
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/AudioSource'
+        fallback_text:
+          type: string
+    AudioSource:
+      type: object
+      required: [url, title, rights_status]
+      properties:
+        url:
+          type: string
+          format: uri
+        title:
+          type: string
+        artist:
+          type: string
+        license:
+          type: string
+        rights_status:
+          type: string
+          enum: [rights-cleared, pending, external-link]
+    Event:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        month:
+          type: integer
+          minimum: 1
+          maximum: 12
+        url:
+          type: string
+          format: uri
+    VerificationLog:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        gps_offset_m:
+          type: number
+        memo:
+          type: string
+    GeoJSONFeatureCollection:
+      type: object
+      required: [type, features]
+      properties:
+        type:
+          type: string
+          enum: [FeatureCollection]
+        features:
+          type: array
+          items:
+            $ref: '#/components/schemas/GeoJSONFeature'
+    GeoJSONFeature:
+      type: object
+      required: [type, geometry, properties]
+      properties:
+        type:
+          type: string
+          enum: [Feature]
+        geometry:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [Point]
+            coordinates:
+              type: array
+              items:
+                type: number
+        properties:
+          type: object

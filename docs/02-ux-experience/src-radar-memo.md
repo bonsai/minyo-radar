@@ -1,10 +1,10 @@
 # src/ 内 radar HTML それぞれのいいところメモ
 
-民謡レーダーの radar 体験は `src/app.html`, `src/scouter.html`, `src/demo.html` の
+民謡レーダーの radar 体験は `src/pwa/app.html`, `src/pwa/scouter.html`, `src/pwa/demo.html` の
 3ファイルに分かれている。それぞれの「いいところ」をメモして、
 今後の統合・改善の材料にする。
 
-## src/app.html — メインレーダー（発見＋コレクション）
+## src/pwa/app.html — メインレーダー（発見＋コレクション）
 
 ### UI/UX のいいところ
 
@@ -27,8 +27,8 @@
 ### 実装のいいところ
 
 - **PWA対応が入っている**
-  - `src/manifest.webmanifest` リンク
-  - `src/sw.js` 登録
+  - `src/pwa/manifest.webmanifest` リンク
+  - `src/pwa/sw.js` 登録
 - **fallback データがある**
   - GeoJSON読み込み失敗時の最小限の埋め込みスポット
 - **デバッグ・テスト機能が充実**
@@ -36,9 +36,9 @@
   - 速度切替（×1 / ×10 / ×60 / ×300）
   - わらじモック歩行（GPSなし）
 - **他の体験への導線をツールタブに置いた**
-  - `src/scouter.html` と UDC 提出 URL への自然な切替
+  - `src/pwa/scouter.html` と UDC 提出 URL への自然な切替
 
-## src/scouter.html — 音のみナビ
+## src/pwa/scouter.html — 音のみナビ
 
 ### UI/UX のいいところ
 
@@ -66,7 +66,7 @@
 - **DEMO_POS で GPS なしでも体験できる**
   - 海南市下津を固定位置にしてデモ
 
-## src/demo.html — UDC2026 段階開示デモ
+## src/pwa/demo.html — UDC2026 段階開示デモ
 
 ### UI/UX のいいところ
 
@@ -106,9 +106,9 @@
 
 ## 今後活かしたいポイント
 
-- `src/app.html` のコレクション + データ切替
-- `src/scouter.html` のレーダーデザイン + 音のみナビ
-- `src/demo.html` の段階開示 + 4層パネル
+- `src/pwa/app.html` のコレクション + データ切替
+- `src/pwa/scouter.html` のレーダーデザイン + 音のみナビ
+- `src/pwa/demo.html` の段階開示 + 4層パネル
 
 12/27後の統合では、これらの「いいところ」を損なわずに
-`src/app.html` へ段階的に取り込む。
+`src/pwa/app.html` へ段階的に取り込む。

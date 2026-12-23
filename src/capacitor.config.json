@@ -1,5 +1,5 @@
 {
   "appId": "com.bonsai.kaidouminyou",
   "appName": "Minyo Radar",
-  "webDir": "www"
+  "webDir": "pwa"
 }

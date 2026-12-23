@@ -1,0 +1,45 @@
+/* pinpoint.html 固有スタイル（バケ狸ガイド・知識パネル） */
+
+/* ---------- 妖怪ガイド（バケ狸） ---------- */
+.yokai-guide{
+  display:flex; align-items:flex-start; gap:12px;
+  margin:14px 16px 0; padding:12px 14px;
+  background:var(--card); border-radius:var(--radius);
+  border-left:3px solid var(--amber);
+}
+.yokai-face{
+  font-size:28px; line-height:1; flex:0 0 auto;
+  filter:drop-shadow(0 0 6px rgba(255,214,10,.35));
+}
+.yokai-body{ flex:1; min-width:0; }
+.yokai-name{
+  font-size:11px; font-weight:700; color:var(--amber);
+  letter-spacing:.08em; margin-bottom:4px;
+}
+.yokai-line{
+  font-size:14px; line-height:1.6; color:var(--label);
+}
+.tts-btn{
+  margin-left:8px; padding:2px 8px; font-size:11px;
+  background:transparent; border:.5px solid var(--separator);
+  border-radius:999px; cursor:pointer; vertical-align:middle;
+}
+.tts-btn.off{ opacity:.45; }
+
+/* ---------- 知識パネル（4層：地誌/歌/暮らし/出典/記憶） ---------- */
+.knowledge{
+  display:none; margin-top:14px; padding-top:12px;
+  border-top:.5px solid var(--separator);
+}
+.knowledge .krow{
+  display:flex; gap:10px; margin:8px 0;
+  font-size:13px; line-height:1.6;
+}
+.knowledge .klabel{
+  flex:0 0 3em; font-weight:700; color:var(--amber); font-size:12px;
+}
+.knowledge .ktext{ color:var(--label); }
+
+/* ---------- 状態表示 ---------- */
+#status{ transition:color .3s; }
+body.simmode #simBadge{ display:inline-block; }

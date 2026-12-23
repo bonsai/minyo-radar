@@ -2,8 +2,8 @@
 
 ## 12/27 UDC本応募までのガイドライン
 
-- **凍結対象**: `src/demo.html` と `https://openminyo-udc2026.pages.dev/` は回帰修正のみ。
-- **安全に進められる**: `src/app.html` / `src/scouter.html` / `src/index.html` / `docs/` / `src/src/manifest.webmanifest` / `src/src/sw.js` の改善・証拠化。
+- **凍結対象**: `src/pwa/demo.html` と `https://openminyo-udc2026.pages.dev/` は回帰修正のみ。
+- **安全に進められる**: `src/pwa/app.html` / `src/pwa/scouter.html` / `src/pwa/index.html` / `docs/` / `src/src/pwa/manifest.webmanifest` / `src/src/pwa/sw.js` の改善・証拠化。
 - **加点優先**: S3 デモ動作の証明、S6 公開/出典/ADRの整備、S1 幹とvariantの明確化。
 - **現地検証**: 12/27前に海南・下津町大窪でのフィールドテスト実施を目指す（`docs/06-ops/field-verification-checklist.md`）。
 
@@ -29,7 +29,7 @@
 - [ ] 奈良の7件確定：コンペ推奨 N-A（お蔭踊を外す）の本決定と data/nara.json 反映
 - [ ] 里塚データの整備（紀伊路・熊野古道の一里塚の位置と出典）
 - [ ] 小山レイヤーの拡充（龍門山以外の目印、座標検証）
-- [x] 隣県データ：大阪7・奈良8・和歌山50 の3県65件を `src/app.html` で読み込み（2026-12-22）
+- [x] 隣県データ：大阪7・奈良8・和歌山50 の3県65件を `src/pwa/app.html` で読み込み（2026-12-22）
 - [ ] 常時起動の本実装：フォアグラウンドサービス＋ジオフェンス（現試作は画面を開いている間）
 - [ ] 県章バッジの実デザイン（県ごとの許諾確認が前提）
 - [ ] メダル絵柄の描き起こし（歌のテーマ→モチーフ絵）
@@ -53,8 +53,17 @@
 
 ## 12/27後のロードマップ
 
-- [ ] `src/demo.html` の段階開示UIを `src/app.html` に統合し、提出デモを一本化
-- [ ] `src/scouter.html` と `src/app.html` の共通ユーティリティ（haversine/bearing）を切り出し検討
+### バックエンド（Cloudflare Workers + OpenAPI）
+- [ ] OpenAPI 仕様確定：`docs/03-tech/api-openapi.yaml`（本仕様書を `openapi.yaml` として整備）
+- [ ] Workers プロジェクト作成：`GET /v1/spots`・`/v1/spots/{id}`・`/v1/spots.geojson` を実装
+- [ ] `data/*.json`（構造化JSON・ADR-007）を Workers から配信
+- [ ] `src/pwa/pinpoint.html` / `src/pwa/app.html` を API 参照に切替（fetch 先を Workers URL に）
+- [ ] 音源メタデータ・イベント情報の API 化（`rights_status` フィルタ必須・#29/#42）
+
+### フロントエンド・体験
+- [ ] `src/pwa/demo.html` の段階開示UIを `src/pwa/app.html` に統合し、提出デモを一本化
+- [ ] `src/pwa/pinpoint.html`（全国6曲POC）の実機確認・`?test=` モードの派遣員テスト運用
+- [ ] `src/pwa/scouter.html` と `src/pwa/app.html` の共通ユーティリティ（haversine/bearing）を切り出し検討
 - [ ] 市民参加型データ補完：チェックインが座標検証・未収録曲発見につながる仕組みを設計
 - [ ] 濃い道グラフ・踏破分布図を可視化して応募資料に活用
 - [ ] 音源権利確認済みデータを `audioUrl` に反映（`docs/05-rights/audio-rights-memo.md`）

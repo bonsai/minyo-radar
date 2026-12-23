@@ -12,7 +12,7 @@ function check(rel, required = true) {
   return exists && isFile;
 }
 
-const appRoot = 'src';
+const appRoot = 'src/pwa';
 
 // manifest validation
 let manifestOk = false;
@@ -58,6 +58,21 @@ results.push({ file: `${appRoot}/demo.html spots`, exists: true, isFile: true, r
 // Check DATASETS keys include wakayama-max
 const hasMax = appHtml.includes('"wakayama-max"');
 results.push({ file: `${appRoot}/app.html wakayama-max alias`, exists: true, isFile: true, required: true, ok: hasMax, note: 'wakayama-max alias present' });
+
+// pinpoint.html: page exists + dataset file referenced
+const pinpointPath = path.join(root, appRoot, 'pinpoint.html');
+const pinpointJsPath = path.join(root, appRoot, 'js/pinpoint.js');
+results.push({ file: `${appRoot}/pinpoint.html`, exists: fs.existsSync(pinpointPath), isFile: true, required: true, ok: fs.existsSync(pinpointPath), note: 'pinpoint page' });
+results.push({ file: `${appRoot}/js/pinpoint.js`, exists: fs.existsSync(pinpointJsPath), isFile: true, required: true, ok: fs.existsSync(pinpointJsPath), note: 'pinpoint logic module' });
+if (fs.existsSync(pinpointJsPath)) {
+  const pinpointJs = fs.readFileSync(pinpointJsPath, 'utf8');
+  const pinpointDs = pinpointJs.match(/"\.\.\/data\/[^"]+"/g) || [];
+  [...new Set(pinpointDs.map(s => s.replace(/"/g, '')))].forEach(f => {
+    const rel = path.posix.normalize(path.posix.join(appRoot, f));
+    check(rel, true);
+  });
+  results.push({ file: `${appRoot}/js/pinpoint.js SPOTS_PATH`, exists: true, isFile: true, required: true, ok: pinpointJs.includes('pinpoint-bon-odori.geojson'), note: 'pinpoint dataset ref' });
+}
 
 // Output summary
 const okCount = results.filter(r => r.ok).length;

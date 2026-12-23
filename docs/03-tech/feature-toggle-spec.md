@@ -19,7 +19,7 @@
    - シニアの唄印、インバウンドの里単位解説は、既存データだけで方向性が出せる。
 
 3. **既存3variantを無理に統合せず、自然な導線で共存できる**
-   - src/app.html から src/scouter.html と src/demo.html / UDC提出URLへ切り替える導線を張るだけで、
+   - src/pwa/app.html から src/pwa/scouter.html と src/pwa/demo.html / UDC提出URLへ切り替える導線を張るだけで、
      ユーザーは自然に3つの「出会い方」を試せる。
 
 ## 弱み・リスク（嘘をつかない）
@@ -57,8 +57,8 @@
 ### 方法1: URLパラメータ（テスト・共有用）
 
 ```
-src/app.html?blocks=audioPlayer,stageHints,collection
-src/app.html?mode=senior
+src/pwa/app.html?blocks=audioPlayer,stageHints,collection
+src/pwa/app.html?mode=senior
 ```
 
 - 強み：特定の体験をリンクで共有できる
@@ -123,7 +123,7 @@ src/app.html?mode=senior
 ### 12/27前
 
 - [x] 本仕様書の作成
-- [x] src/app.html に3variant切替導線を追加
+- [x] src/pwa/app.html に3variant切替導線を追加
 - [ ] 音源未提供時の表示テキスト改善
 - [ ] 出典未確認時の表示ルール決定（#40 と連携）
 - [ ] テストシートに「データ未提供時の体験」を追加
@@ -131,7 +131,7 @@ src/app.html?mode=senior
 ### 12/27後
 
 - Phase 1: audioPlayer / stageHints / sourceView の実装
-- Phase 2: audioNav の導線強化または src/app.html 統合
+- Phase 2: audioNav の導線強化または src/pwa/app.html 統合
 - Phase 3: seniorMode / inboundMode の実装
 - Phase 4: URLパラメータ＋設定画面の実装
 
@@ -141,7 +141,7 @@ src/app.html?mode=senior
 [score]
 axes: S1,S5,S6
 hypothesis: +2
-evidence: docs/03-tech/feature-toggle-spec.md, docs/02-ux-experience/learning-ux-organization.md, src/app.html
+evidence: docs/03-tech/feature-toggle-spec.md, docs/02-ux-experience/learning-ux-organization.md, src/pwa/app.html
 trunk: 出会い・遡及
 risk: 仕様のみ。データ提供待ちを前提に、未提供時の体験を設計。
 ```

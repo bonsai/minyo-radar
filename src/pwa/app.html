@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="民謡レーダー">
-<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>民謡レーダー</title>
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/layout.css">
@@ -153,14 +153,14 @@
 // データセット切替（テスト用）: app.html?data=wakayama-poc / wakayama-mvp / wakayama-50
 // （別名 wakayama-1 / wakayama-7 も可）。省略時は従来の3県65件。許可リスト外は既定にフォールバック。
 const DATASETS = {
-  "": "../data/minyo-3pref.geojson",
-  "wakayama-poc": "../data/wakayama-poc.geojson",   // 和歌山1地点 (POC)
-  "wakayama-mvp": "../data/wakayama-mvp.geojson",   // 和歌山7地点 (MVP)
-  "wakayama-max": "../data/wakayama-50.geojson",    // 和歌山50地点 (MAX)
-  "wakayama-50": "../data/wakayama-50.geojson",     // 和歌山50地点（#34で追加済み）
-  "wakayama-1": "../data/wakayama-poc.geojson",
-  "wakayama-7": "../data/wakayama-mvp.geojson",
-  "pinpoint-bon-odori": "../data/pinpoint-bon-odori.geojson"  // ピンポイント民謡体験（6曲）
+  "": "data/minyo-3pref.geojson",
+  "wakayama-poc": "data/wakayama-poc.geojson",   // 和歌山1地点 (POC)
+  "wakayama-mvp": "data/wakayama-mvp.geojson",   // 和歌山7地点 (MVP)
+  "wakayama-max": "data/wakayama-50.geojson",    // 和歌山50地点 (MAX)
+  "wakayama-50": "data/wakayama-50.geojson",     // 和歌山50地点（#34で追加済み）
+  "wakayama-1": "data/wakayama-poc.geojson",
+  "wakayama-7": "data/wakayama-mvp.geojson",
+  "pinpoint-bon-odori": "data/pinpoint-bon-odori.geojson"  // ピンポイント民謡体験（6曲）
 };
 const DATA_KEY = new URLSearchParams(location.search).get("data") || "";
 const SPOTS_URL = DATASETS[DATA_KEY] ? DATA_KEY : "";

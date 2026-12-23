@@ -91,7 +91,7 @@ meta:
     status: done
     body: |
       対象: `docs/07-promotion/cm-30s.md`（CM脚本）
-      ピッチページ `src/minyo-radar-pitch.html` は実装ページのため src/ に残置。
+      ピッチページ `src/pwa/minyo-radar-pitch.html` は実装ページのため src/ に残置。
       → 配置済み。#20（プレゼンムービー）参照。
 
   - issue: index-maintenance

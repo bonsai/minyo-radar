@@ -6,7 +6,7 @@
 
 ## Context
 
-現状の民謡レーダーは `src/app.html`, `src/scouter.html`, `src/demo.html` といった
+現状の民謡レーダーは `src/pwa/app.html`, `src/pwa/scouter.html`, `src/pwa/demo.html` といった
 単一HTMLファイル + インラインJavaScriptで動作している。
 
 今後、以下の要求が生じている。
@@ -25,7 +25,7 @@ TypeScript フレームワークの導入を検討する価値がある。
 
 ### 1. 12/27前はフレームワーク移行を行わない
 
-- `src/app.html` 等の単一HTML構成を維持
+- `src/pwa/app.html` 等の単一HTML構成を維持
 - 新機能は最小限の Vanilla JS で追加する
 - ただし、新規ロジックは TypeScript 的な思考（型の明示、純粋関数）で書く
 
@@ -51,7 +51,7 @@ TypeScript フレームワークの導入を検討する価値がある。
 
 1. **既存PWA資産を壊さない**
    - ADR-001で PWA標準・APK補完を決定。
-   - `src/manifest.webmanifest` と `src/sw.js` はそのまま活かせる。
+   - `src/pwa/manifest.webmanifest` と `src/pwa/sw.js` はそのまま活かせる。
 
 2. **GitHub Pages / Cloudflare Pages で動く**
    - Vite は static ビルドが容易。
@@ -114,8 +114,8 @@ TypeScript フレームワークの導入を検討する価値がある。
 ## Acceptance criteria
 
 - [ ] TypeScript + Vite でビルドできる
-- [ ] 既存の `src/app.html` と同等のレーダー表示ができる
-- [ ] `src/manifest.webmanifest` と `src/sw.js` がそのまま使える
+- [ ] 既存の `src/pwa/app.html` と同等のレーダー表示ができる
+- [ ] `src/pwa/manifest.webmanifest` と `src/pwa/sw.js` がそのまま使える
 - [ ] GitHub Pages / Cloudflare Pages にデプロイできる
 - [ ] 距離計算・状態遷移に単体テストがある
 

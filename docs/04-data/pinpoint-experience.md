@@ -68,7 +68,7 @@
 - [x] 仮データ `data/pinpoint-bon-odori.geojson` を作成
 - [ ] 各唄の正確な発祥地・代表スポットを調査
 - [ ] 出典・権利情報を収集
-- [x] `src/app.html?data=pinpoint-bon-odori` で動作確認（DATASETS追加済み）
+- [x] `src/pwa/app.html?data=pinpoint-bon-odori` で動作確認（DATASETS追加済み）
 
 ### 12/27後
 
@@ -76,7 +76,7 @@
 - Phase 2: 各唄の詳細解説（地誌/歌/暮らし/出典）を追加
 - Phase 3: 音源リンクまたは権利確認済み音源の設定
 - Phase 4: 祭り・イベント情報との連携
-- Phase 5: ピンポイント体験を `src/app.html` のデータ切替に統合
+- Phase 5: ピンポイント体験を `src/pwa/app.html` のデータ切替に統合
 
 ## 採点
 

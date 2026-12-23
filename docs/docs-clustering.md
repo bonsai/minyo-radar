@@ -52,6 +52,7 @@ docs/
 | `docs/02-ux-experience/experiential-navigation.md` | 「言葉のリアリティ」体験ナビ |
 | `docs/02-ux-experience/src-radar-memo.md` | src/ 内 radar HTML それぞれのいいところ |
 | `docs/02-ux-experience/radar-variants.md` | 3 variant（app/scouter/demo）の整理 |
+| `docs/02-ux-experience/bake-tanuki-persona.md` | バケ狸ペルソナ：つかず離れず・べたべた甘やかさない案内者の声質 |
 
 ## 03 技術基盤・アーキテクチャ（ADR 以外）
 
@@ -59,6 +60,7 @@ docs/
 |---|---|
 | `docs/03-tech/radar-architecture-ideas.md` | variant分離・テーマ切替・プラグイン化 |
 | `docs/03-tech/feature-toggle-spec.md` | 機能ブロックON/OFF設計 |
+| `docs/03-tech/api-openapi.yaml` | Cloudflare Workers API 仕様（OpenAPI 3.1・スポット/音源/イベント配信） |
 
 ## 04 データ・スポット・コレクション
 
@@ -90,7 +92,7 @@ docs/
 |---|---|
 | `docs/07-promotion/cm-30s.md` | 30秒CM・ナレーション原稿 |
 
-ピッチページはドキュメントではなくページ実装のため `src/minyo-radar-pitch.html` に置く。
+ピッチページはドキュメントではなくページ実装のため `src/pwa/minyo-radar-pitch.html` に置く。
 
 ## ルート直下（docs/ 直下）
 

@@ -33,7 +33,7 @@
 
 ## 実装
 
-- `src/app.html` の `renderMedals()` が県別フィルタとバッジ判定を担当
+- `src/pwa/app.html` の `renderMedals()` が県別フィルタとバッジ判定を担当
 - `detectPref()` が現在地から県を判定
 - `medalfFilter` がフィルタ状態を保持
 - `currentPref` が現在地の県を保持
