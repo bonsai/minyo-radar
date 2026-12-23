@@ -57,6 +57,8 @@
     <span>範囲内 <span class="mono" id="inCount">–</span> 件 ／ 全 <span class="mono">36</span> 件</span>
   </div>
 
+  <section class="near-nav" id="nearNav" aria-live="polite" hidden></section>
+
   <section class="detail empty" id="detail" aria-live="polite">
     レーダー上の光点か、下の一覧のスポットをタップすると、曲名・場所・距離・方角がここに表示されます。スポットを選んでから「音のみナビ」を始めると、そのスポットへ案内します。
   </section>
@@ -136,15 +138,18 @@ var SPOTS = [
   {song:"安乗の人形芝居", place:"安乗", muni:"志摩市", pref:"三重県", lat:34.3570, lng:136.9050, acc:"area", cat:"芝居・芸能"}
 ];
 
-var DEMO_POS = { lat: 34.1285, lng: 135.1622, label: "和歌山県海南市下津（デモ位置）" };
+/* 実GPSのみ：デモ位置・仮想位置フォールバックは持たない（2026-12-23現地決定） */
+var NEAR_M = 500;
 var DIRS16 = ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
 
 var state = {
-  pos: null,
-  isDemo: false,
+  pos: null,          /* 実GPS取得前は null。距離・方角は表示しない */
+  gpsState: "waiting", /* waiting | ok | error | unsupported */
+  accuracy: null,
   rangeKm: 8,
   selected: -1,
-  computed: []
+  computed: [],
+  insideNear: {}      /* 500m圏内に入っているスポット idx -> true（入場検知用） */
 };
 
 function toRad(d){ return d * Math.PI / 180; }
@@ -181,6 +186,7 @@ function esc(s){
 }
 
 function computeAll(){
+  if (!state.pos){ state.computed = []; return; }
   state.computed = SPOTS.map(function(s, i){
     var d = haversineKm(state.pos.lat, state.pos.lng, s.lat, s.lng);
     var b = bearingDeg(state.pos.lat, state.pos.lng, s.lat, s.lng);
@@ -212,6 +218,28 @@ function displayOffsets(){
 
 function render(){
   computeAll();
+  if (!state.pos){
+    document.getElementById("blips").innerHTML = "";
+    document.getElementById("inCount").textContent = "–";
+    document.getElementById("rangeLabel").textContent =
+      state.rangeKm === 32 ? "32 km（8里）" : state.rangeKm + " km";
+    document.getElementById("nearNav").hidden = true;
+    var list0 = document.getElementById("spotList");
+    list0.innerHTML = "";
+    SPOTS.forEach(function(sp){
+      var li = document.createElement("li");
+      var div = document.createElement("div");
+      div.className = "spot-btn out";
+      div.innerHTML = '<span class="spot-main"><span class="spot-song">' + esc(sp.song) +
+        '</span><span class="spot-sub">' + esc(sp.place) + ' ・ ' + esc(sp.muni) +
+        '（' + esc(sp.pref) + '）</span></span>' +
+        '<span class="spot-dist"><span class="b">GPS待ち</span></span>';
+      li.appendChild(div); list0.appendChild(li);
+    });
+    document.getElementById("listCount").textContent = "GPS取得後に近い順で表示します";
+    return;
+  }
+  checkNearEntry();
   var offsets = displayOffsets();
   var radar = document.getElementById("radar");
   var blips = document.getElementById("blips");
@@ -230,7 +258,8 @@ function render(){
     var off = offsets[c.idx] || {dx:0, dy:0};
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "blip" + (state.selected === c.idx ? " selected" : "");
+    btn.className = "blip" + (state.selected === c.idx ? " selected" : "") +
+      (c.dist * 1000 <= NEAR_M ? " near500" : "");
     btn.style.left = (x + off.dx) + "px";
     btn.style.top = (y + off.dy) + "px";
     btn.style.animationDelay = ((c.idx % 7) * 0.35) + "s";
@@ -250,13 +279,14 @@ function render(){
     var li = document.createElement("li");
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "spot-btn" + (inRange ? "" : " out") + (state.selected === c.idx ? " selected" : "");
+    var near = c.dist * 1000 <= NEAR_M;
+    btn.className = "spot-btn" + (inRange ? "" : " out") + (state.selected === c.idx ? " selected" : "") + (near ? " near500" : "");
     btn.innerHTML =
       '<span class="spot-main">' +
         '<span class="spot-song">' + esc(c.song) + '</span>' +
         '<span class="spot-sub">' + esc(c.place) + ' ・ ' + esc(c.muni) + '（' + esc(c.pref) + '）</span>' +
       '</span>' +
-      '<span class="range-badge">' + (inRange ? "範囲内" : "範囲外") + '</span>' +
+      '<span class="range-badge">' + (near ? "500m以内" : (inRange ? "範囲内" : "範囲外")) + '</span>' +
       '<span class="spot-dist"><span class="d mono">' + fmtDist(c.dist) + '</span>' +
       '<span class="b">' + dirName(c.bearing) + ' ' + Math.round(c.bearing) + '°</span></span>';
     btn.addEventListener("click", function(){ selectSpot(c.idx, true); });
@@ -265,6 +295,7 @@ function render(){
   });
   document.getElementById("listCount").textContent =
     "範囲内 " + inCount + " 件 ／ 全36件";
+  renderNearNav();
 
   if (state.selected >= 0) renderDetail();
 }
@@ -276,7 +307,7 @@ function renderDetail(){
   }
   if (!c) return;
   var box = document.getElementById("detail");
-  box.className = "detail";
+  box.className = "detail" + (c.dist * 1000 <= NEAR_M ? " near500" : "");
   box.innerHTML =
     '<p class="song"><span class="tag">' + esc(c.cat) + '</span>' +
     '<span class="tag ' + (c.acc === "area" ? "acc-area" : "") + '">' +
@@ -288,6 +319,38 @@ function renderDetail(){
       '<div class="cell"><div class="k">緯度</div><div class="v mono">' + c.lat.toFixed(4) + '</div></div>' +
       '<div class="cell"><div class="k">経度</div><div class="v mono">' + c.lng.toFixed(4) + '</div></div>' +
     '</div>';
+}
+
+/* ===== 500m以内ナビ強化 ===== */
+function checkNearEntry(){
+  var now = {};
+  state.computed.forEach(function(c){
+    if (c.dist * 1000 <= NEAR_M) now[c.idx] = c;
+  });
+  Object.keys(now).forEach(function(idx){
+    if (!state.insideNear[idx]){
+      /* 500m圏内への入場：振動で知らせる（対応端末のみ） */
+      if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+    }
+  });
+  state.insideNear = now;
+}
+
+function renderNearNav(){
+  var box = document.getElementById("nearNav");
+  var target = anavTarget();
+  if (!target || target.dist * 1000 > NEAR_M){ box.hidden = true; box.innerHTML = ""; return; }
+  var distM = Math.round(target.dist * 1000);
+  var walkMin = Math.max(1, Math.round(distM / 75)); /* 歩行 約75m/分 */
+  box.hidden = false;
+  box.innerHTML =
+    '<div class="near-head">500m以内 ― ' + esc(target.song) + '</div>' +
+    '<div class="near-main"><span class="near-arrow" style="transform:rotate(' +
+      Math.round(target.bearing) + 'deg)" aria-hidden="true">↑</span>' +
+    '<span class="near-dist mono">' + distM + ' m</span>' +
+    '<span class="near-dir">' + dirName(target.bearing) + ' ' + Math.round(target.bearing) + '°</span></div>' +
+    '<div class="near-sub">' + esc(target.place) + ' ・ 歩いて約' + walkMin + '分' +
+      (distM <= 100 ? ' ― もうすぐそこです' : '') + '</div>';
 }
 
 function selectSpot(idx, scroll){
@@ -303,42 +366,57 @@ function setStatus(){
   var box = document.getElementById("statusBox");
   var text = document.getElementById("statusText");
   var coords = document.getElementById("statusCoords");
-  if (!state.pos){
-    text.innerHTML = "<strong>現在地を取得中…</strong>";
+  box.classList.remove("demo");
+  if (state.gpsState === "unsupported"){
+    box.classList.add("demo");
+    text.innerHTML = "<strong>位置情報が使えません</strong> ― この端末・ブラウザではGPSが取得できないため、距離・方角は表示しません。";
     coords.textContent = "";
     return;
   }
-  coords.textContent = "LAT " + state.pos.lat.toFixed(4) + " / LNG " + state.pos.lng.toFixed(4);
-  if (state.isDemo){
+  if (state.gpsState === "error" && !state.pos){
     box.classList.add("demo");
-    text.innerHTML = "<strong>デモ位置で表示中</strong> ― " + esc(DEMO_POS.label) + " を現在地として表示しています。";
-  } else {
-    box.classList.remove("demo");
-    text.innerHTML = "<strong>現在地を取得しました</strong> ― GPSの位置から探知しています。";
+    text.innerHTML = "<strong>GPSを取得できませんでした</strong> ― 位置情報の許可を確認して「現在地を再取得」を押してください。距離・方角は表示しません。";
+    coords.textContent = "";
+    return;
   }
+  if (!state.pos){
+    text.innerHTML = "<strong>現在地を取得中…</strong> ― 実GPSのみで探知します。取得まで距離・方角は表示しません。";
+    coords.textContent = "";
+    return;
+  }
+  coords.textContent = "LAT " + state.pos.lat.toFixed(4) + " / LNG " + state.pos.lng.toFixed(4) +
+    (state.accuracy != null ? " ／ 精度 ±" + Math.round(state.accuracy) + "m" : "");
+  text.innerHTML = "<strong>現在地を取得しました</strong> ― 実GPSの位置から探知しています。";
 }
 
-function usePosition(lat, lng, isDemo){
+function usePosition(lat, lng, accuracy){
   state.pos = { lat: lat, lng: lng };
-  state.isDemo = isDemo;
+  state.accuracy = (typeof accuracy === "number") ? accuracy : null;
+  state.gpsState = "ok";
   setStatus();
   render();
 }
 
+var gpsWatchId = null;
 function requestLocation(){
   var btn = document.getElementById("gpsBtn");
+  if (!("geolocation" in navigator)){
+    state.gpsState = "unsupported"; setStatus(); render(); return;
+  }
   btn.disabled = true;
   btn.textContent = "取得中…";
-  function done(){ btn.disabled = false; btn.textContent = "現在地を再取得"; }
-  if (!("geolocation" in navigator)){
-    usePosition(DEMO_POS.lat, DEMO_POS.lng, true);
-    done();
-    return;
-  }
-  navigator.geolocation.getCurrentPosition(
-    function(p){ usePosition(p.coords.latitude, p.coords.longitude, false); done(); },
-    function(){ usePosition(DEMO_POS.lat, DEMO_POS.lng, true); done(); },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  if (gpsWatchId != null) navigator.geolocation.clearWatch(gpsWatchId);
+  /* 歩行中も500m入場を検知できるよう継続監視する */
+  gpsWatchId = navigator.geolocation.watchPosition(
+    function(p){
+      btn.disabled = false; btn.textContent = "現在地を再取得";
+      usePosition(p.coords.latitude, p.coords.longitude, p.coords.accuracy);
+    },
+    function(){
+      btn.disabled = false; btn.textContent = "現在地を再取得";
+      if (!state.pos){ state.gpsState = "error"; setStatus(); render(); }
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
   );
 }
 
@@ -386,7 +464,9 @@ function anavTarget(){
 }
 
 function anavPingParams(distM){
-  var interval = Math.max(140, Math.min(2000, 140 + distM * 0.85));
+  var interval = distM <= NEAR_M
+    ? Math.max(120, 120 + distM * 0.6)
+    : Math.max(140, Math.min(2000, 140 + distM * 0.85));
   var freq = 520 + 980 * (1 - Math.min(distM, 2000) / 2000);
   return { interval: interval, freq: freq };
 }
@@ -419,7 +499,13 @@ function anavPlayPing(freq, pan){
 
 function anavTick(){
   if (!anav.on) return;
-  if (!state.pos){ anav.timer = setTimeout(anavTick, 800); return; }
+  if (!state.pos){
+    document.getElementById("anSong").textContent = "GPS取得待ち";
+    document.getElementById("anPlace").textContent = "位置情報の許可を確認してください";
+    document.getElementById("anDist").textContent = "―";
+    document.getElementById("anDir").textContent = "実GPSのみで案内します";
+    anav.timer = setTimeout(anavTick, 800); return;
+  }
   computeAll();
   var c = anavTarget();
   if (!c){ anav.timer = setTimeout(anavTick, 800); return; }
@@ -432,7 +518,9 @@ function anavTick(){
   document.getElementById("anPlace").textContent = c.place + " ― " + c.muni + "（" + c.pref + "）";
   document.getElementById("anDist").textContent = fmtDist(c.dist);
   document.getElementById("anDir").textContent =
-    dirName(((rel % 360) + 360) % 360) + " のほう" + (distM <= 30 ? " ― もうすぐ到着！" : "");
+    dirName(((rel % 360) + 360) % 360) + " のほう" +
+    (distM <= 30 ? " ― もうすぐ到着！" : (distM <= NEAR_M ? " ― 500m以内！" : ""));
+  document.getElementById("anDist").classList.toggle("near500", distM <= NEAR_M);
 
   anavPlayPing(params.freq, pan);
   anav.timer = setTimeout(anavTick, params.interval);
@@ -447,7 +535,7 @@ function anavOnOrientation(e){
 }
 
 function anavStart(){
-  if (!state.pos) usePosition(DEMO_POS.lat, DEMO_POS.lng, true);
+  if (!state.pos) requestLocation(); /* 実GPSのみ：取得までは待ち表示 */
   var AC = window.AudioContext || window.webkitAudioContext;
   if (!AC){ alert("この端末では音声（Web Audio）が使えません。"); return; }
   if (!anav.ctx) anav.ctx = new AC();
@@ -470,9 +558,7 @@ function anavStart(){
   if ("geolocation" in navigator){
     anav.watchId = navigator.geolocation.watchPosition(
       function(p){
-        state.pos = { lat: p.coords.latitude, lng: p.coords.longitude };
-        state.isDemo = false;
-        setStatus(); render();
+        usePosition(p.coords.latitude, p.coords.longitude, p.coords.accuracy);
       },
       function(){},
       { enableHighAccuracy: true, maximumAge: 5000 }
@@ -502,10 +588,9 @@ function anavStop(){
 document.getElementById("audioBtn").addEventListener("click", anavStart);
 document.getElementById("anStop").addEventListener("click", anavStop);
 
-/* 初期表示：まずデモ位置で描いてから実GPSを試す */
-usePosition(DEMO_POS.lat, DEMO_POS.lng, true);
-document.getElementById("statusText").innerHTML =
-  "<strong>現在地を取得中…</strong> ― 取れない場合はデモ位置（海南市下津）で表示します。";
+/* 初期表示：実GPSのみ。取得までは距離・方角を出さない */
+setStatus();
+render();
 requestLocation();
 </script>
 <script>
