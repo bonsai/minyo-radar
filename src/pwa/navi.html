@@ -74,6 +74,7 @@
     <button type="button" class="navi-btn" id="parkBtn">🅿️ 駐車場を記録</button>
     <button type="button" class="navi-btn" id="trailBtn">👣 trail 記録</button>
     <button type="button" class="navi-btn warn" id="dialogBtn">🗣️ 対話ナビ</button>
+    <button type="button" class="navi-btn" id="simBtn" title="テスト用・実GPSではない">🧪 疑似trail</button>
   </div>
 
   <div class="controls">
@@ -160,7 +161,7 @@
 
   <footer>
     <p><strong>navi.html</strong> — scouter.html 派生の現地テスター。<strong>実GPS専用</strong>（デモ位置なし）。
-    1000m 以下で対話ナビが開始します。trail・駐車場・感想は端末内に記録され、後から書き出しできます。</p>
+    1000m 以下で対話ナビが開始します。trail・駐車場・感想は端末内に記録され、後から書き出しできます。<br><span style="color:#fbbf24">🧪 疑似trailはテスト専用（実GPSではない）。現地検証は実GPSで。</span></p>
     <p>データ出典: bonsai/kaidou-minyou（街道民謡）スポット36件。座標は大半が市町村レベルの概略（area）で要検証です。</p>
   </footer>
 
@@ -510,13 +511,13 @@ function selectSpot(idx, scroll){
   }
 }
 
-function setStatus(){
+function setStatus(msgHtml){
   var text = document.getElementById("statusText");
   var coords = document.getElementById("statusCoords");
   var dot = document.getElementById("statusDot");
   var box = document.getElementById("statusBox");
   if (!state.pos){
-    text.innerHTML = "<strong>GPS未取得 — 屋外で位置情報を許可してください</strong>";
+    text.innerHTML = msgHtml || "<strong>GPS未取得 — 屋外で位置情報を許可してください</strong>";
     coords.textContent = "";
     box.classList.add("demo");
     dot.classList.add("badge-gps-off");
@@ -524,8 +525,8 @@ function setStatus(){
   }
   box.classList.remove("demo");
   dot.classList.remove("badge-gps-off");
-  coords.textContent = "LAT " + state.pos.lat.toFixed(5) + " / LNG " + state.pos.lng.toFixed(5);
-  text.innerHTML = "<strong>実GPS取得中</strong>";
+  coords.textContent = (state.pos.sim ? "SIM " : "") + "LAT " + state.pos.lat.toFixed(5) + " / LNG " + state.pos.lng.toFixed(5) + (state.pos.sim ? "（疑似）" : "");
+  text.innerHTML = msgHtml || (state.pos.sim ? "<strong style=\"color:#fbbf24\">疑似シミュレーション中（実GPSではない）</strong>" : "<strong>実GPS取得中</strong>");
 }
 
 function usePosition(lat, lng, isDemo){
@@ -543,6 +544,7 @@ function usePosition(lat, lng, isDemo){
 }
 
 function requestLocation(){
+  if (sim.on) simStop();
   var btn = document.getElementById("gpsBtn");
   btn.disabled = true; btn.textContent = "取得中…";
   function done(){ btn.disabled = false; btn.textContent = "現在地を再取得"; }
@@ -552,7 +554,7 @@ function requestLocation(){
     done(); return;
   }
   navigator.geolocation.getCurrentPosition(
-    function(p){ usePosition(p.coords.latitude, p.coords.longitude, false); done(); },
+    function(p){ if(sim.on){ done(); return; } usePosition(p.coords.latitude, p.coords.longitude, false); done(); },
     function(err){
       FieldLog.log("gps_error", { code: err.code, message: err.message }, true);
       document.getElementById("statusText").innerHTML = "<strong>GPSエラー — 屋外で位置情報を許可してください</strong>";
@@ -560,6 +562,59 @@ function requestLocation(){
     },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
   );
+}
+
+/* ===== 疑似TrailMeシミュレーション（テスト用・実GPSではない） ===== */
+var sim = { on:false, timer:null, idx:0, pts:[], speedMps:1.4 };
+function simBuildTrail(to){
+  // to: target spot {lat,lng,song}. start ~1200m south-west of target, walk toward it.
+  var start = { lat: to.lat - 0.0095, lng: to.lng - 0.0105 };
+  var pts = [];
+  var steps = 80;
+  for (var i=0;i<=steps;i++){
+    var t=i/steps;
+    // slight curve like a real walk
+    var curve = Math.sin(t*Math.PI) * 0.0008;
+    pts.push({ lat: start.lat + (to.lat-start.lat)*t + curve, lng: start.lng + (to.lng-start.lng)*t - curve*0.5 });
+  }
+  return pts;
+}
+function simStart(){
+  if (sim.on) { simStop(); return; }
+  var target = null;
+  // prefer selected, else first spot
+  if (state.selected >= 0) target = SPOTS[state.selected];
+  if (!target) target = SPOTS[0];
+  sim.pts = simBuildTrail(target);
+  sim.idx = 0; sim.on = true;
+  // stop real GPS watch while simulating
+  if (state.watchId != null && ("geolocation" in navigator)) { navigator.geolocation.clearWatch(state.watchId); state.watchId = null; }
+  var btn=document.getElementById('simBtn'); if(btn){ btn.classList.add('on'); btn.textContent='🧪 疑似trail停止'; }
+  setStatus('<strong style="color:#fbbf24">疑似シミュレーション中（実GPSではない）</strong> — TrailMe風に移動を再現');
+  FieldLog.log('sim_start', { target: target.song, points: sim.pts.length }, true);
+  simStep();
+}
+function simStep(){
+  if (!sim.on) return;
+  if (sim.idx >= sim.pts.length){ simStop(); FieldLog.log('sim_end', {}, true); return; }
+  var p = sim.pts[sim.idx++];
+  usePositionSim(p.lat, p.lng);
+  // update trail as if walking
+  if (state.trailOn){ state.trail.push({ lat:p.lat, lng:p.lng, ts:new Date().toISOString(), sim:true }); if (state.trail.length>2000) state.trail.shift(); }
+  render();
+  sim.timer = setTimeout(simStep, 1200);
+}
+function simStop(){
+  sim.on=false; if(sim.timer){ clearTimeout(sim.timer); sim.timer=null; }
+  var btn=document.getElementById('simBtn'); if(btn){ btn.classList.remove('on'); btn.textContent='🧪 疑似trail'; }
+  if (state.pos && state.pos.sim){ setStatus('<strong style="color:#fbbf24">疑似シミュ停止（実GPSではない）</strong> — 「現在地を再取得」で実GPSに戻れます'); }
+  FieldLog.log('sim_stop', { idx: sim.idx }, true);
+}
+function usePositionSim(lat,lng){
+  state.pos = { lat: lat, lng: lng, sim:true };
+  state.isDemo = false;
+  setStatus();
+  FieldLog.geo({ lat: lat, lng: lng, source: "sim_trailme" });
 }
 
 /* ===== 駐車場・trail ===== */
@@ -666,6 +721,7 @@ document.querySelectorAll("#rangeSeg button").forEach(function(b){
 document.getElementById("gpsBtn").addEventListener("click", requestLocation);
 document.getElementById("parkBtn").addEventListener("click", parkMark);
 document.getElementById("trailBtn").addEventListener("click", trailToggle);
+document.getElementById("simBtn").addEventListener("click", function(){ if(sim.on) simStop(); else simStart(); });
 document.getElementById("dialogBtn").addEventListener("click", function(){
   if (state.dialogOn) dialogStop(); else dialogStart();
 });
@@ -678,6 +734,7 @@ function startWatch(){
   if (!("geolocation" in navigator)) return;
   state.watchId = navigator.geolocation.watchPosition(
     function(p){
+      if (sim.on) return; // sim active: ignore real GPS updates
       usePosition(p.coords.latitude, p.coords.longitude, false);
       if (p.coords.speed != null) state.pos.speed = p.coords.speed;
     },
@@ -689,8 +746,10 @@ function startWatch(){
 FieldLog.log("session_start", { screen: { w: screen.width, h: screen.height } }, true);
 FieldLog._refresh();
 document.getElementById("statusText").innerHTML = "<strong>現在地を取得中…（実GPS専用）</strong>";
+var _simQ = new URLSearchParams(location.search).get('sim');
 requestLocation();
 startWatch();
+if(_simQ==='1'){ setTimeout(function(){ /* auto sim for reproducibility testing */ simStart(); }, 800); }
 </script>
 <script>
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
