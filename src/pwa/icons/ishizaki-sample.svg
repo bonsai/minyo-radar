@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280" role="img" aria-label="石碑のサンプル（大窪の地搗唄）">
+  <!-- 大窪の地搗唄 石碑サンプル / currentColor のみ・外部参照なし -->
+  <!-- 台石 -->
+  <path d="M30 252 L170 252 L178 274 L22 274 Z" fill="currentColor" opacity="0.55"/>
+  <!-- 碑身（角を落とした長石） -->
+  <path d="M62 78 Q62 62 78 62 L122 62 Q138 62 138 78 L138 252 L62 252 Z"
+        fill="currentColor" opacity="0.30" stroke="currentColor" stroke-width="3"/>
+  <!-- 笠石 -->
+  <path d="M46 62 L154 62 L142 40 Q140 34 132 34 L68 34 Q60 34 58 40 Z"
+        fill="currentColor" opacity="0.45" stroke="currentColor" stroke-width="2"/>
+  <!-- 碑文（地搗唄） -->
+  <g fill="currentColor" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif"
+     font-size="24" font-weight="700" text-anchor="middle">
+    <text x="100" y="108">地</text>
+    <text x="100" y="140">搗</text>
+    <text x="100" y="172">唄</text>
+  </g>
+  <!-- 碑陰の細線（刻の表現） -->
+  <line x1="76" y1="196" x2="124" y2="196" stroke="currentColor" stroke-width="2" opacity="0.6"/>
+  <line x1="82" y1="212" x2="118" y2="212" stroke="currentColor" stroke-width="2" opacity="0.45"/>
+  <line x1="86" y1="228" x2="114" y2="228" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+  <!-- 地面の草 -->
+  <g stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.6" fill="none">
+    <path d="M40 274 q-4 -12 -2 -20"/>
+    <path d="M48 274 q2 -10 8 -16"/>
+    <path d="M156 274 q4 -12 2 -20"/>
+    <path d="M148 274 q-2 -10 -8 -16"/>
+  </g>
+</svg>

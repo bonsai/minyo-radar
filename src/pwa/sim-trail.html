@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02120a">
+<title>SIM TRAIL｜民謡レーダー 到着UXシミュレーション（大窪の地搗唄）</title>
+<link rel="stylesheet" href="css/scouter.css">
+<style>
+  .subtle{font-size:11px;color:var(--muted);line-height:1.6}
+  .sim-banner{margin:6px 0;background:#2a1a02;border:1px solid var(--amber);border-radius:var(--radius);
+    padding:7px 10px;font-size:11.5px;font-weight:800;color:var(--amber);letter-spacing:.04em;
+    display:flex;align-items:center;gap:8px;box-shadow:0 0 14px rgba(251,191,36,.18);}
+  .sim-banner .dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--amber);
+    box-shadow:0 0 7px var(--amber);animation:pulse 2s ease-in-out infinite;}
+  .panel{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .panel h2{margin:0 0 8px;font-size:13px;color:var(--phosphor);letter-spacing:.08em}
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .btn{appearance:none;border:1px solid var(--line-bright);border-radius:8px;background:#0a3d1c;color:var(--phosphor);font:inherit;font-size:12px;font-weight:700;padding:8px 10px;min-height:36px;cursor:pointer}
+  .btn:active{background:#0f5527}.btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.amber{border-color:var(--amber-dim);background:#2a1a02;color:var(--amber)}.btn.amber:active{background:#3d2703}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+  .btn.on{box-shadow:inset 0 0 0 1px var(--line-bright),0 0 8px rgba(74,222,128,.25)}
+  .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .kv .cell{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:5px 6px;min-width:0}
+  .kv .k{font-size:9px;color:var(--dim);letter-spacing:.08em}.kv .v{font-size:12px;font-weight:700;color:var(--text);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kv .v strong{color:var(--phosphor)}
+  .logbox{font-size:11px;color:var(--muted);background:#04180b;border:1px solid var(--line);border-radius:8px;padding:8px;max-height:160px;overflow:auto;white-space:pre-wrap;line-height:1.5}
+  .tier-badge{display:inline-block;font-size:10px;font-weight:800;border:1px solid var(--line-bright);color:var(--phosphor);border-radius:999px;padding:1px 8px;margin-left:6px}
+  .tier-badge.t-in{border-color:var(--amber);color:var(--amber)}
+  .cam-stage{position:relative;margin-top:8px;border-radius:var(--radius);overflow:hidden;background:#04180b;border:1px solid var(--line);min-height:220px;display:flex;align-items:center;justify-content:center}
+  .cam-stage video{width:100%;height:auto;max-height:60vh;display:block}
+  .cam-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:.65}
+  .cam-stage .cam-idle{font-size:12px;color:var(--muted);padding:24px;text-align:center;line-height:1.7}
+  .arrive-badge{display:none;margin-top:8px;border:1px solid var(--amber);background:#2a1a02;border-radius:var(--radius);
+    padding:8px 10px;font-size:13px;font-weight:800;color:var(--amber);letter-spacing:.05em;box-shadow:0 0 16px rgba(251,191,36,.3)}
+  .arrive-badge.on{display:block}
+  .cam-prompt{display:none;margin-top:8px;border:1px dashed var(--line-bright);border-radius:var(--radius);padding:8px 10px;font-size:12.5px;color:var(--phosphor)}
+  .cam-prompt.on{display:block}
+  .cam-note{font-size:11px;color:var(--amber);margin-top:6px;display:none}
+  .cam-note.on{display:block}
+  .sweep{animation-direction:normal !important;background:conic-gradient(from -70deg, rgba(125,255,158,0) 0deg, rgba(125,255,158,.03) 28deg, rgba(125,255,158,.18) 56deg, rgba(125,255,158,.42) 69deg, rgba(220,255,225,.95) 70deg, rgba(125,255,158,0) 71deg, rgba(125,255,158,0) 360deg) !important;}
+  .blip.focus::before{width:12px;height:12px;box-shadow:0 0 14px 4px rgba(125,255,158,.95),0 0 4px #fff}
+  .blip.focus::after{width:28px;height:28px;border-color:rgba(125,255,158,.9)}
+  .inrange-flash{animation:inFlash 0.8s ease-in-out 2}
+  @keyframes inFlash{0%,100%{box-shadow:0 0 0 0 rgba(125,255,158,0)}50%{box-shadow:0 0 24px 6px rgba(125,255,158,.55)}}
+  @media (max-width:420px){ .kv{grid-template-columns:repeat(2,1fr);} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>SIM TRAIL</h1>
+      <div class="subtitle">疑似trail 到着UX検証 ／ scouter派生</div>
+    </div>
+    <div id="statusBox" class="status demo">
+      <span class="dot"></span>
+      <div class="text">
+        <div><strong id="statusStrong">シミュレーション待機中</strong> <span id="statusNote">「開始」を押す（実GPSは使いません）</span></div>
+        <div class="coords mono" id="statusCoords">lat --- / lng ---</div>
+        <div id="simBig" class="subtle" style="margin-top:2px;font-weight:700;color:var(--amber);"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="sim-banner" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span>
+    <span>シミュレーション中（疑似trail）・シミュレーション専用ページ — 実GPSではない</span>
+  </div>
+
+  <div class="controls" aria-label="操作">
+    <button type="button" id="startBtn" class="gps-btn">開始</button>
+    <button type="button" id="resetBtn" class="btn ghost">リセット</button>
+    <div class="seg" id="speedSeg" aria-label="速度" style="flex:1 1 130px;">
+      <button type="button" data-speed="1" aria-pressed="true">×1</button>
+      <button type="button" data-speed="10" aria-pressed="false">×10</button>
+      <button type="button" data-speed="60" aria-pressed="false">×60</button>
+    </div>
+    <button type="button" id="ttsBtn" class="audio-btn">🔈 TTSセリフ OFF</button>
+  </div>
+  <div class="subtle" id="modeLine">疑似歩行: 1.2 m/s（海南市下津町大窪・南西約700m地点 → 大窪の地搗唄）／ 15秒ごとにtrail点を記録</div>
+
+  <div class="radar-frame" id="radarFrame" aria-label="レーダー（中央＝大窪の地搗唄）">
+    <svg class="rings" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="47" fill="none" stroke="#22c55e" stroke-width="0.6" opacity="0.9"/>
+      <circle cx="50" cy="50" r="31.3" fill="none" stroke="#22c55e" stroke-width="0.4" opacity="0.55"/>
+      <circle cx="50" cy="50" r="15.7" fill="none" stroke="#22c55e" stroke-width="0.4" opacity="0.55"/>
+      <line x1="50" y1="3" x2="50" y2="97" stroke="#22c55e" stroke-width="0.35" opacity="0.45"/>
+      <line x1="3" y1="50" x2="97" y2="50" stroke="#22c55e" stroke-width="0.35" opacity="0.45"/>
+      <line x1="16.5" y1="16.5" x2="83.5" y2="83.5" stroke="#22c55e" stroke-width="0.25" opacity="0.25"/>
+      <line x1="83.5" y1="16.5" x2="16.5" y2="83.5" stroke="#22c55e" stroke-width="0.25" opacity="0.25"/>
+    </svg>
+    <div class="sweep" aria-hidden="true"></div>
+    <div class="cardinal n">N</div><div class="cardinal e">E</div><div class="cardinal s">S</div><div class="cardinal w">W</div>
+    <div class="center-mark" aria-hidden="true"></div>
+    <div id="trailDots" aria-hidden="true"></div>
+    <div id="blips"></div>
+  </div>
+  <div class="radar-meta">
+    <div>TRAIL <span class="mono" id="trailCount">0 pt</span> <span class="subtle" id="trailDist">0 m</span></div>
+    <div>SPOT <span class="mono">大窪の地搗唄</span></div>
+  </div>
+  <div id="detail" class="detail" aria-live="polite">
+    <div class="song">大窪の地搗唄 <span class="tier-badge" id="tierBadge">待機</span></div>
+    <div class="place">海南省下津町大窪 <span class="subtle">和歌山県・労作／圏内半径500m</span></div>
+    <div class="detail-grid">
+      <div class="cell"><div class="k">距離</div><div class="v"><span class="mono" id="distCell">---</span></div></div>
+      <div class="cell"><div class="k">方位</div><div class="v"><span class="mono" id="bearCell">---</span></div></div>
+      <div class="cell"><div class="k">速力</div><div class="v"><span class="mono" id="speedCell">1.2 m/s</span></div></div>
+      <div class="cell"><div class="k">到達</div><div class="v" id="tierCell">待機</div></div>
+    </div>
+  </div>
+
+  <div class="panel" id="camPanel">
+    <h2>到着証明（カメラオーバーレイ）</h2>
+    <div class="subtle">圏内（500m）に入ると「カメラをかざして到着を証明」の案内が出ます。実机テストは app-tester.html で行ってください。</div>
+    <div class="cam-prompt" id="camPrompt">📷 カメラをかざして到着を証明</div>
+    <div class="cam-stage" id="camStage">
+      <div class="cam-idle" id="camIdle">カメラ待機中<br>「カメラ開始」で背面カメラを起動します（このページはカメラ映像も記録しません）。</div>
+      <video id="camVideo" autoplay playsinline muted style="display:none;"></video>
+      <img id="camOverlay" class="cam-overlay" src="icons/ishizaki-sample.svg" alt="石碑オーバーレイ" style="display:none;">
+    </div>
+    <div class="cam-note" id="camNote">カメラ不使用（シミュレーション継続）</div>
+    <div class="row" style="margin-top:8px;">
+      <button type="button" class="btn" id="camBtn">カメラ開始</button>
+      <button type="button" class="btn ghost on" id="overlayBtn">重ねる ON</button>
+      <button type="button" class="btn amber" id="proveBtn">到着証明を発動</button>
+    </div>
+    <div class="arrive-badge" id="arriveBadge">到着証明 発動</div>
+  </div>
+
+  <div class="panel">
+    <h2>疑似ログ（localStorage・JSONL書き出し）</h2>
+    <div class="kv">
+      <div class="cell"><div class="k">trail点</div><div class="v"><strong id="ptCell">0</strong></div></div>
+      <div class="cell"><div class="k">累計移動</div><div class="v"><strong id="moveCell">0</strong> m</div></div>
+      <div class="cell"><div class="k">距離</div><div class="v" id="nearestCell">---</div></div>
+      <div class="cell"><div class="k">圏内</div><div class="v" id="inCell">---</div></div>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <button class="btn" id="exportJsonl">JSONL書き出し</button>
+      <button class="btn ghost" id="clearLog">ログ消去</button>
+    </div>
+    <div class="subtle" id="logMeta" style="margin-top:6px;">保存先: localStorage（minyo-sim-trail-v1）</div>
+    <div class="logbox" id="logBox" style="margin-top:8px;">ログなし</div>
+  </div>
+
+  <footer><strong>シミュレーション専用ページ。</strong>実GPSの位置情報取得は一切行いません。trail点は疑似座標（src: "sim"）です。実地での到着UXテストは <strong>app-tester.html</strong>（実GPS・対話ナビ）を使ってください。ログは端末内に保存されJSONLで書き出せます。</footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  // ===== 定数（実GPS不使用） =====
+  const SPOT = { id:"wakayama-okubo-jitsuki", name:"大窪の地搗唄", place:"海南省下津町大窪", lat:34.13, lng:135.17, radius_m:500 };
+  const WALK_MPS = 1.2;          // 疑似歩行速度
+  const STEP_SIM_S = 15;         // 15秒仿真で1点
+  const BASE_TICK_MS = 1000;     // ×1: 1秒ごとに1仿真秒
+  const START_OFFSET_M = 700;    // 南西700m
+  const LOG_KEY = "minyo-sim-trail-v1";
+  const SESSION_ID = (crypto && crypto.randomUUID) ? crypto.randomUUID() : (String(Date.now())+"-"+Math.random().toString(16).slice(2));
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    running:false, finished:false, speed:1,
+    simElapsedS:0,             // 疑似経過秒
+    pos:null,                  // {lat,lng}
+    trail:[],                  // trailme契約 {lat,lon,tst,acc,src}
+    moveM:0, lastPt:null,
+    ttsOn:false, lastTier:"none",
+    entered:false, proved:false,
+    camOn:false, camDenied:false, overlayOn:true,
+    stream:null
+  };
+
+  // ===== 幾何 =====
+  function haversineM(a,b,c,d){const R=6371000,toRad=x=>x*Math.PI/180;const dLat=toRad(c-a),dLon=toRad(d-b);const s1=Math.sin(dLat/2),s2=Math.sin(dLon/2);const h=s1*s1+Math.cos(toRad(a))*Math.cos(toRad(c))*s2*s2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));}
+  function bearingDeg(a,b,c,d){const toRad=x=>x*Math.PI/180,toDeg=x=>x*180/Math.PI;const y=Math.sin(toRad(d-b))*Math.cos(toRad(c));const x=Math.cos(toRad(a))*Math.sin(toRad(c))-Math.sin(toRad(a))*Math.cos(toRad(c))*Math.cos(toRad(d-b));return (toDeg(Math.atan2(y,x))+360)%360;}
+  function bearingTo8(b){return ["北","北東","東","南東","南","南西","西","北西"][Math.round(b/45)%8];}
+  function fmtDist(m){if(m==null||!isFinite(m))return "---";if(m<1000)return Math.round(m)+" m";return (m/1000).toFixed(2)+" km";}
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+
+  // 南西700m → 目的地 への弧状歩行路（南北成分:南西700×cos45≈495m）
+  const START = {
+    lat: SPOT.lat - (START_OFFSET_M*Math.cos(45*Math.PI/180))/111320,
+    lng: SPOT.lng - (START_OFFSET_M*Math.cos(45*Math.PI/180))/(111320*Math.cos(SPOT.lat*Math.PI/180))
+  };
+  function pathPoint(t){ // t: 0→1（弧状にたわませた疑似歩行路）
+    const curve = Math.sin(t*Math.PI)*0.0006;
+    return {
+      lat: START.lat + (SPOT.lat-START.lat)*t + curve,
+      lng: START.lng + (SPOT.lng-START.lng)*t - curve*0.5
+    };
+  }
+  const TOTAL_M = haversineM(START.lat, START.lng, SPOT.lat, SPOT.lng);
+
+  // ===== ログ =====
+  function isoJst(d){ // ISO8601 +09:00
+    const p=(n,w=2)=>String(n).padStart(w,"0");
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())+"+09:00";
+  }
+  function loadLogs(){try{return JSON.parse(localStorage.getItem(LOG_KEY)||"[]");}catch(_){return[];}}
+  function saveLogs(rows){localStorage.setItem(LOG_KEY,JSON.stringify(rows.slice(-20000)));}
+  function appendLog(type,data={}){
+    const row={ts:new Date().toISOString(),t_ms:Date.now(),session_id:SESSION_ID,type,page:"sim-trail",sim:{speed:state.speed,elapsed_s:Math.round(state.simElapsedS)},...data};
+    const rows=loadLogs();rows.push(row);saveLogs(rows);renderLogTail(rows);return row;
+  }
+  function renderLogTail(rows){
+    const tail=rows.slice(-8).reverse().map(r=>{const t=(r.ts||"").slice(11,19);const ev=r.event?(" "+r.event):"";const n=r.note?(" "+r.note):"";const p=r.lat?` ${Number(r.lat).toFixed(5)},${Number(r.lon)}`:"";return `${t} [${r.type}]${ev}${p}${n}`;}).join("\n");
+    $("logBox").textContent=tail||"ログなし";
+    $("logMeta").textContent=`保存先: localStorage (${LOG_KEY}) / ${rows.length}件 / session ${SESSION_ID.slice(0,8)}`;
+  }
+  function download(name,text,mime){const blob=new Blob([text],{type:mime});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+
+  // ===== TTS =====
+  function speak(text,force){
+    if(!state.ttsOn && !force) return;
+    if(!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=1.0;u.pitch=1.0;
+    window.speechSynthesis.speak(u);
+    appendLog("event",{event:"tts",note:text});
+  }
+
+  // ===== レンダリング =====
+  function tierFor(m){
+    if(m==null) return "none";
+    if(m<=SPOT.radius_m) return "in";      // 到着です（圏内）
+    if(m<=300) return "very_near";          // すぐそこ
+    return "near";                          // 接近中
+  }
+  function distToSpot(){ return state.pos ? haversineM(state.pos.lat,state.pos.lng,SPOT.lat,SPOT.lng) : null; }
+
+  function onTierChange(tier,distM){
+    if(tier===state.lastTier) return;
+    state.lastTier=tier;
+    const names={none:"待機",near:"接近中",very_near:"すぐそこ",in:"到着です"};
+    $("tierBadge").textContent=names[tier];
+    $("tierBadge").className="tier-badge"+(tier==="in"?" t-in":"");
+    $("tierCell").textContent=names[tier];
+    const lines={
+      near:"接近中です。大窪の地搗唄まであと約"+Math.round(distM)+"メートル。",
+      very_near:"すぐそこです。大窪の地搗唄は"+Math.round(distM)+"メートル。",
+      in:"到着です。ここが大窪の地搗唄の圏内です。"
+    };
+    if(tier!=="none") speak(lines[tier],true);
+  }
+
+  function renderTrailDots(){
+    const box=$("trailDots");box.innerHTML="";
+    if(!state.trail.length||!state.pos) return;
+    const rangeM=TOTAL_M*1.15;
+    for(const pt of state.trail){
+      const d=haversineM(pt.lat,pt.lon,state.pos.lat,state.pos.lng);
+      if(d>rangeM) continue;
+      const b=bearingDeg(state.pos.lat,state.pos.lng,pt.lat,pt.lon);
+      const r=46*(d/rangeM);
+      const ang=(b-90)*Math.PI/180;
+      const el=document.createElement("span");
+      el.style.cssText=`position:absolute;left:${50+r*Math.cos(ang)}%;top:${50+r*Math.sin(ang)}%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:rgba(125,255,158,.55);`;
+      box.appendChild(el);
+    }
+    // 現在地（自機）
+    const cur=document.createElement("span");
+    cur.style.cssText="position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px 3px rgba(251,191,36,.85);";
+    box.appendChild(cur);
+  }
+
+  function render(){
+    const d=distToSpot();
+    if(state.pos){
+      $("statusCoords").textContent=`lat ${state.pos.lat.toFixed(6)} / lng ${state.pos.lng.toFixed(6)}`;
+      const b=bearingDeg(state.pos.lat,state.pos.lng,SPOT.lat,SPOT.lng);
+      $("distCell").textContent=fmtDist(d);
+      $("bearCell").textContent=Math.round(b)+"° "+bearingTo8(b);
+      $("speedCell").textContent=(WALK_MPS*state.speed).toFixed(1)+" m/s";
+      $("nearestCell").textContent=fmtDist(d);
+      const inside=d<=SPOT.radius_m;
+      $("inCell").textContent=inside?`IN ${SPOT.name}`:Math.round(d)+"m";
+      $("trailDist").textContent=fmtDist(state.moveM);
+      renderTrailDots();
+      if(state.running||state.finished) onTierChange(tierFor(d),d);
+      checkHook(d);
+    } else {
+      $("trailDist").textContent="0 m";
+      $("trailDots").innerHTML="";
+    }
+    $("trailCount").textContent=state.trail.length+" pt";
+    $("ptCell").textContent=state.trail.length;
+    $("moveCell").textContent=Math.round(state.moveM);
+    $("modeLine").textContent=state.finished
+      ? `到達済み: 疑似歩行 ${Math.round(TOTAL_M)} m を完了（${state.trail.length} pt 記録）`
+      : `疑似歩行: 1.2 m/s（海南市下津町大窪・南西約700m地点 → 大窪の地搗唄）／ 15秒ごとにtrail点を記録 ／ 残 ${d==null?"---":fmtDist(d)}`;
+  }
+
+  // ===== フック（圏内入場: バイブ＋明滅＋TTS＋カメラ案内） =====
+  function checkHook(d){
+    if(state.entered || d==null || d>SPOT.radius_m) return;
+    state.entered=true;
+    appendLog("event",{event:"enter_range",spot_id:SPOT.id,spot_name:SPOT.name,dist_m:Math.round(d),lat:state.pos.lat,lon:state.pos.lng});
+    if(navigator.vibrate) navigator.vibrate([120,60,120]);
+    const frame=$("radarFrame");
+    if(frame){frame.classList.add("inrange-flash");setTimeout(()=>frame.classList.remove("inrange-flash"),1600);}
+    speak("到着です。ここが大窪の地搗唄の圏内です。",true);
+    $("camPrompt").classList.add("on");
+    $("simBig").textContent=`圏内入場: ${SPOT.name}（半径500m）`;
+  }
+
+  // ===== 疑似trail 本体 =====
+  function emitPoint(){
+    const t=Math.min(1,(state.simElapsedS*WALK_MPS)/TOTAL_M);
+    const p=pathPoint(t);
+    // 1仿真点＝15仿真秒。tstは疑似現在時刻（1仿真秒ごとに15秒進む）
+    const pt={lat:p.lat,lon:p.lng,tst:isoJst(new Date(Date.now()-(state.simElapsedS-STEP_SIM_S)*1000)),acc:12,src:"sim"};
+    state.trail.push(pt);
+    if(state.lastPt){const dm=haversineM(state.lastPt.lat,state.lastPt.lon,p.lat,p.lng);if(dm>0.5&&dm<200)state.moveM+=dm;}
+    state.lastPt=pt;
+    state.pos={lat:p.lat,lng:p.lng};
+    appendLog("geo",{event:"sim_point",lat:p.lat,lon:p.lng,tst:pt.tst,accuracy_m:12,src:"sim",dist_to_spot_m:Math.round(haversineM(p.lat,p.lng,SPOT.lat,SPOT.lng))});
+    if(t>=1){finish();}
+  }
+  function finish(){
+    state.running=false;state.finished=true;
+    $("startBtn").textContent="開始";
+    $("statusStrong").textContent="到達（疑似trail 完了）";
+    $("statusNote").textContent="大窪の地搗唄に到着しました（実GPSではありません）";
+    $("statusBox").className="status";
+    appendLog("event",{event:"sim_arrived",points:state.trail.length,move_m:Math.round(state.moveM)});
+    render();
+  }
+  function tick(){
+    if(!state.running) return;
+    state.simElapsedS+=BASE_TICK_MS/1000*state.speed; // BASE_TICK_MS=1000 → +speed仿真秒/秒
+    emitPoint();
+    render();
+  }
+  function start(){
+    if(state.running){ // 一時停止
+      state.running=false;$("startBtn").textContent="開始";
+      $("statusStrong").textContent="一時停止中";
+      appendLog("event",{event:"sim_pause",elapsed_s:Math.round(state.simElapsedS),points:state.trail.length});
+      return;
+    }
+    if(state.finished) return;
+    if(!state.pos){ // 初回: 出発点を即時記録
+      state.pos={lat:START.lat,lng:START.lng};
+      emitPoint();
+    }
+    state.running=true;$("startBtn").textContent="一時停止";
+    $("statusStrong").textContent="疑似trail 歩行中";
+    $("statusNote").textContent="南西700mから大窪の地搗唄へ（1.2 m/s ×"+state.speed+"）";
+    $("statusBox").className="status demo";
+    appendLog("event",{event:"sim_start",speed:state.speed,offset_m:START_OFFSET_M});
+    render();
+  }
+  function reset(){
+    state.running=false;state.finished=false;state.simElapsedS=0;
+    state.pos=null;state.trail=[];state.moveM=0;state.lastPt=null;
+    state.lastTier="";state.entered=false;state.proved=false;
+    $("startBtn").textContent="開始";
+    $("statusStrong").textContent="シミュレーション待機中";
+    $("statusNote").textContent="「開始」を押す（実GPSは使いません）";
+    $("statusBox").className="status demo";
+    $("statusCoords").textContent="lat --- / lng ---";
+    $("simBig").textContent="";
+    $("distCell").textContent="---";$("bearCell").textContent="---";
+    $("nearestCell").textContent="---";$("inCell").textContent="---";
+    $("tierBadge").textContent="待機";$("tierBadge").className="tier-badge";
+    $("tierCell").textContent="待機";
+    $("camPrompt").classList.remove("on");
+    $("arriveBadge").classList.remove("on");
+    appendLog("event",{event:"sim_reset"});
+    render();
+  }
+
+  // ===== カメラオーバーレイ =====
+  async function startCamera(){
+    if(state.camOn) return;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      cameraFallback("getUserMedia非対応");return;
+    }
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+      state.stream=stream;state.camOn=true;state.camDenied=false;
+      const v=$("camVideo");v.srcObject=stream;v.style.display="block";$("camIdle").style.display="none";
+      applyOverlay();
+      $("camBtn").textContent="カメラ停止";$("camBtn").classList.add("on");
+      $("camNote").classList.remove("on");
+      appendLog("event",{event:"camera_start",mode:"getUserMedia",facing:"environment"});
+    }catch(err){
+      cameraFallback(err&&err.name?err.name:"unknown");
+    }
+  }
+  function cameraFallback(reason){
+    state.camOn=false;state.camDenied=true;
+    appendLog("event",{event:"camera_denied",reason:String(reason)});
+    $("camNote").classList.add("on");
+    $("camIdle").innerHTML="カメラ不使用（シミュレーション継続）<br><span class='subtle'>「到着証明を発動」でカメラなしでも検証できます。</span>";
+    $("camBtn").textContent="カメラ再試行";
+  }
+  function stopCamera(){
+    if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}
+    state.camOn=false;
+    const v=$("camVideo");if(v){v.srcObject=null;v.style.display="none";}
+    $("camOverlay").style.display="none";
+    $("camIdle").style.display="block";
+    if(state.camDenied) cameraFallback("denied");
+    $("camBtn").textContent="カメラ開始";$("camBtn").classList.remove("on");
+    appendLog("event",{event:"camera_stop"});
+  }
+  function applyOverlay(){
+    const img=$("camOverlay");
+    img.style.display=(state.camOn&&state.overlayOn)?"block":"none";
+    $("overlayBtn").textContent=state.overlayOn?"重ねる ON":"重ねる OFF";
+    $("overlayBtn").classList.toggle("on",state.overlayOn);
+  }
+  function prove(){
+    if(state.proved) return;
+    state.proved=true;
+    $("arriveBadge").classList.add("on");
+    speak("あった。たどりついた。ここ是大窪の地搗唄の圏内。",true);
+    appendLog("event",{event:"arrival_proved",spot_id:SPOT.id,spot_name:SPOT.name,
+      camera_used:state.camOn&&!state.camDenied,camera_denied:state.camDenied,
+      lat:state.pos?state.pos.lat:"",lon:state.pos?state.pos.lng:"",
+      dist_m:state.pos?Math.round(distToSpot()):""});
+  }
+
+  // ===== 配線 =====
+  $("startBtn").addEventListener("click",start);
+  $("resetBtn").addEventListener("click",reset);
+  $("speedSeg").addEventListener("click",(e)=>{
+    const b=e.target.closest("button[data-speed]");if(!b)return;
+    state.speed=Number(b.dataset.speed);
+    for(const x of $("speedSeg").querySelectorAll("button")) x.setAttribute("aria-pressed",String(Number(x.dataset.speed)===state.speed));
+    $("speedCell").textContent=(WALK_MPS*state.speed).toFixed(1)+" m/s";
+    appendLog("event",{event:"speed_change",note:"×"+state.speed});
+  });
+  $("ttsBtn").addEventListener("click",()=>{
+    state.ttsOn=!state.ttsOn;
+    $("ttsBtn").textContent=state.ttsOn?"🔊 TTSセリフ ON":"🔈 TTSセリフ OFF";
+    $("ttsBtn").classList.toggle("on",state.ttsOn);
+    appendLog("event",{event:"tts_toggle",note:String(state.ttsOn)});
+    if(state.ttsOn) speak("TTSセリフを開始します。接近すると案内します。",true);
+    else window.speechSynthesis&&window.speechSynthesis.cancel();
+  });
+  $("camBtn").addEventListener("click",()=>{ state.camOn?stopCamera():startCamera(); });
+  $("overlayBtn").addEventListener("click",()=>{ state.overlayOn=!state.overlayOn;applyOverlay();appendLog("event",{event:"overlay_toggle",note:String(state.overlayOn)}); });
+  $("proveBtn").addEventListener("click",prove);
+  $("exportJsonl").addEventListener("click",()=>{
+    const rows=loadLogs();
+    const body=rows.map(r=>JSON.stringify(r)).join("\n")+(rows.length?"\n":"");
+    download(`minyo-sim-trail_${new Date().toISOString().replace(/[:.]/g,"-")}.jsonl`,body,"application/x-ndjson;charset=utf-8");
+    appendLog("event",{event:"export_jsonl",note:"count="+rows.length});
+  });
+  $("clearLog").addEventListener("click",()=>{
+    if(!confirm("端末内ログを消去しますか？"))return;
+    localStorage.removeItem(LOG_KEY);renderLogTail([]);appendLog("event",{event:"log_cleared"});
+  });
+
+  setInterval(tick,BASE_TICK_MS);
+  appendLog("event",{event:"session_start",user_agent:navigator.userAgent,url:location.href});
+  renderLogTail(loadLogs());
+  render();
+})();
+</script>
+</body>
+</html>
