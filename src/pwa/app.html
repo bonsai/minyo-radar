@@ -50,6 +50,11 @@
     </div>
     <div id="status">位置情報を待っています…</div>
     <div id="nearest"></div>
+    <div id="stoneMapWrap" style="margin:10px auto;max-width:400px;">
+      <div id="stoneMapTitle" style="font-size:13px;font-weight:700;margin:0 4px 6px;">石碑地点マップ</div>
+      <canvas id="stoneMap" width="800" height="560" style="width:100%;height:auto;display:block;border-radius:14px;background:#10251a;"></canvas>
+      <div id="stoneMapInfo" style="font-size:12px;line-height:1.6;margin:6px 4px 0;">GPS取得後に現在地と石碑地点を表示します（座標は概略）</div>
+    </div>
     <a class="scouterLink" href="scouter.html">▶ スカウター（音のみナビ）</a>
   </section>
 
@@ -580,7 +585,52 @@ function render(){
     nearest.textContent = inRangeSpot ? "" : "いちばん近い気配まで " + (best._dist < 1 ? Math.round(best._dist*1000)+"m" : best._dist.toFixed(1)+"km");
     if(!inRangeSpot) status.textContent = best._dist <= RANGE_KM ? best.hint : "レーダーの輪（8里）の外。もっと近づくと何か出てくる";
   }
+  renderStoneMap(best);
   renderMedals();
+}
+
+function renderStoneMap(best){
+  const cv=document.getElementById("stoneMap"); if(!cv||!myPos||!best) return;
+  const ctx=cv.getContext("2d"), W=cv.width, H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  // local equirectangular projection, north up, metres
+  const lat0=(myPos.lat+best.lat)/2, kx=111320*Math.cos(lat0*Math.PI/180), ky=110540;
+  const pts=[{x:0,y:0},{x:(best.lng-myPos.lng)*kx,y:(best.lat-myPos.lat)*ky}];
+  const distM=Math.hypot(pts[1].x,pts[1].y);
+  const span=Math.max(600, distM*1.5, (best.radius_m||500)*2.4);
+  const scale=Math.min(W,H*1.25)/span;
+  const cx=W/2-(pts[0].x+pts[1].x)/2*scale, cy=H/2+(pts[0].y+pts[1].y)/2*scale;
+  const X=x=>cx+x*scale, Y=y=>cy-y*scale;
+  // grid every 100m (or 500m when far)
+  const step=span>3000?500:100;
+  ctx.strokeStyle="rgba(255,255,255,.10)"; ctx.lineWidth=1; ctx.fillStyle="rgba(255,255,255,.55)"; ctx.font="22px sans-serif";
+  for(let gx=Math.floor(-span/2/step)*step; gx<=span/2; gx+=step){ctx.beginPath();ctx.moveTo(X(gx),0);ctx.lineTo(X(gx),H);ctx.stroke();}
+  for(let gy=Math.floor(-span/2/step)*step; gy<=span/2; gy+=step){ctx.beginPath();ctx.moveTo(0,Y(gy));ctx.lineTo(W,Y(gy));ctx.stroke();}
+  ctx.fillText(step+"mグリッド",18,H-18);
+  // north arrow
+  ctx.fillStyle="#fff"; ctx.font="bold 26px sans-serif"; ctx.fillText("N ↑",W-86,38);
+  // 500m radius around stone spot
+  ctx.beginPath(); ctx.arc(X(pts[1].x),Y(pts[1].y),(best.radius_m||500)*scale,0,Math.PI*2);
+  ctx.fillStyle="rgba(255,184,92,.14)"; ctx.fill(); ctx.strokeStyle="#ffb85c"; ctx.lineWidth=3; ctx.stroke();
+  // route line
+  ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(pts[1].x),Y(pts[1].y));
+  ctx.strokeStyle="#7dff9e"; ctx.lineWidth=4; ctx.setLineDash([12,9]); ctx.stroke(); ctx.setLineDash([]);
+  // stone spot marker
+  ctx.fillStyle="#ffb85c"; ctx.strokeStyle="#201405"; ctx.lineWidth=3;
+  const sx=X(pts[1].x), sy=Y(pts[1].y);
+  ctx.beginPath(); ctx.rect(sx-16,sy-26,32,42); ctx.fill(); ctx.stroke();
+  ctx.fillStyle="#fff"; ctx.font="bold 26px sans-serif";
+  ctx.fillText("石碑地点",Math.min(W-150,Math.max(10,sx+24)),Math.max(30,sy-8));
+  ctx.font="23px sans-serif"; ctx.fillText(best.song,Math.min(W-220,Math.max(10,sx+24)),Math.max(60,sy+24));
+  // current position
+  ctx.beginPath(); ctx.arc(X(0),Y(0),15,0,Math.PI*2); ctx.fillStyle="#4da3ff"; ctx.fill();
+  ctx.strokeStyle="#fff"; ctx.lineWidth=5; ctx.stroke();
+  ctx.fillStyle="#fff"; ctx.font="bold 26px sans-serif";
+  ctx.fillText("現在地",Math.min(W-110,Math.max(10,X(0)+24)),Math.min(H-14,Math.max(30,Y(0)+8)));
+  const dirs=["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
+  const brg=bearingDeg(myPos.lat,myPos.lng,best.lat,best.lng);
+  const info=document.getElementById("stoneMapInfo");
+  if(info) info.textContent=best.song+"（"+best.place+"）まで "+(distM<1000?Math.round(distM)+"m":(distM/1000).toFixed(1)+"km")+"・"+dirs[Math.round(brg/22.5)%16]+"（"+Math.round(brg)+"°）。円は圏内"+(best.radius_m||500)+"m、座標は概略。";
 }
 function beep(){ try{ const ctx = new (window.AudioContext||window.webkitAudioContext)();
   [0,0.18,0.36].forEach((d,i)=>{ const o=ctx.createOscillator(), gn=ctx.createGain();
