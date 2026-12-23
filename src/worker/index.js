@@ -4,6 +4,8 @@
  * New Relic: @newrelic/cloudflare-workers（ライセンスキーは wrangler secret）
  */
 
+import spotsData from "./spots.json";
+
 const API_VERSION = "v1";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -29,20 +31,34 @@ async function handleRequest(request, env, ctx) {
     return json({ status: "ok", version: API_VERSION, timestamp: new Date().toISOString() });
   }
 
-  // スポット一覧
+  // スポット一覧（wakayama-mvp 7件・static JSON）
   if (path === `/${API_VERSION}/spots`) {
     const format = url.searchParams.get("format") || "json";
     const prefecture = url.searchParams.get("prefecture");
-    // TODO: 実データは minyou-db / R2 / KV から取得
-    // 現状は data/pinpoint-bon-odori.json を静的に返す（POC）
-    return json({ version: "1.0", spots: [], format, prefecture });
+    let spots = spotsData.spots;
+    if (prefecture) spots = spots.filter((s) => s.pref === prefecture);
+    const limit = parseInt(url.searchParams.get("limit"), 10);
+    if (limit > 0) spots = spots.slice(0, limit);
+    if (format === "geojson") {
+      return json({
+        type: "FeatureCollection",
+        features: spots.map((s) => ({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [s.lng, s.lat] },
+          properties: s,
+        })),
+      });
+    }
+    return json({ version: "1.0", spots, format, prefecture });
   }
 
   // 単一スポット
   const spotMatch = path.match(new RegExp(`^/${API_VERSION}/spots/([^/]+)$`));
   if (spotMatch) {
     const id = decodeURIComponent(spotMatch[1]);
-    return json({ error: "not implemented", id }, 501);
+    const spot = spotsData.spots.find((s) => s.id === id);
+    if (!spot) return json({ error: "not found", id }, 404);
+    return json(spot);
   }
 
   // 音源メタデータ
