@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>navi — 民謡レーダー 現地テスター（実GPS・対話ナビ・trail）</title>
+<link rel="stylesheet" href="css/scouter.css">
+<style>
+  /* navi.html 追加スタイル（scouter.css に続く） */
+  .navi-bar{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap;}
+  .navi-btn{appearance:none;border:1px solid var(--line-bright);border-radius:8px;
+    background:#0a3d1c;color:var(--phosphor);font:inherit;font-size:12px;font-weight:700;
+    padding:6px 10px;min-height:34px;cursor:pointer;flex:1;}
+  .navi-btn:active{background:#0f5527;}
+  .navi-btn.warn{border-color:var(--amber-dim);background:#2a1a02;color:var(--amber);}
+  .navi-btn.on{background:#0f5527;box-shadow:inset 0 0 0 1px var(--line-bright);}
+  .trail-panel{margin-top:8px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:8px 10px;font-size:12px;}
+  .trail-panel .k{font-size:10px;color:var(--dim);letter-spacing:.08em;}
+  .trail-panel .v{color:var(--phosphor);font-weight:700;}
+  .log-panel{margin-top:8px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:8px 10px;font-size:11.5px;color:var(--muted);line-height:1.6;}
+  .log-panel .row{display:flex;justify-content:space-between;gap:8px;}
+  .log-panel .mono{color:var(--phosphor);}
+  .reflect{margin-top:8px;background:var(--panel);border:1px solid var(--line-bright);
+    border-radius:var(--radius);padding:10px;}
+  .reflect h3{margin:0 0 6px;font-size:13px;color:var(--phosphor);}
+  .reflect textarea{width:100%;min-height:90px;background:var(--bg2);color:var(--text);
+    border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit;font-size:13px;resize:vertical;}
+  .reflect .field{margin:6px 0;}
+  .reflect .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:2px;}
+  .reflect .stars{display:flex;gap:4px;}
+  .reflect .star{font-size:22px;cursor:pointer;color:var(--dim);background:none;border:0;padding:2px;}
+  .reflect .star.on{color:var(--amber);}
+  .reflect .yesno{display:flex;gap:6px;}
+  .reflect .yn{appearance:none;border:1px solid var(--line);border-radius:6px;background:var(--bg2);
+    color:var(--muted);font:inherit;font-size:12px;padding:6px 12px;cursor:pointer;}
+  .reflect .yn.on{border-color:var(--line-bright);color:var(--phosphor);background:#0a3d1c;}
+  #dialogNav{position:fixed;inset:0;background:rgba(2,18,10,.96);display:none;
+    flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:20px;text-align:center;}
+  #dialogNav.on{display:flex;}
+  #dialogNav .dn-face{font-size:52px;margin-bottom:8px;}
+  #dialogNav .dn-line{font-size:20px;font-weight:700;color:#fff;max-width:340px;line-height:1.5;}
+  #dialogNav .dn-sub{font-size:13px;color:#a5d6a7;margin-top:10px;}
+  #dialogNav .dn-dist{font-size:40px;font-weight:800;color:var(--phosphor);
+    text-shadow:0 0 18px rgba(74,222,128,.6);margin-top:14px;font-variant-numeric:tabular-nums;}
+  #dialogNav .dn-stop{margin-top:26px;appearance:none;border:1px solid var(--amber-dim);
+    border-radius:12px;background:#2a1a02;color:var(--amber);font:inherit;font-size:15px;
+    font-weight:800;padding:12px 30px;min-height:50px;cursor:pointer;}
+  .badge-live{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;
+    border:1px solid var(--line-bright);color:var(--phosphor);}
+  .badge-gps-off{border-color:var(--amber-dim);color:var(--amber);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>navi <span class="subtitle">民謡レーダー 現地テスター</span></h1>
+    <div class="status" id="statusBox">
+      <span class="dot" id="statusDot"></span>
+      <div>
+        <strong id="statusText">現在地を取得中…</strong>
+        <div class="coords mono" id="statusCoords"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="navi-bar">
+    <button type="button" class="navi-btn" id="parkBtn">🅿️ 駐車場を記録</button>
+    <button type="button" class="navi-btn" id="trailBtn">👣 trail 記録</button>
+    <button type="button" class="navi-btn warn" id="dialogBtn">🗣️ 対話ナビ</button>
+  </div>
+
+  <div class="controls">
+    <div class="seg" id="rangeSeg">
+      <button type="button" data-range="0.1">100m</button>
+      <button type="button" data-range="1">1km</button>
+      <button type="button" data-range="32" aria-pressed="true">8里</button>
+      <button type="button" data-range="9999">全国</button>
+    </div>
+    <button type="button" class="gps-btn" id="gpsBtn">現在地を再取得</button>
+  </div>
+
+  <div class="radar-frame" id="radar" aria-label="レーダー画面">
+    <svg class="rings" viewBox="0 0 320 320" aria-hidden="true">
+      <circle cx="160" cy="160" r="150" fill="none" stroke="rgba(125,255,158,.18)" stroke-width="1"/>
+      <circle cx="160" cy="160" r="110" fill="none" stroke="rgba(125,255,158,.14)" stroke-width="1"/>
+      <circle cx="160" cy="160" r="70" fill="none" stroke="rgba(125,255,158,.10)" stroke-width="1"/>
+      <circle cx="160" cy="160" r="30" fill="none" stroke="rgba(125,255,158,.08)" stroke-width="1"/>
+    </svg>
+    <div class="sweep" aria-hidden="true"></div>
+    <span class="cardinal n">N</span><span class="cardinal s">S</span>
+    <span class="cardinal e">E</span><span class="cardinal w">W</span>
+    <div class="center-mark" aria-hidden="true"></div>
+    <div id="blips"></div>
+  </div>
+  <div class="radar-meta">
+    <span>レンジ <span class="mono" id="rangeLabel">8 km</span> ／ 北が上</span>
+    <span>範囲内 <span class="mono" id="inCount">–</span> 件 ／ 全 <span class="mono" id="totalCount">–</span> 件</span>
+  </div>
+
+  <section class="detail empty" id="detail" aria-live="polite">
+    レーダー上の光点か、下の一覧のスポットをタップすると、曲名・場所・距離・方角がここに表示されます。
+  </section>
+
+  <div class="trail-panel" id="trailPanel" style="display:none;">
+    <div class="row"><span class="k">🅿️ 駐車場</span><span class="v mono" id="parkInfo">未記録</span></div>
+    <div class="row"><span class="k">👣 歩行</span><span class="v mono" id="trailInfo">0 pt / 0 m</span></div>
+    <div class="row"><span class="k">📏 駐車場から</span><span class="v mono" id="parkDist">–</span></div>
+  </div>
+
+  <div class="log-panel">
+    <div class="row"><span>ロガー</span><span class="badge-live" id="logBadge">待機</span></div>
+    <div class="row"><span>記録件数</span><span class="mono" id="logCount">0</span></div>
+    <div class="row"><span>直近</span><span class="mono" id="logLast">–</span></div>
+  </div>
+
+  <div class="list-head">
+    <h2>スポット一覧（近い順）</h2>
+    <span class="count" id="listCount"></span>
+  </div>
+  <ul class="spots" id="spotList"></ul>
+
+  <div class="reflect">
+    <h3>📝 感想・気づき（帰還後でも記入可）</h3>
+    <div class="field">
+      <label>体験どうだった？（星）</label>
+      <div class="stars" id="starRow">
+        <button type="button" class="star" data-v="1">★</button>
+        <button type="button" class="star" data-v="2">★</button>
+        <button type="button" class="star" data-v="3">★</button>
+        <button type="button" class="star" data-v="4">★</button>
+        <button type="button" class="star" data-v="5">★</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>5つの行動変化（Yes/No）</label>
+      <div class="yesno" id="ynRow">
+        <button type="button" class="yn" data-k="q1">Q1</button>
+        <button type="button" class="yn" data-k="q2">Q2</button>
+        <button type="button" class="yn" data-k="q3">Q3</button>
+        <button type="button" class="yn" data-k="q4">Q4</button>
+        <button type="button" class="yn" data-k="q5">Q5</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>気づき・感想・課題（自由記述）</label>
+      <textarea id="reflectText" placeholder="歩いた感想、気づき、課題、改善案…"></textarea>
+    </div>
+    <div class="navi-bar">
+      <button type="button" class="navi-btn" id="exportBtn">⬇️ 書き出し（JSONL）</button>
+      <button type="button" class="navi-btn" id="copyBtn">📋 要約コピー</button>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>navi.html</strong> — scouter.html 派生の現地テスター。<strong>実GPS専用</strong>（デモ位置なし）。
+    1000m 以下で対話ナビが開始します。trail・駐車場・感想は端末内に記録され、後から書き出しできます。</p>
+    <p>データ出典: bonsai/kaidou-minyou（街道民謡）スポット36件。座標は大半が市町村レベルの概略（area）で要検証です。</p>
+  </footer>
+
+</div>
+
+<!-- 対話ナビ（全画面） -->
+<div id="dialogNav" role="dialog" aria-label="対話ナビ">
+  <div class="dn-face" id="dnFace">🦝</div>
+  <div class="dn-line" id="dnLine">…</div>
+  <div class="dn-sub" id="dnSub"></div>
+  <div class="dn-dist" id="dnDist">–</div>
+  <button type="button" class="dn-stop" id="dnStop">ナビを止める</button>
+</div>
+
+<script>
+"use strict";
+
+/* ===== スポットデータ（kaidou-minyou 現行36件・scouter.html から転載） ===== */
+var SPOTS = [
+  {song:"御田植歌", place:"春日大社", muni:"奈良市", pref:"奈良県", lat:34.6813, lng:135.8485, acc:"area", cat:"神事歌"},
+  {song:"麻布晒し唄", place:"柳生", muni:"奈良市柳生町", pref:"奈良県", lat:34.7319, lng:135.9028, acc:"area", cat:"労働歌"},
+  {song:"お蔭踊", place:"柳生", muni:"奈良市柳生町", pref:"奈良県", lat:34.7319, lng:135.9028, acc:"area", cat:"踊り"},
+  {song:"三輪素麺掛け唄", place:"三輪", muni:"桜井市", pref:"奈良県", lat:34.5258, lng:135.8480, acc:"geocoded", cat:"労働歌"},
+  {song:"金魚音頭", place:"大和郡山", muni:"大和郡山市", pref:"奈良県", lat:34.6451, lng:135.7667, acc:"geocoded", cat:"盆踊り"},
+  {song:"吉野木挽唄", place:"吉野", muni:"吉野郡吉野町", pref:"奈良県", lat:34.4221, lng:135.9374, acc:"geocoded", cat:"労働歌"},
+  {song:"吉野筏流し歌", place:"吉野川", muni:"吉野郡吉野町", pref:"奈良県", lat:34.4221, lng:135.9374, acc:"geocoded", cat:"労働歌"},
+  {song:"茶摘み唄", place:"大和高原（都祁）", muni:"奈良市都祁", pref:"奈良県", lat:34.6056, lng:135.9547, acc:"area", cat:"労働歌"},
+  {song:"串本節", place:"串本町", muni:"東牟婁郡串本町", pref:"和歌山県", lat:33.4858, lng:135.7869, acc:"area", cat:"民謡"},
+  {song:"勝浦節", place:"那智勝浦町", muni:"東牟婁郡那智勝浦町", pref:"和歌山県", lat:33.6259, lng:135.9411, acc:"area", cat:"民謡"},
+  {song:"みかん摘み唄", place:"有田", muni:"有田市", pref:"和歌山県", lat:34.0831, lng:135.1276, acc:"area", cat:"労働歌"},
+  {song:"那智の田楽", place:"熊野那智大社", muni:"東牟婁郡那智勝浦町", pref:"和歌山県", lat:33.6259, lng:135.9411, acc:"area", cat:"祭り・芸能"},
+  {song:"河内祭の御舟行事", place:"古座川", muni:"東牟婁郡古座川町", pref:"和歌山県", lat:33.5317, lng:135.8146, acc:"area", cat:"祭り"},
+  {song:"大窪の地搗唄", place:"下津町大窪", muni:"海南市下津町大窪", pref:"和歌山県", lat:34.1300, lng:135.1700, acc:"area", cat:"民謡"},
+  {song:"熊野川筏節", place:"熊野川町", muni:"新宮市熊野川町", pref:"和歌山県", lat:33.8300, lng:135.9700, acc:"area", cat:"民謡"},
+  {song:"河内音頭", place:"常光寺", muni:"八尾市", pref:"大阪府", lat:34.6170, lng:135.6000, acc:"area", cat:"盆踊り"},
+  {song:"交野節", place:"交野市星田・私市", muni:"交野市", pref:"大阪府", lat:34.7880, lng:135.6760, acc:"area", cat:"盆踊り"},
+  {song:"住吉踊り", place:"住吉大社", muni:"大阪市住吉区", pref:"大阪府", lat:34.6120, lng:135.4930, acc:"area", cat:"祭り・芸能"},
+  {song:"大阪盆踊歌（堀江盆踊唄）", place:"堀江", muni:"大阪市西区", pref:"大阪府", lat:34.6720, lng:135.4870, acc:"area", cat:"盆踊り"},
+  {song:"淀川三十石船唄", place:"枚方・淀川", muni:"枚方市", pref:"大阪府", lat:34.8150, lng:135.6510, acc:"area", cat:"舟歌"},
+  {song:"地車囃子（だんじり囃子）", place:"岸和田城下", muni:"岸和田市", pref:"大阪府", lat:34.4600, lng:135.3710, acc:"area", cat:"祭り"},
+  {song:"千本搗餅搗唄", place:"水間寺", muni:"貝塚市", pref:"大阪府", lat:34.4050, lng:135.3850, acc:"area", cat:"労働歌"},
+  {song:"阿波踊り（よしこの節）", place:"徳島市中心部", muni:"徳島市", pref:"徳島県", lat:34.0700, lng:134.5550, acc:"area", cat:"盆踊り・祭り"},
+  {song:"せきぞろ（節季候）", place:"徳島市", muni:"徳島市", pref:"徳島県", lat:34.0660, lng:134.5600, acc:"area", cat:"民謡"},
+  {song:"徳島麦打唄", place:"吉野川流域", muni:"吉野川市", pref:"徳島県", lat:34.0660, lng:134.3580, acc:"area", cat:"労働歌"},
+  {song:"祖谷の粉ひき唄", place:"祖谷渓", muni:"三好市", pref:"徳島県", lat:33.9350, lng:133.8350, acc:"area", cat:"労働歌"},
+  {song:"祖谷甚句", place:"祖谷渓", muni:"三好市", pref:"徳島県", lat:33.9400, lng:133.8400, acc:"area", cat:"民謡"},
+  {song:"鳴門大漁節", place:"鳴門の海", muni:"鳴門市", pref:"徳島県", lat:34.1730, lng:134.6090, acc:"area", cat:"民謡"},
+  {song:"鳴門馬子唄ばやし", place:"鳴門市", muni:"鳴門市", pref:"徳島県", lat:34.1680, lng:134.6150, acc:"area", cat:"民謡"},
+  {song:"伊勢音頭", place:"古市・川崎", muni:"伊勢市", pref:"三重県", lat:34.4870, lng:136.7090, acc:"area", cat:"民謡"},
+  {song:"お木曳木遣", place:"中島町・古市", muni:"伊勢市", pref:"三重県", lat:34.4900, lng:136.7150, acc:"area", cat:"神事歌"},
+  {song:"お蔭踊り", place:"宇治・おはらい町", muni:"伊勢市", pref:"三重県", lat:34.4550, lng:136.7280, acc:"area", cat:"盆踊り"},
+  {song:"尾鷲節", place:"尾鷲市街", muni:"尾鷲市", pref:"三重県", lat:34.0700, lng:136.1910, acc:"area", cat:"民謡"},
+  {song:"桑名の殿様", place:"桑名宿", muni:"桑名市", pref:"三重県", lat:35.0620, lng:136.6840, acc:"area", cat:"民謡"},
+  {song:"かんこ踊り（羯鼓踊）", place:"池山（野登寺）", muni:"亀山市", pref:"三重県", lat:34.8800, lng:136.4000, acc:"area", cat:"祭り・芸能"},
+  {song:"安乗の人形芝居", place:"安乗", muni:"志摩市", pref:"三重県", lat:34.3570, lng:136.9050, acc:"area", cat:"芝居・芸能"}
+];
+
+var DIRS16 = ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
+
+var state = {
+  pos: null, isDemo: false, rangeKm: 32, selected: -1, computed: [],
+  park: null, trail: [], trailOn: false, watchId: null,
+  dialogOn: false, dialogTier: null, ttsOn: true
+};
+
+/* ===== FieldLog（localStorage・app.html の logger を簡略移植） ===== */
+var LOG_KEY = "minyo-navi-log-v1";
+var FieldLog = {
+  sessionId: (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2),
+  startedAt: new Date().toISOString(),
+  _load(){ try { return JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); } catch(_) { return []; } },
+  _save(rows){ try { localStorage.setItem(LOG_KEY, JSON.stringify(rows.slice(-20000))); } catch(e){} },
+  rows(){ return this._load(); },
+  log(type, data, force){
+    var now = new Date();
+    var row = Object.assign({ ts: now.toISOString(), t_ms: now.getTime(), type: type,
+      sessionId: this.sessionId, dataset: "navi", url: location.href }, data || {});
+    var rows = this._load(); rows.push(row); this._save(rows); this._refresh();
+    return row;
+  },
+  geo(p){
+    return this.log("geo", { lat: p.lat, lng: p.lng, acc: p.acc || "", speed: p.speed || "",
+      heading: p.heading || "", pos_source: p.source || "gps",
+      nearest: nearestInfo(p), inRange: inRangeInfo(p) });
+  },
+  _refresh(){
+    var rows = this._load();
+    var el = document.getElementById("logCount"); if (el) el.textContent = rows.length;
+    var last = rows[rows.length - 1];
+    var le = document.getElementById("logLast");
+    if (le && last) le.textContent = last.type + " " + (last.ts || "").slice(11, 19);
+    var badge = document.getElementById("logBadge");
+    if (badge) { badge.textContent = "記録中"; badge.classList.remove("badge-gps-off"); }
+  }
+};
+
+function toRad(d){ return d * Math.PI / 180; }
+function haversineKm(lat1, lng1, lat2, lng2){
+  var R = 6371, dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+  var a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng/2) * Math.sin(dLng/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function bearingDeg(lat1, lng1, lat2, lng2){
+  var y = Math.sin(toRad(lng2 - lng1)) * Math.cos(toRad(lat2));
+  var x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lng2 - lng1));
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+function dirName(deg){ return DIRS16[Math.round(deg / 22.5) % 16]; }
+function fmtDist(km){
+  if (km < 1) return Math.round(km * 1000) + " m";
+  if (km < 10) return km.toFixed(1) + " km";
+  return Math.round(km) + " km";
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+function computeAll(){
+  state.computed = SPOTS.map(function(s, i){
+    var d = haversineKm(state.pos.lat, state.pos.lng, s.lat, s.lng);
+    var b = bearingDeg(state.pos.lat, state.pos.lng, s.lat, s.lng);
+    return { idx:i, song:s.song, place:s.place, muni:s.muni, pref:s.pref, lat:s.lat, lng:s.lng, acc:s.acc, cat:s.cat, dist:d, bearing:b };
+  });
+  state.computed.sort(function(a, b){ return a.dist - b.dist; });
+}
+
+function nearestInfo(p){
+  if (!p) return null;
+  var best = null;
+  for (var i = 0; i < SPOTS.length; i++){
+    var d = haversineKm(p.lat, p.lng, SPOTS[i].lat, SPOTS[i].lng);
+    if (!best || d < best.d) best = { i: i, d: d };
+  }
+  if (!best) return null;
+  return { id: SPOTS[best.i].song, dist_m: Math.round(best.d * 1000) };
+}
+function inRangeInfo(p){
+  var n = nearestInfo(p);
+  if (!n) return null;
+  return { inRange: n.dist_m <= 500, spot: n.id, dist_m: n.dist_m };
+}
+
+/* ===== 対話ナビ（1000m 以下で開始・TTS・土地別妖怪） ===== */
+var YOKAI = {
+  "和歌山県": { face: "🦝", name: "バケ狸", lines: {
+    far:  "まだ遠い。レーダーの向こうに、かすかな唄声がする。",
+    mid:  "近づいてきた。鼓の音が聞こえる。",
+    near: "もうすぐだ。踊りの輪が見えてきた。",
+    in:   "到着だ。この唄は、ここで生まれた。"
+  }},
+  "奈良県": { face: "🦌", name: "神鹿", lines: {
+    far:  "鹿がseen。遠き昔の唄の気配じゃ。",
+    mid:  "春日の森の気配が近い。唄が漂うで。",
+    near: "その先には、神の宴の唄が待っておる。",
+    in:   "着いたのう。この唄は、神に捧げられたものじゃ。"
+  }},
+  "大阪府": { face: "🎭", name: "住吉の面", lines: {
+    far:  ",portの街の唄が聞こえてこなさか？",
+    mid:  "船唄の韻が漂おる。近的やな。",
+    near: "あと稍急や。踊りの音がしてるで。",
+    in:   "ついたな。この唄は、港の記憶や。"
+  }},
+  "_default": { face: "🦝", name: "バケ狸", lines: {
+    far:  "まだ遠い。唄の気配だけする。",
+    mid:  "近づいてきた。鼓の音がする。",
+    near: "もうすぐだ。踊りの輪が見えてくる。",
+    in:   "到着だ。この唄は、ここで生まれた。"
+  }}
+};
+function yokaiFor(pref){ return YOKAI[pref] || YOKAI["_default"]; }
+
+function tierOf(distM){
+  if (distM <= 500) return "in";
+  if (distM <= 3000) return "near";
+  if (distM <= 12000) return "mid";
+  return "far";
+}
+
+function speak(text){
+  if (!state.ttsOn || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text.replace(/[「」]/g, ""));
+    u.lang = "ja-JP"; u.rate = 0.95; u.pitch = 1.0;
+    var voices = window.speechSynthesis.getVoices();
+    var ja = voices.find(function(v){ return v.lang && v.lang.toLowerCase().indexOf("ja") === 0; });
+    if (ja) u.voice = ja;
+    window.speechSynthesis.speak(u);
+  } catch(e){}
+}
+
+function dialogTick(){
+  if (!state.dialogOn || !state.pos) return;
+  computeAll();
+  var c = state.computed[0];
+  if (!c){ state.dialogTimer = setTimeout(dialogTick, 1000); return; }
+  var distM = c.dist * 1000;
+  var y = yokaiFor(c.pref);
+  var tier = tierOf(distM);
+  var line = y.lines[tier] || y.lines.far;
+
+  document.getElementById("dnFace").textContent = y.face;
+  document.getElementById("dnLine").textContent = line;
+  document.getElementById("dnSub").textContent = y.name + " — " + c.song + "（" + c.place + "）";
+  document.getElementById("dnDist").textContent = fmtDist(c.dist);
+
+  if (tier !== state.dialogTier){
+    state.dialogTier = tier;
+    speak(line);
+    FieldLog.log("dialog", { tier: tier, spot: c.song, dist_m: Math.round(distM), line: line }, true);
+  }
+  state.dialogTimer = setTimeout(dialogTick, distM <= 500 ? 2000 : 4000);
+}
+
+function dialogStart(){
+  if (!state.pos){ FieldLog.log("dialog_denied", { reason: "no_gps" }, true); alert("GPS未取得です。屋外で現在地を取得してから試してください。"); return; }
+  state.dialogOn = true; state.dialogTier = null;
+  document.getElementById("dialogNav").classList.add("on");
+  FieldLog.log("dialog_start", {}, true);
+  dialogTick();
+}
+function dialogStop(){
+  state.dialogOn = false;
+  if (state.dialogTimer){ clearTimeout(state.dialogTimer); state.dialogTimer = null; }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  document.getElementById("dialogNav").classList.remove("on");
+  FieldLog.log("dialog_stop", {}, true);
+}
+
+/* ===== レンダリング ===== */
+function render(){
+  if (!state.pos) return;
+  computeAll();
+  var radar = document.getElementById("radar");
+  var blips = document.getElementById("blips");
+  blips.innerHTML = "";
+  var W = radar.clientWidth || 320;
+  var inCount = 0;
+
+  // 近傍3件にフォーカス（#52）: 3件以外は dim
+  state.computed.forEach(function(c, rank){
+    if (c.dist > state.rangeKm) return;
+    inCount++;
+    var frac = Math.min(c.dist / state.rangeKm, 1);
+    var rPx = frac * (W / 2 - 6);
+    var rad = toRad(c.bearing);
+    var x = W / 2 + Math.sin(rad) * rPx;
+    var y = W / 2 - Math.cos(rad) * rPx;
+    var focus = rank < 3;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "blip" + (state.selected === c.idx ? " selected" : "") + (focus ? "" : " dim");
+    if (!focus){ btn.style.opacity = "0.35"; btn.style.transform = "scale(0.7)"; }
+    btn.style.left = x + "px";
+    btn.style.top = y + "px";
+    btn.style.animationDelay = ((c.idx % 7) * 0.35) + "s";
+    btn.setAttribute("aria-label", c.song + "、" + fmtDist(c.dist) + "、" + dirName(c.bearing));
+    btn.addEventListener("click", function(){ selectSpot(c.idx, false); });
+    blips.appendChild(btn);
+  });
+
+  document.getElementById("inCount").textContent = inCount;
+  document.getElementById("totalCount").textContent = SPOTS.length;
+  document.getElementById("rangeLabel").textContent =
+    state.rangeKm === 32 ? "8 km（8里）" : state.rangeKm === 9999 ? "全国" : state.rangeKm + " km";
+
+  var list = document.getElementById("spotList");
+  list.innerHTML = "";
+  state.computed.forEach(function(c, rank){
+    var inRange = c.dist <= state.rangeKm;
+    var focus = rank < 3;
+    var li = document.createElement("li");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "spot-btn" + (inRange ? "" : " out") + (state.selected === c.idx ? " selected" : "");
+    if (!focus && inRange) btn.style.opacity = "0.55";
+    btn.innerHTML =
+      '<span class="spot-main">' +
+        '<span class="spot-song">' + esc(c.song) + (focus ? " ◆" : "") + '</span>' +
+        '<span class="spot-sub">' + esc(c.place) + ' ・ ' + esc(c.muni) + '（' + esc(c.pref) + '）</span>' +
+      '</span>' +
+      '<span class="range-badge">' + (inRange ? "範囲内" : "範囲外") + '</span>' +
+      '<span class="spot-dist"><span class="d mono">' + fmtDist(c.dist) + '</span>' +
+      '<span class="b">' + dirName(c.bearing) + ' ' + Math.round(c.bearing) + '°</span></span>';
+    btn.addEventListener("click", function(){ selectSpot(c.idx, true); });
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+  document.getElementById("listCount").textContent = "範囲内 " + inCount + " 件 ／ 全" + SPOTS.length + "件";
+
+  if (state.selected >= 0) renderDetail();
+  updateTrailPanel();
+
+  // 1000m 以下で対話ナビ自動開始（#48）
+  var nearest = state.computed[0];
+  if (nearest && nearest.dist * 1000 <= 1000 && !state.dialogOn && !state.autoDialogDone){
+    state.autoDialogDone = true;
+    dialogStart();
+  }
+}
+
+function renderDetail(){
+  var c = null;
+  for (var i = 0; i < state.computed.length; i++){
+    if (state.computed[i].idx === state.selected){ c = state.computed[i]; break; }
+  }
+  if (!c) return;
+  var box = document.getElementById("detail");
+  box.className = "detail";
+  box.innerHTML =
+    '<p class="song"><span class="tag">' + esc(c.cat) + '</span>' +
+    '<span class="tag ' + (c.acc === "area" ? "acc-area" : "") + '">' +
+      (c.acc === "area" ? "座標：概略" : "座標：特定済") + '</span>' + esc(c.song) + '</p>' +
+    '<p class="place">' + esc(c.place) + ' ― ' + esc(c.muni) + '（' + esc(c.pref) + '）</p>' +
+    '<div class="detail-grid">' +
+      '<div class="cell"><div class="k">距離</div><div class="v"><span class="mono">' + fmtDist(c.dist) + '</span></div></div>' +
+      '<div class="cell"><div class="k">方角</div><div class="v">' + dirName(c.bearing) + ' <span class="mono">' + Math.round(c.bearing) + '°</span></div></div>' +
+      '<div class="cell"><div class="k">緯度</div><div class="v mono">' + c.lat.toFixed(4) + '</div></div>' +
+      '<div class="cell"><div class="k">経度</div><div class="v mono">' + c.lng.toFixed(4) + '</div></div>' +
+    '</div>';
+}
+
+function selectSpot(idx, scroll){
+  state.selected = idx;
+  render();
+  if (scroll){
+    var box = document.getElementById("detail");
+    if (box) box.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+}
+
+function setStatus(){
+  var text = document.getElementById("statusText");
+  var coords = document.getElementById("statusCoords");
+  var dot = document.getElementById("statusDot");
+  var box = document.getElementById("statusBox");
+  if (!state.pos){
+    text.innerHTML = "<strong>GPS未取得 — 屋外で位置情報を許可してください</strong>";
+    coords.textContent = "";
+    box.classList.add("demo");
+    dot.classList.add("badge-gps-off");
+    return;
+  }
+  box.classList.remove("demo");
+  dot.classList.remove("badge-gps-off");
+  coords.textContent = "LAT " + state.pos.lat.toFixed(5) + " / LNG " + state.pos.lng.toFixed(5);
+  text.innerHTML = "<strong>実GPS取得中</strong>";
+}
+
+function usePosition(lat, lng, isDemo){
+  // navi.html は実GPS専用: isDemo=true は拒否
+  if (isDemo){ FieldLog.log("gps_denied", { reason: "demo_fallback_blocked" }, true); return; }
+  state.pos = { lat: lat, lng: lng };
+  state.isDemo = false;
+  setStatus();
+  FieldLog.geo({ lat: lat, lng: lng, source: "gps" });
+  if (state.trailOn){
+    state.trail.push({ lat: lat, lng: lng, ts: new Date().toISOString() });
+    if (state.trail.length > 2000) state.trail.shift();
+  }
+  render();
+}
+
+function requestLocation(){
+  var btn = document.getElementById("gpsBtn");
+  btn.disabled = true; btn.textContent = "取得中…";
+  function done(){ btn.disabled = false; btn.textContent = "現在地を再取得"; }
+  if (!("geolocation" in navigator)){
+    FieldLog.log("gps_unavailable", {}, true);
+    document.getElementById("statusText").innerHTML = "<strong>この端末では位置情報が使えません</strong>";
+    done(); return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    function(p){ usePosition(p.coords.latitude, p.coords.longitude, false); done(); },
+    function(err){
+      FieldLog.log("gps_error", { code: err.code, message: err.message }, true);
+      document.getElementById("statusText").innerHTML = "<strong>GPSエラー — 屋外で位置情報を許可してください</strong>";
+      done();
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
+  );
+}
+
+/* ===== 駐車場・trail ===== */
+function parkMark(){
+  if (!state.pos){ FieldLog.log("park_denied", { reason: "no_gps" }, true); alert("GPS未取得です"); return; }
+  state.park = { lat: state.pos.lat, lng: state.pos.lng, ts: new Date().toISOString() };
+  FieldLog.log("park_mark", { lat: state.park.lat, lng: state.park.lng }, true);
+  updateTrailPanel();
+}
+function trailToggle(){
+  state.trailOn = !state.trailOn;
+  var btn = document.getElementById("trailBtn");
+  btn.classList.toggle("on", state.trailOn);
+  btn.textContent = state.trailOn ? "👣 trail 記録中（タップで停止）" : "👣 trail 記録";
+  FieldLog.log("trail_toggle", { on: state.trailOn }, true);
+  document.getElementById("trailPanel").style.display = "block";
+}
+function updateTrailPanel(){
+  var panel = document.getElementById("trailPanel");
+  if (!state.park && state.trail.length === 0){ panel.style.display = "none"; return; }
+  panel.style.display = "block";
+  var pk = document.getElementById("parkInfo");
+  pk.textContent = state.park ? (state.park.lat.toFixed(5) + "," + state.park.lng.toFixed(5)) : "未記録";
+  var ti = document.getElementById("trailInfo");
+  var distM = 0;
+  for (var i = 1; i < state.trail.length; i++){
+    distM += haversineKm(state.trail[i-1].lat, state.trail[i-1].lng, state.trail[i].lat, state.trail[i].lng) * 1000;
+  }
+  ti.textContent = state.trail.length + " pt / " + Math.round(distM) + " m";
+  var pd = document.getElementById("parkDist");
+  if (state.park && state.pos){
+    pd.textContent = fmtDist(haversineKm(state.park.lat, state.park.lng, state.pos.lat, state.pos.lng));
+  } else { pd.textContent = "–"; }
+}
+
+/* ===== 書き出し ===== */
+function exportJSONL(){
+  var rows = FieldLog.rows();
+  var reflect = {
+    type: "reflect", ts: new Date().toISOString(),
+    stars: reflectState.stars, questions: reflectState.questions,
+    text: document.getElementById("reflectText").value,
+    park: state.park, trail_points: state.trail.length,
+    trail: state.trail.slice(-500)
+  };
+  var all = rows.concat([reflect]);
+  var body = all.map(function(r){ return JSON.stringify(r); }).join("\n") + "\n";
+  var blob = new Blob([body], { type: "application/x-ndjson;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "navi-log_" + new Date().toISOString().replace(/[:.]/g, "-") + ".jsonl";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  FieldLog.log("export_jsonl", { count: all.length }, true);
+}
+function copySummary(){
+  var rows = FieldLog.rows();
+  var last = rows[rows.length - 1];
+  var lines = [
+    "# navi field log summary",
+    "exported_at: " + new Date().toISOString(),
+    "session_id: " + FieldLog.sessionId,
+    "count: " + rows.length,
+    "park: " + (state.park ? state.park.lat + "," + state.park.lng : "-"),
+    "trail_points: " + state.trail.length,
+    "stars: " + reflectState.stars,
+    "reflect: " + (document.getElementById("reflectText").value || "-"),
+    "url: " + location.href
+  ];
+  var text = lines.join("\n");
+  try { navigator.clipboard.writeText(text); alert("要約をコピーしました"); }
+  catch(_) { prompt("コピーしてください", text); }
+  FieldLog.log("copy_summary", { count: rows.length }, true);
+}
+
+/* ===== 感想 ===== */
+var reflectState = { stars: 0, questions: {} };
+document.getElementById("starRow").addEventListener("click", function(e){
+  var t = e.target.closest(".star"); if (!t) return;
+  reflectState.stars = parseInt(t.getAttribute("data-v"), 10);
+  document.querySelectorAll("#starRow .star").forEach(function(s){
+    s.classList.toggle("on", parseInt(s.getAttribute("data-v"), 10) <= reflectState.stars);
+  });
+  FieldLog.log("reflect_star", { stars: reflectState.stars }, true);
+});
+document.getElementById("ynRow").addEventListener("click", function(e){
+  var t = e.target.closest(".yn"); if (!t) return;
+  var k = t.getAttribute("data-k");
+  reflectState.questions[k] = reflectState.questions[k] === "yes" ? "no" : "yes";
+  t.classList.toggle("on", reflectState.questions[k] === "yes");
+  t.textContent = k.toUpperCase() + (reflectState.questions[k] === "yes" ? " ✓" : "");
+  FieldLog.log("reflect_yn", { q: k, v: reflectState.questions[k] }, true);
+});
+
+/* ===== 初期化 ===== */
+document.querySelectorAll("#rangeSeg button").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll("#rangeSeg button").forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
+    b.setAttribute("aria-pressed", "true");
+    state.rangeKm = parseFloat(b.getAttribute("data-range"));
+    render();
+  });
+});
+document.getElementById("gpsBtn").addEventListener("click", requestLocation);
+document.getElementById("parkBtn").addEventListener("click", parkMark);
+document.getElementById("trailBtn").addEventListener("click", trailToggle);
+document.getElementById("dialogBtn").addEventListener("click", function(){
+  if (state.dialogOn) dialogStop(); else dialogStart();
+});
+document.getElementById("dnStop").addEventListener("click", dialogStop);
+document.getElementById("exportBtn").addEventListener("click", exportJSONL);
+document.getElementById("copyBtn").addEventListener("click", copySummary);
+
+// watchPosition で継続更新（歩行追従）
+function startWatch(){
+  if (!("geolocation" in navigator)) return;
+  state.watchId = navigator.geolocation.watchPosition(
+    function(p){
+      usePosition(p.coords.latitude, p.coords.longitude, false);
+      if (p.coords.speed != null) state.pos.speed = p.coords.speed;
+    },
+    function(err){ FieldLog.log("watch_error", { code: err.code, message: err.message }, true); },
+    { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 }
+  );
+}
+
+FieldLog.log("session_start", { screen: { w: screen.width, h: screen.height } }, true);
+FieldLog._refresh();
+document.getElementById("statusText").innerHTML = "<strong>現在地を取得中…（実GPS専用）</strong>";
+requestLocation();
+startWatch();
+</script>
+<script>
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
+</script>
+</body>
+</html>
