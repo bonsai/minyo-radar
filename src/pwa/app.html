@@ -113,6 +113,32 @@
         <div class="mockNote">長押しで連続歩行。再読込で通常モードに戻ります。</div>
       </div>
     </div>
+
+    <div class="group" id="fieldLogPanel">
+      <h3>実地テストログ（生データ）</h3>
+      <div class="cell" style="flex-direction:column; align-items:stretch; gap:8px;">
+        <div id="fieldLogStatus" class="sub" style="font-size:12px; line-height:1.6;">記録待機中</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="sub" id="logNoteBtn" style="margin:0; flex:1;">メモ記録</button>
+          <button class="sub" id="logMarkBtn" style="margin:0; flex:1;">地点マーク</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="sub" id="logExportJsonlBtn" style="margin:0; flex:1;">JSONL保存</button>
+          <button class="sub" id="logExportCsvBtn" style="margin:0; flex:1;">CSV保存</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="sub" id="logCopyBtn" style="margin:0; flex:1;">要約コピー</button>
+          <button class="sub" id="logClearBtn" style="margin:0; flex:1; color:#ff9f9f;">ログ消去</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label class="sub" style="display:flex; gap:6px; align-items:center; margin:0;">
+            <input type="checkbox" id="logAuto" checked> 自動記録
+          </label>
+          <span class="sub" id="logCount" style="margin-left:auto; font-size:11px;"></span>
+        </div>
+        <div class="sub" style="font-size:11px; line-height:1.6;">GPS生値（lat/lng/accuracy/speed/heading等）・距離・圏内出入り・操作を端末内に記録。スクショ不要。JSONLは1行1イベント。</div>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -218,6 +244,185 @@ const LANDMARKS = [
 const RANGE_KM = 32, CX = 200, CY = 200, R = 190;
 const CLUSTER_KM = 4.0; // #39: 4km以内の密集スポットはクラスタ代表のみ表示
 const got = new Set(JSON.parse(localStorage.getItem("minyo-medals") || "[]"));
+
+// ===== Field test raw-data logger (localStorage, export as JSONL/CSV) =====
+const FIELD_LOG_KEY = "minyo-field-log-v1";
+const FIELD_LOG_META_KEY = "minyo-field-log-meta-v1";
+const FieldLog = {
+  enabled: true,
+  max: 20000,
+  lastGeoMs: 0,
+  geoMinIntervalMs: 5000,
+  sessionId: (crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2)),
+  startedAt: new Date().toISOString(),
+  _load() {
+    try { return JSON.parse(localStorage.getItem(FIELD_LOG_KEY) || "[]"); } catch (_) { return []; }
+  },
+  _save(rows) {
+    try { localStorage.setItem(FIELD_LOG_KEY, JSON.stringify(rows.slice(-this.max))); } catch (e) { console.warn("field log save failed", e); }
+  },
+  meta() {
+    return {
+      sessionId: this.sessionId,
+      startedAt: this.startedAt,
+      userAgent: navigator.userAgent,
+      url: location.href,
+      datasetKey: (typeof DATA_KEY !== "undefined" ? DATA_KEY : ""),
+      datasetPath: (typeof SPOTS_PATH !== "undefined" ? SPOTS_PATH : ""),
+      tzOffsetMin: new Date().getTimezoneOffset(),
+    };
+  },
+  rows() { return this._load(); },
+  clear() { localStorage.removeItem(FIELD_LOG_KEY); this._refresh(); },
+  log(type, data = {}, force = false) {
+    if (!this.enabled && !force) return null;
+    const now = new Date();
+    const row = {
+      ts: now.toISOString(),
+      t_ms: now.getTime(),
+      type,
+      ...this.meta(),
+      ...data,
+    };
+    const rows = this._load();
+    rows.push(row);
+    this._save(rows);
+    this._refresh(row);
+    return row;
+  },
+  note(text) {
+    const t = (text || "").trim();
+    if (!t) return null;
+    return this.log("note", { note: t, ...this._context() }, true);
+  },
+  mark(label) {
+    return this.log("mark", { note: label || "manual mark", ...this._context() }, true);
+  },
+  _nearest(pos) {
+    if (!pos || typeof SPOTS === "undefined" || !SPOTS.length) return null;
+    let best = null;
+    for (const s of SPOTS) {
+      const d = haversineKm(pos.lat, pos.lng, s.lat, s.lng);
+      if (!best || d < best.d) best = { s, d };
+    }
+    if (!best) return null;
+    return {
+      nearestSpotId: best.s.id || "",
+      nearestSpotName: best.s.song || "",
+      nearestSpotPlace: best.s.place || "",
+      nearestDistM: Math.round(best.d * 1000 * 100) / 100,
+      nearestBearingDeg: Math.round(bearingDeg(pos.lat, pos.lng, best.s.lat, best.s.lng) * 100) / 100,
+      nearestRadiusM: best.s.radius_m || "",
+      inRange: (best.d * 1000 <= (best.s.radius_m || 0)),
+    };
+  },
+  _context(extraPos) {
+    const pos = extraPos || (typeof myPos !== "undefined" ? myPos : null);
+    const nearest = this._nearest(pos);
+    return {
+      pos_lat: pos ? pos.lat : "",
+      pos_lng: pos ? pos.lng : "",
+      pos_source: (typeof mockMode !== "undefined" && mockMode) ? "mock" : ((typeof simMode !== "undefined" && simMode) ? "sim" : "gps"),
+      inRangeSpotId: (typeof inRangeSpot !== "undefined" && inRangeSpot && inRangeSpot.id) ? inRangeSpot.id : "",
+      inRangeSpotName: (typeof inRangeSpot !== "undefined" && inRangeSpot && inRangeSpot.song) ? inRangeSpot.song : "",
+      mockMode: !!(typeof mockMode !== "undefined" && mockMode),
+      simMode: !!(typeof simMode !== "undefined" && simMode),
+      ...(nearest || {}),
+    };
+  },
+  logGeo(raw, source = "geolocation") {
+    const now = Date.now();
+    if (now - this.lastGeoMs < this.geoMinIntervalMs) return null;
+    this.lastGeoMs = now;
+    const c = raw && raw.coords ? raw.coords : raw || {};
+    const pos = (typeof c.latitude === "number" && typeof c.longitude === "number") ? { lat: c.latitude, lng: c.longitude } : (typeof myPos !== "undefined" ? myPos : null);
+    return this.log("geo", {
+      source,
+      lat: c.latitude ?? "",
+      lng: c.longitude ?? "",
+      accuracy_m: c.accuracy ?? "",
+      altitude_m: c.altitude ?? "",
+      altitudeAccuracy_m: c.altitudeAccuracy ?? "",
+      heading_deg: c.heading ?? "",
+      speed_mps: c.speed ?? "",
+      geo_timestamp: raw && raw.timestamp ? raw.timestamp : "",
+      ...this._context(pos),
+    });
+  },
+  logGeoError(err, source = "geolocation") {
+    return this.log("geo_error", {
+      source,
+      error_code: err && err.code != null ? err.code : "",
+      error_message: err && err.message ? err.message : String(err || ""),
+      ...this._context(),
+    }, true);
+  },
+  logEvent(name, data = {}, force = false) {
+    return this.log("event", { event: name, ...this._context(), ...data }, force);
+  },
+  _refresh(lastRow) {
+    const el = document.getElementById("fieldLogStatus");
+    const countEl = document.getElementById("logCount");
+    const rows = this._load();
+    if (countEl) countEl.textContent = rows.length + "件";
+    if (!el) return;
+    const last = lastRow || rows[rows.length - 1];
+    if (!last) { el.textContent = "記録待機中"; return; }
+    const t = (last.ts || "").replace("T", " ").replace("Z", "Z");
+    const pos = (last.lat && last.lng) ? ("lat=" + Number(last.lat).toFixed(6) + " lng=" + Number(last.lng).toFixed(6) + " acc=" + (last.accuracy_m ?? "") + "m")
+      : ((last.pos_lat && last.pos_lng) ? ("pos=" + Number(last.pos_lat).toFixed(6) + "," + Number(last.pos_lng).toFixed(6)) : "pos=-");
+    const ev = last.event ? (" event=" + last.event) : (last.type === "note" ? " note" : (last.type === "mark" ? " mark" : ""));
+    const near = last.nearestSpotName ? (" nearest=" + last.nearestSpotName + "(" + last.nearestDistM + "m)") : "";
+    el.textContent = t + " " + last.type + ev + " " + pos + near + " / " + rows.length + "件";
+  },
+  _download(name, text, mime) {
+    const blob = new Blob([text], { type: mime });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  },
+  exportJSONL() {
+    const rows = this._load();
+    const body = rows.map(r => JSON.stringify(r)).join("\n") + (rows.length ? "\n" : "");
+    const name = "minyo-field-log_" + new Date().toISOString().replace(/[:.]/g,"-") + ".jsonl";
+    this._download(name, body, "application/x-ndjson;charset=utf-8");
+    this.logEvent("export_jsonl", { count: rows.length }, true);
+  },
+  exportCSV() {
+    const rows = this._load();
+    const cols = ["ts","t_ms","type","event","source","lat","lng","accuracy_m","altitude_m","altitudeAccuracy_m","heading_deg","speed_mps","geo_timestamp","pos_lat","pos_lng","pos_source","nearestSpotId","nearestSpotName","nearestSpotPlace","nearestDistM","nearestBearingDeg","nearestRadiusM","inRange","inRangeSpotId","inRangeSpotName","mockMode","simMode","datasetKey","datasetPath","note","sessionId","url"];
+    const esc = (v) => {
+      const s = v == null ? "" : String(v);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+    };
+    const lines = [cols.join(",")];
+    for (const r of rows) lines.push(cols.map(c => esc(r[c])).join(","));
+    const name = "minyo-field-log_" + new Date().toISOString().replace(/[:.]/g,"-") + ".csv";
+    this._download(name, "\uFEFF" + lines.join("\n") + "\n", "text/csv;charset=utf-8");
+    this.logEvent("export_csv", { count: rows.length }, true);
+  },
+  async copySummary() {
+    const rows = this._load();
+    const last = rows[rows.length - 1];
+    const lines = [
+      "# minyo-radar field log summary",
+      "exported_at: " + new Date().toISOString(),
+      "session_id: " + this.sessionId,
+      "dataset: " + (typeof DATA_KEY !== "undefined" ? DATA_KEY : "") + " (" + (typeof SPOTS_PATH !== "undefined" ? SPOTS_PATH : "") + ")",
+      "count: " + rows.length,
+      "last: " + (last ? last.ts : "-"),
+      "last_pos: " + (last && last.pos_lat ? last.pos_lat + "," + last.pos_lng : "-"),
+      "last_nearest: " + (last && last.nearestSpotName ? last.nearestSpotName + " " + last.nearestDistM + "m" : "-"),
+      "url: " + location.href,
+      "ua: " + navigator.userAgent,
+    ];
+    const text = lines.join("\n");
+    try { await navigator.clipboard.writeText(text); this.logEvent("copy_summary", { count: rows.length }, true); alert("要約をコピーしました"); }
+    catch (_) { prompt("コピーしてください", text); }
+  }
+};
 // 4km以内のスポットをクラスタ化。代表=未クラスタ化スポットのうち配列先頭（データ順）。
 // s._cluster = { rep: <代表spot>, members: [spot,...], size }
 function buildClusters(){
@@ -284,6 +489,7 @@ function mockStep(){
   const wrap = document.getElementById("warajiWrap");
   wrap.classList.remove("stepping"); void wrap.offsetWidth; wrap.classList.add("stepping");
   renderMockTrail();
+  FieldLog.logEvent("mock_step", { targetSpotId: best.s.id, targetSpotName: best.s.song, targetDistM: Math.round(best.d*1000) });
   render();
 }
 
@@ -326,6 +532,7 @@ function render(){
   }
   const status = document.getElementById("status"), nearest = document.getElementById("nearest");
   if(!myPos){ status.textContent = "位置情報を待っています…"; return; }
+  FieldLog._refresh();
   let best = null;
   for(const s of SPOTS){
     const dist = haversineKm(myPos.lat, myPos.lng, s.lat, s.lng);
@@ -406,6 +613,7 @@ function enterRange(s){
   document.getElementById("status").textContent = "圏内だよ。何かある";
   if(navigator.vibrate) navigator.vibrate([120,60,120,60,240]);
   beep();
+  FieldLog.logEvent("enter_range", { spotId: s.id, spotName: s.song, spotPlace: s.place, radius_m: s.radius_m, dist_m: Math.round((s._dist||0)*1000) }, true);
   document.getElementById("cardSong").textContent = s.song;
   document.getElementById("cardPlace").textContent = s.place;
   document.getElementById("cardTheme").textContent = "メダルのモチーフ：" + s.theme;
@@ -415,8 +623,10 @@ function enterRange(s){
   document.getElementById("card").style.display = "block";
 }
 function exitRange(){
+  const prev = inRangeSpot;
   inRangeSpot = null;
   document.body.classList.remove("inrange");
+  FieldLog.logEvent("exit_range", { spotId: prev ? prev.id : "", spotName: prev ? prev.song : "" }, true);
   const player = document.getElementById("spotAudio");
   if(player){ player.pause(); player.removeAttribute("src"); player.load(); player.style.display = "none"; }
   const btn = document.getElementById("audioBtn");
@@ -427,9 +637,11 @@ function exitRange(){
 }
 document.getElementById("medalBtn").addEventListener("click", ()=>{
   if(!inRangeSpot) return;
+  const wasNew = !got.has(inRangeSpot.id);
   got.add(inRangeSpot.id);
   localStorage.setItem("minyo-medals", JSON.stringify([...got]));
   document.getElementById("medalBtn").textContent = "獲得済みのメダル";
+  FieldLog.logEvent("medal_get", { spotId: inRangeSpot.id, spotName: inRangeSpot.song, wasNew }, true);
   if(navigator.vibrate) navigator.vibrate(200);
   render();
 });
@@ -488,12 +700,13 @@ document.querySelectorAll(".prefBtn").forEach(btn => {
 // デモ用の基準点（和歌山県庁付近）。GPSなし屋内リハーサル/審査用（#55相当）。
 const DEMO_HOME = { lat: 34.2305, lng: 135.1708 };
 let simMode = false;
-function enterDemoMode(reason){
+function enterDemoMode(reason, err){
   if(simMode) return;
   simMode = true;
   document.body.classList.add("simmode");
   myPos = { lat: DEMO_HOME.lat, lng: DEMO_HOME.lng };
   document.getElementById("status").textContent = reason;
+  FieldLog.logEvent("demo_mode", { note: reason, error_code: err && err.code != null ? err.code : "", error_message: err && err.message ? err.message : "" }, true);
   render();
 }
 function nearestSpot(){
@@ -507,56 +720,84 @@ document.getElementById("simBtn").addEventListener("click", ()=>{
   if(!myPos){ enterDemoMode("GPSなしデモ：和歌山県庁付近の仮想位置で開始"); }
   const best = nearestSpot();
   if(best){ simOffset = { lat: best.s.lat - myPos.lat, lng: best.s.lng - myPos.lng };
-    myPos = { lat: best.s.lat, lng: best.s.lng }; render();
+    myPos = { lat: best.s.lat, lng: best.s.lng };
+    FieldLog.logEvent("sim_jump_nearest", { nearestSpotId: best.s.id, nearestSpotName: best.s.song, nearestDistM: Math.round(best.d*1000) }, true);
+    render();
     document.getElementById("simBtn").textContent = "テスト中：" + best.s.song + " の圏内（再読込で解除）"; }
 });
 async function startGeo(){
-  const onFix = (lat,lng) => { if(!simMode){ myPos = { lat, lng }; render(); } };
-  const onErr = () => { if(!simMode) enterDemoMode("位置情報が使えないため、仮想位置でデモします（再読込で再試行）"); };
+  FieldLog.logEvent("geo_start", {}, true);
+  const onFix = (posOrLat,lngMaybe,source="watchPosition") => {
+    const raw = (posOrLat && posOrLat.coords) ? posOrLat : (typeof posOrLat === "number" ? { coords: { latitude: posOrLat, longitude: lngMaybe } } : null);
+    const lat = raw && raw.coords ? raw.coords.latitude : posOrLat;
+    const lng = raw && raw.coords ? raw.coords.longitude : lngMaybe;
+    if(typeof lat !== "number" || typeof lng !== "number") return;
+    FieldLog.logGeo(raw || { coords: { latitude: lat, longitude: lng } }, source);
+    if(!simMode){ myPos = { lat, lng }; render(); }
+  };
+  const onErr = (err, source="watchPosition") => {
+    FieldLog.logGeoError(err, source);
+    if(!simMode) enterDemoMode("位置情報が使えないため、仮想位置でデモします（再読込で再試行）", err);
+  };
   const Cap = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Geolocation;
   if(Cap){
-    try{ await Cap.requestPermissions(); }catch(e){}
+    try{ await Cap.requestPermissions(); FieldLog.logEvent("capacitor_permission_requested", {}, true); }catch(e){ FieldLog.logEvent("capacitor_permission_error", { note: String(e) }, true); }
     try{
-      Cap.watchPosition({ enableHighAccuracy:true }, (pos)=>{
-        if(pos && pos.coords) onFix(pos.coords.latitude, pos.coords.longitude); else onErr();
+      Cap.watchPosition({ enableHighAccuracy:true }, (pos, err)=>{
+        if(pos && pos.coords) onFix(pos, null, "capacitor");
+        else onErr(err || "no-position", "capacitor");
       });
-    }catch(e){ onErr(); }
+    }catch(e){ onErr(e, "capacitor"); }
   } else if(navigator.geolocation){
     const opts = { enableHighAccuracy:true, maximumAge:5000, timeout:20000 };
     if(navigator.permissions && navigator.permissions.query){
       navigator.permissions.query({ name:"geolocation" })
-        .then(r => { if(r.state === "denied") enterDemoMode("位置情報が拒否されたため、仮想位置でデモします（再読込で再試行）"); })
-        .catch(()=>{});
+        .then(r => {
+          FieldLog.logEvent("geo_permission_state", { note: r.state }, true);
+          if(r.state === "denied") enterDemoMode("位置情報が拒否されたため、仮想位置でデモします（再読込で再試行）", { code: 1, message: "permission denied" });
+        })
+        .catch((e)=>{ FieldLog.logEvent("permissions_query_error", { note: String(e) }); });
     }
     navigator.geolocation.watchPosition(
-      p => onFix(p.coords.latitude, p.coords.longitude),
-      onErr, opts);
+      p => onFix(p, null, "watchPosition"),
+      (e) => onErr(e, "watchPosition"), opts);
   } else {
-    enterDemoMode("この端末では位置情報が使えないため、仮想位置でデモします");
+    enterDemoMode("この端末では位置情報が使えないため、仮想位置でデモします", { code: 0, message: "geolocation unavailable" });
   }
 }
 let walkTimer = null;
 document.getElementById("dbgBtn").addEventListener("click", ()=>{
   const p = document.getElementById("dbgPanel");
   p.style.display = p.style.display === "none" ? "block" : "none";
+  FieldLog.logEvent("toggle_debug", { note: p.style.display }, true);
 });
 document.getElementById("walkBtn").addEventListener("click", (e)=>{
-  if(walkTimer){ clearInterval(walkTimer); walkTimer = null; e.target.textContent = "最寄りへ歩く"; return; }
+  if(walkTimer){
+    clearInterval(walkTimer); walkTimer = null; e.target.textContent = "最寄りへ歩く";
+    FieldLog.logEvent("walk_stop", {}, true);
+    return;
+  }
   if(!myPos){ enterDemoMode("GPSなしデモ：仮想位置から歩行テスト開始"); }
   e.target.textContent = "止まる";
+  FieldLog.logEvent("walk_start", { note: "speed=" + document.getElementById("dbgSpeed").value }, true);
   walkTimer = setInterval(()=>{
     let best = null;
     for(const s of SPOTS){ const d = haversineKm(myPos.lat, myPos.lng, s.lat, s.lng); if(!best || d < best.d) best = {s, d}; }
-    if(!best || best.d < 0.05){ clearInterval(walkTimer); walkTimer = null; document.getElementById("walkBtn").textContent = "最寄りへ歩く"; return; }
+    if(!best || best.d < 0.05){
+      clearInterval(walkTimer); walkTimer = null; document.getElementById("walkBtn").textContent = "最寄りへ歩く";
+      FieldLog.logEvent("walk_arrive", { nearestSpotId: best ? best.s.id : "", nearestSpotName: best ? best.s.song : "" }, true);
+      return;
+    }
     const mult = parseFloat(document.getElementById("dbgSpeed").value);
     const stepKm = (4 * mult) * (0.5 / 3600); // 0.5秒ごとの移動量
     const frac = Math.min(1, stepKm / best.d);
     myPos = { lat: myPos.lat + (best.s.lat - myPos.lat) * frac, lng: myPos.lng + (best.s.lng - myPos.lng) * frac };
+    FieldLog.logEvent("walk_step", { speed_mult: mult, step_km: stepKm, targetSpotId: best.s.id, targetSpotName: best.s.song, targetDistM: Math.round(best.d*1000) });
     render();
   }, 500);
 });
-function startMockWalking(e){ if(e && e.preventDefault) e.preventDefault(); if(mockWalkTimer) return; mockStep(); mockWalkTimer = setInterval(mockStep, 360); }
-function stopMockWalking(){ if(mockWalkTimer){ clearInterval(mockWalkTimer); mockWalkTimer = null; } }
+function startMockWalking(e){ if(e && e.preventDefault) e.preventDefault(); if(mockWalkTimer) return; FieldLog.logEvent("mock_walk_start", {}, true); mockStep(); mockWalkTimer = setInterval(mockStep, 360); }
+function stopMockWalking(){ if(mockWalkTimer){ clearInterval(mockWalkTimer); mockWalkTimer = null; FieldLog.logEvent("mock_walk_stop", {}, true); } }
 const warajiBtn = document.getElementById("warajiBtn");
 warajiBtn.addEventListener("pointerdown", startMockWalking);
 warajiBtn.addEventListener("pointerup", stopMockWalking);
@@ -568,6 +809,31 @@ function switchTab(name){
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
 }
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.view)));
+// Field-log controls
+(function(){
+  const byId = (id)=>document.getElementById(id);
+  const noteBtn = byId("logNoteBtn");
+  const markBtn = byId("logMarkBtn");
+  const jsonlBtn = byId("logExportJsonlBtn");
+  const csvBtn = byId("logExportCsvBtn");
+  const copyBtn = byId("logCopyBtn");
+  const clearBtn = byId("logClearBtn");
+  const auto = byId("logAuto");
+  if(auto){ auto.checked = FieldLog.enabled; auto.addEventListener("change", ()=>{ FieldLog.enabled = !!auto.checked; FieldLog.logEvent("log_auto_toggle", { note: String(FieldLog.enabled) }, true); }); }
+  if(noteBtn) noteBtn.addEventListener("click", ()=>{ const t = prompt("現地メモ（何が起きたか/気づき）を入力"); if(t!=null) FieldLog.note(t); });
+  if(markBtn) markBtn.addEventListener("click", ()=>{ const t = prompt("地点マークのラベル（任意）", "ここ"); FieldLog.mark(t || "ここ"); });
+  if(jsonlBtn) jsonlBtn.addEventListener("click", ()=>FieldLog.exportJSONL());
+  if(csvBtn) csvBtn.addEventListener("click", ()=>FieldLog.exportCSV());
+  if(copyBtn) copyBtn.addEventListener("click", ()=>FieldLog.copySummary());
+  if(clearBtn) clearBtn.addEventListener("click", ()=>{ if(confirm("端末内の実地テストログを消去しますか？")){ FieldLog.clear(); FieldLog.logEvent("log_cleared", {}, true); } });
+  window.addEventListener("error", (e)=>{ try{ FieldLog.logEvent("window_error", { note: e.message, source: e.filename, lineno: e.lineno, colno: e.colno }, true); }catch(_){} });
+  window.addEventListener("unhandledrejection", (e)=>{ try{ FieldLog.logEvent("unhandledrejection", { note: String(e.reason && (e.reason.message || e.reason)) }, true); }catch(_){} });
+  document.addEventListener("visibilitychange", ()=>{ FieldLog.logEvent("visibility", { note: document.visibilityState }, true); });
+  window.addEventListener("pagehide", ()=>{ FieldLog.logEvent("pagehide", {}, true); });
+  FieldLog.logEvent("session_start", { screen: { w: screen.width, h: screen.height, dpr: window.devicePixelRatio }, visibility: document.visibilityState }, true);
+  FieldLog._refresh();
+})();
+
 renderMedals();
 loadSpots();
 if(new URLSearchParams(location.search).get("mock") === "waraji") enableMockMode();
