@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02120a">
+<title>APP TESTER｜民謡レーダー 現地テスト</title>
+<link rel="stylesheet" href="css/scouter.css">
+<style>
+  .subtle{font-size:11px;color:var(--muted);line-height:1.6}
+  .panel{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .panel h2{margin:0 0 8px;font-size:13px;color:var(--phosphor);letter-spacing:.08em}
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .btn{appearance:none;border:1px solid var(--line-bright);border-radius:8px;background:#0a3d1c;color:var(--phosphor);font:inherit;font-size:12px;font-weight:700;padding:8px 10px;min-height:36px;cursor:pointer}
+  .btn:active{background:#0f5527}.btn.amber{border-color:var(--amber-dim);background:#2a1a02;color:var(--amber)}.btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}.btn.on{box-shadow:inset 0 0 0 1px var(--line-bright),0 0 8px rgba(74,222,128,.25)}
+  .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .kv .cell{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:5px 6px;min-width:0}
+  .kv .k{font-size:9px;color:var(--dim);letter-spacing:.08em}.kv .v{font-size:12px;font-weight:700;color:var(--text);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kv .v strong{color:var(--phosphor)}
+  .logbox{font-size:11px;color:var(--muted);background:#04180b;border:1px solid var(--line);border-radius:8px;padding:8px;max-height:160px;overflow:auto;white-space:pre-wrap;line-height:1.5}
+  textarea,input[type=text]{width:100%;background:#04180b;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px} textarea{min-height:64px;resize:vertical}
+  label.small{display:block;font-size:11px;color:var(--muted);margin:8px 0 4px}
+  /* sweep: clockwise + trailing light fan */
+  .sweep{animation-direction:normal !important;background:conic-gradient(from -70deg, rgba(125,255,158,0) 0deg, rgba(125,255,158,.03) 28deg, rgba(125,255,158,.18) 56deg, rgba(125,255,158,.42) 69deg, rgba(220,255,225,.95) 70deg, rgba(125,255,158,0) 71deg, rgba(125,255,158,0) 360deg) !important;}
+  .blip.dim{opacity:.18;filter:saturate(.15)}
+  .blip.focus::before{width:12px;height:12px;box-shadow:0 0 14px 4px rgba(125,255,158,.95),0 0 4px #fff}
+  .blip.focus::after{width:28px;height:28px;border-color:rgba(125,255,158,.9)}
+  .spot-btn.focus{border-color:var(--line-bright);box-shadow:0 0 10px rgba(34,197,94,.18)}
+  .spot-btn.dim{opacity:.35}
+  .focus-rank{flex:0 0 auto;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;border:1px solid var(--line-bright);color:var(--phosphor);background:#083a19}
+  .spot-btn.dim .focus-rank{border-color:var(--line);color:var(--dim);background:transparent}
+  .nav-big{font-size:15px;font-weight:800;color:var(--phosphor);margin-top:4px}
+  @media (max-width:420px){ .kv{grid-template-columns:repeat(2,1fr);} .detail-grid{grid-template-columns:repeat(2,1fr);} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>APP TESTER</h1>
+      <div class="subtitle">現地テスト・実GPSのみ ／ scouter派生</div>
+    </div>
+    <div id="statusBox" class="status demo">
+      <span class="dot"></span>
+      <div class="text">
+        <div><strong id="statusStrong">GPS未開始</strong> <span id="statusNote">「GPS開始」を押す（実GPSのみ・仮想位置なし）</span></div>
+        <div class="coords mono" id="statusCoords">lat --- / lng --- / acc ---</div>
+        <div class="nav-big" id="navBig"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="controls" aria-label="操作">
+    <div class="seg" id="rangeSeg" aria-label="表示距離">
+      <button type="button" data-range="0.1" aria-pressed="false">100m</button>
+      <button type="button" data-range="1" aria-pressed="false">1km</button>
+      <button type="button" data-range="32" aria-pressed="true">8里</button>
+      <button type="button" data-range="1200" aria-pressed="false">全国</button>
+    </div>
+    <button type="button" id="autoRangeBtn" class="btn on">AUTOスケール ON</button>
+    <button type="button" id="gpsBtn" class="gps-btn">GPS開始</button>
+    <button type="button" id="ttsBtn" class="audio-btn">🔈 対話ナビ（TTS）OFF</button>
+  </div>
+  <div class="subtle" id="modeLine">モード: 待機中（1000m以内で対話ナビ開始 / 4段階スケール）</div>
+
+  <div class="radar-frame" id="radarFrame" aria-label="レーダー">
+    <svg class="rings" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="47" fill="none" stroke="#22c55e" stroke-width="0.6" opacity="0.9"/>
+      <circle cx="50" cy="50" r="35.25" fill="none" stroke="#22c55e" stroke-width="0.4" opacity="0.55"/>
+      <circle cx="50" cy="50" r="23.5" fill="none" stroke="#22c55e" stroke-width="0.4" opacity="0.55"/>
+      <circle cx="50" cy="50" r="11.75" fill="none" stroke="#22c55e" stroke-width="0.4" opacity="0.55"/>
+      <line x1="50" y1="3" x2="50" y2="97" stroke="#22c55e" stroke-width="0.35" opacity="0.45"/>
+      <line x1="3" y1="50" x2="97" y2="50" stroke="#22c55e" stroke-width="0.35" opacity="0.45"/>
+      <line x1="16.5" y1="16.5" x2="83.5" y2="83.5" stroke="#22c55e" stroke-width="0.25" opacity="0.25"/>
+      <line x1="83.5" y1="16.5" x2="16.5" y2="83.5" stroke="#22c55e" stroke-width="0.25" opacity="0.25"/>
+    </svg>
+    <div class="sweep" aria-hidden="true"></div>
+    <div class="cardinal n">N</div><div class="cardinal e">E</div><div class="cardinal s">S</div><div class="cardinal w">W</div>
+    <div class="center-mark" aria-hidden="true"></div>
+    <div id="blips"></div>
+  </div>
+  <div class="radar-meta">
+    <div>RANGE <span class="mono" id="rangeLabel">32 km</span> <span class="subtle" id="autoLabel">AUTO</span></div>
+    <div>BLIPS <span class="mono" id="blipCount">0 / 0</span></div>
+  </div>
+  <div id="detail" class="detail empty" aria-live="polite">スポットを選ぶと距離・方位が出ます。実GPSで近づくと自動更新。</div>
+
+  <div class="panel">
+    <h2>現地ログ（生データ＋イベント＋感想）</h2>
+    <div class="kv">
+      <div class="cell"><div class="k">GPS点数</div><div class="v"><strong id="gpsCount">0</strong></div></div>
+      <div class="cell"><div class="k">累計移動</div><div class="v"><strong id="moveM">0</strong> m</div></div>
+      <div class="cell"><div class="k">最寄り</div><div class="v" id="nearestCell">---</div></div>
+      <div class="cell"><div class="k">圏内</div><div class="v" id="inCell">---</div></div>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <button class="btn" data-ev="発見">発見</button>
+      <button class="btn" data-ev="接近">接近</button>
+      <button class="btn" data-ev="圏内">圏内</button>
+      <button class="btn" data-ev="離脱">離脱</button>
+      <button class="btn" data-ev="地点マーク">地点マーク</button>
+      <button class="btn amber" data-ev="問題">問題</button>
+    </div>
+    <label class="small">メモ（その場の一言・あとで追記OK）</label>
+    <div class="row" style="margin-bottom:6px;">
+      <input type="text" id="noteInput" placeholder="例: 石碑が見えた / 音が出た" style="flex:1;min-width:160px;">
+      <button class="btn" id="noteBtn">メモ記録</button>
+    </div>
+    <label class="small">ユーザーの感想（あとで記入する欄・自動保存）</label>
+    <textarea id="impression" placeholder="帰ってからでOK。何を感じたか、次に直すこと。"></textarea>
+    <div class="row" style="margin-top:8px;">
+      <button class="btn" id="exportJsonl">JSONL書き出し</button>
+      <button class="btn" id="exportMd">Markdown書き出し</button>
+      <button class="btn ghost" id="copySum">要約コピー</button>
+      <button class="btn ghost" id="clearLog">ログ消去</button>
+    </div>
+    <div class="subtle" id="logMeta" style="margin-top:6px;">保存先: localStorage（minyo-field-tester-v1）</div>
+    <div class="logbox" id="logBox" style="margin-top:8px;">ログなし</div>
+  </div>
+
+  <div class="list-head">
+    <h2>NEARBY SPOTS</h2>
+    <div class="count" id="spotCount">0件</div>
+  </div>
+  <ul class="spots" id="spotList"></ul>
+  <footer><strong>実地テスト専用。</strong>実GPSのみ（仮想位置フォールバックなし）。1000m以内で対話ナビ(TTS)開始・スケール自動切替。ログは端末内に保存されJSONL/MDで書き出せます。</footer>
+</div>
+
+<script>
+(() => {
+  const DATASETS = {"":"data/minyo-3pref.geojson","wakayama-poc":"data/wakayama-poc.geojson","wakayama-mvp":"data/wakayama-mvp.geojson","wakayama-max":"data/wakayama-50.geojson","wakayama-50":"data/wakayama-50.geojson","wakayama-1":"data/wakayama-poc.geojson","wakayama-7":"data/wakayama-mvp.geojson"};
+  const DATA_KEY = new URLSearchParams(location.search).get("data") || "";
+  const SPOTS_PATH = DATASETS[DATA_KEY] || DATASETS[""];
+  const FALLBACK = [{id:"wakayama-okubo-jitsuki",name:"大窪の地搗唄",place:"海南市下津町大窪",lat:34.13,lng:135.17,region:"和歌山県",radius_m:500,category:"労作",audioUrl:""},{id:"wakayama-kushimoto",name:"串本節",place:"東牟婁郡串本町",lat:33.4858,lng:135.7869,region:"和歌山県",radius_m:500,category:"漁唄",audioUrl:""}];
+  const LOG_KEY="minyo-field-tester-v1", IMP_KEY="minyo-field-tester-impression-v1";
+  const SESSION_ID=(crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(16).slice(2));
+  const state={pos:null,watchId:null,spots:[],selectedId:null,rangeKm:32,autoRange:true,ttsOn:false,navActive:false,lastTier:"",lastSpokenAt:0,lastNearestId:"",inRangeId:null,gpsCount:0,moveM:0,lastGpsPt:null};
+  const $=(id)=>document.getElementById(id);
+  const statusBox=$("statusBox"),statusStrong=$("statusStrong"),statusNote=$("statusNote"),statusCoords=$("statusCoords"),navBig=$("navBig");
+  const rangeSeg=$("rangeSeg"),autoRangeBtn=$("autoRangeBtn"),gpsBtn=$("gpsBtn"),ttsBtn=$("ttsBtn");
+  const rangeLabel=$("rangeLabel"),autoLabel=$("autoLabel"),blipCount=$("blipCount"),blipsEl=$("blips"),detailEl=$("detail"),spotListEl=$("spotList"),spotCountEl=$("spotCount");
+  const gpsCountEl=$("gpsCount"),moveMEl=$("moveM"),nearestCell=$("nearestCell"),inCell=$("inCell"),logBox=$("logBox"),logMeta=$("logMeta"),noteInput=$("noteInput"),impressionEl=$("impression");
+
+  function now(){return new Date();} function iso(){return now().toISOString();}
+  function loadLogs(){try{return JSON.parse(localStorage.getItem(LOG_KEY)||"[]");}catch(_){return[];}}
+  function saveLogs(rows){localStorage.setItem(LOG_KEY,JSON.stringify(rows.slice(-20000)));}
+  function context(){const b=nearest();return {pos_lat:state.pos?state.pos.lat:"",pos_lng:state.pos?state.pos.lng:"",pos_acc_m:state.pos&&state.pos.acc!=null?state.pos.acc:"",nearest_id:b?b.s.id:"",nearest_name:b?b.s.name:"",nearest_dist_m:b?Math.round(b.d*1000):"",range_km:state.rangeKm,nav_active:state.navActive,auto_range:state.autoRange,tts_on:state.ttsOn};}
+  function appendLog(type,data={}){const row={ts:iso(),t_ms:Date.now(),session_id:SESSION_ID,type,page:"app-tester",dataset:DATA_KEY||"(default)",...context(),...data};const rows=loadLogs();rows.push(row);saveLogs(rows);renderLogTail(rows);return row;}
+  function renderLogTail(rows){const tail=rows.slice(-8).reverse().map(r=>{const t=(r.ts||"").slice(11,19);const ev=r.event?` ${r.event}`:"";const n=r.note?` ${r.note}`:"";const p=(r.lat&&r.lng)?` ${Number(r.lat).toFixed(5)},${Number(r.lng).toFixed(5)}`:(r.pos_lat?` pos=${Number(r.pos_lat).toFixed(5)},${Number(r.pos_lng).toFixed(5)}`:"");return `${t} [${r.type}]${ev}${p}${n}`;}).join("\n");logBox.textContent=tail||"ログなし";logMeta.textContent=`保存先: localStorage (${LOG_KEY}) / ${rows.length}件 / session ${SESSION_ID.slice(0,8)}`;}
+
+  function haversineKm(a,b,c,d){const R=6371,toRad=x=>x*Math.PI/180;const dLat=toRad(c-a),dLon=toRad(d-b);const s1=Math.sin(dLat/2),s2=Math.sin(dLon/2);const h=s1*s1+Math.cos(toRad(a))*Math.cos(toRad(c))*s2*s2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));}
+  function bearingDeg(a,b,c,d){const toRad=x=>x*Math.PI/180,toDeg=x=>x*180/Math.PI;const y=Math.sin(toRad(d-b))*Math.cos(toRad(c));const x=Math.cos(toRad(a))*Math.sin(toRad(c))-Math.sin(toRad(a))*Math.cos(toRad(c))*Math.cos(toRad(d-b));return (toDeg(Math.atan2(y,x))+360)%360;}
+  function bearingTo8(b){return ["北","北東","東","南東","南","南西","西","北西"][Math.round(b/45)%8];}
+  function fmtDist(km){if(km==null||!isFinite(km))return "---";const m=km*1000;if(m<1000)return `${Math.round(m)} m`; if(km<100)return `${km.toFixed(2)} km`; return `${Math.round(km)} km`;}
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+  function nearest(){if(!state.pos||!state.spots.length)return null;let best=null;for(const s of state.spots){const d=haversineKm(state.pos.lat,state.pos.lng,s.lat,s.lng);if(!best||d<best.d)best={s,d};}return best;}
+  function sortedSpots(){const arr=state.spots.map(s=>{const d=state.pos?haversineKm(state.pos.lat,state.pos.lng,s.lat,s.lng):null;const b=state.pos?bearingDeg(state.pos.lat,state.pos.lng,s.lat,s.lng):null;return {...s,_distKm:d,_bearingDeg:b};});arr.sort((a,b)=>(a._distKm??1e9)-(b._distKm??1e9));return arr;}
+  function setStatus(kind,strong,note,coords){statusBox.className="status "+(kind==="ok"?"":"demo");statusStrong.textContent=strong;statusNote.textContent=note;if(coords!==undefined)statusCoords.textContent=coords;}
+
+  function speak(text,force){ if(!state.ttsOn && !force) return; if(!("speechSynthesis" in window)) return; const nowMs=Date.now(); if(!force && nowMs-state.lastSpokenAt<7000) return; window.speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="ja-JP"; u.rate=1.0; u.pitch=1.0; window.speechSynthesis.speak(u); state.lastSpokenAt=nowMs; appendLog("event",{event:"tts",note:text}); }
+  function tierForMeters(m){ if(m==null) return "none"; if(m<= (state._inRadius||500)) return "in"; if(m<=200) return "very_near"; if(m<=500) return "near500"; if(m<=1000) return "near1k"; if(m<=3000) return "mid"; return "far"; }
+  function navMessage(best){ if(!best) return "位置はまだわかりません。GPSを確認してください。"; const m=Math.round(best.d*1000); const dir=bearingTo8(bearingDeg(state.pos.lat,state.pos.lng,best.s.lat,best.s.lng)); const r=best.s.radius_m||500; if(m<=r) return `到着です。ここが ${best.s.name} の圏内です。`; if(m<=100) return `すぐそこ。${dir}へ ${m}メートル。${best.s.name}。`; if(m<=300) return `かなり近い。${dir}へ 約${m}メートル。${best.s.name}。`; if(m<=500) return `あと${m}メートル。${dir}方向。${best.s.name} に近づいています。`; if(m<=1000) return `${dir}へ 約${m}メートル。${best.s.name}。対話ナビ中です。`; if(m<=3000) return `${best.s.name} まで ${(best.d).toFixed(1)}キロ。${dir}方向。`; return `${best.s.name} まで ${Math.round(best.d)}キロ。${dir}方向。`; }
+  function maybeSpeak(best){ if(!best||!state.ttsOn) return; const m=best.d*1000; const tier=tierForMeters(m); const changedTier=tier!==state.lastTier; const changedSpot=best.s.id!==state.lastNearestId; const due=Date.now()-state.lastSpokenAt>20000; if(changedSpot){ speak(`最寄りは ${best.s.name}。${bearingTo8(bearingDeg(state.pos.lat,state.pos.lng,best.s.lat,best.s.lng))}、${fmtDist(best.d)}。`, true); state.lastTier=tier; state.lastNearestId=best.s.id; return; } if(changedTier || (state.navActive && due)){ speak(navMessage(best), changedTier); state.lastTier=tier; state.lastNearestId=best.s.id; } }
+
+  function applyAutoRange(best){ if(!state.autoRange||!best) return; const m=best.d*1000; const next=m<1000?1:32; const nav=m<1000; const changed=(next!==state.rangeKm)||(nav!==state.navActive); state.rangeKm=next; state.navActive=nav; for(const b of rangeSeg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(Number(b.dataset.range)===state.rangeKm)); autoLabel.textContent="AUTO"; if(changed) appendLog("event",{event:"auto_scale",note:`range=${state.rangeKm}km nav=${state.navActive} nearest_m=${Math.round(m)}`}); }
+  function setRangeKm(km,manual){ state.rangeKm=Number(km); if(manual){ state.autoRange=false; autoRangeBtn.classList.remove("on"); autoRangeBtn.textContent="AUTOスケール OFF"; autoLabel.textContent="MANUAL"; } for(const b of rangeSeg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(Number(b.dataset.range)===state.rangeKm)); appendLog("event",{event:"range_change",note:`${state.rangeKm}km manual=${!!manual}`}); render(); }
+
+  function renderRadar(spots){ blipsEl.innerHTML=""; const inRange=[]; const limit=state.rangeKm; const focusIds=new Set(spots.slice(0,3).map(s=>s.id)); for(const s of spots){ if(s._distKm==null||s._distKm>limit) continue; inRange.push(s); const ratio=s._distKm/limit; const r=46*ratio; const ang=((s._bearingDeg||0)-90)*Math.PI/180; const x=50+r*Math.cos(ang); const y=50+r*Math.sin(ang); const btn=document.createElement("button"); btn.className="blip"+(s.id===state.selectedId?" selected":"")+(focusIds.has(s.id)?" focus":" dim"); btn.style.left=x+"%"; btn.style.top=y+"%"; btn.title=`${s.name} ${fmtDist(s._distKm)}`; btn.addEventListener("click",()=>{ state.selectedId=s.id; appendLog("event",{event:"select_spot",spot_id:s.id,spot_name:s.name,note:fmtDist(s._distKm)}); render(); if(state.ttsOn) speak(`${s.name}。${fmtDist(s._distKm)}。${s.place}。`, true); }); blipsEl.appendChild(btn);} rangeLabel.textContent=state.rangeKm>=1000?"全国":(state.rangeKm+" km"); blipCount.textContent=`${inRange.length} / ${spots.length}`; return inRange; }
+  function renderDetail(s){ if(!s){ detailEl.className="detail empty"; detailEl.textContent="スポットを選ぶと距離・方位が出ます。"; return; } const m=s._distKm!=null?Math.round(s._distKm*1000):null; const inside=m!=null && m <= (s.radius_m||500); detailEl.className="detail"; detailEl.innerHTML=`<div class="song">${escapeHtml(s.name)}</div><div class="place">${escapeHtml(s.place||"")} <span class="subtle">${escapeHtml(s.region||"")}</span></div><div class="detail-grid"><div class="cell"><div class="k">距離</div><div class="v"><span class="mono">${escapeHtml(fmtDist(s._distKm))}</span></div></div><div class="cell"><div class="k">方位</div><div class="v"><span class="mono">${s._bearingDeg==null?"---":Math.round(s._bearingDeg)+"° "+bearingTo8(s._bearingDeg)}</span></div></div><div class="cell"><div class="k">範囲</div><div class="v"><span class="mono">${s.radius_m||500}m</span></div></div><div class="cell"><div class="k">状態</div><div class="v">${inside?'<span style="color:#fbbf24">圏内</span>':'接近中'}</div></div></div>`; }
+  function renderList(spots){ spotListEl.innerHTML=""; const focusIds=new Set(spots.slice(0,3).map(s=>s.id)); spots.forEach((s,idx)=>{ const li=document.createElement("li"); const btn=document.createElement("button"); const inRange=s._distKm!=null && s._distKm<=state.rangeKm; const focus=focusIds.has(s.id); btn.className="spot-btn"+(s.id===state.selectedId?" selected":"")+(!inRange?" out":"")+(focus?" focus":" dim"); btn.innerHTML=`<span class="focus-rank">${idx+1}</span><div class="spot-main"><div class="spot-song">${escapeHtml(s.name)} <span class="subtle">${focus?"[FOCUS]":""}</span></div><span class="spot-sub">${escapeHtml(s.place||"")} / ${escapeHtml(s.category||"")}</span></div><div class="spot-dist"><span class="d mono">${escapeHtml(fmtDist(s._distKm))}</span><span class="b">${s._bearingDeg==null?"---":(Math.round(s._bearingDeg)+"° "+bearingTo8(s._bearingDeg))}</span></div>`; btn.addEventListener("click",()=>{ state.selectedId=s.id; appendLog("event",{event:"select_spot",spot_id:s.id,spot_name:s.name,note:fmtDist(s._distKm)}); render(); }); li.appendChild(btn); spotListEl.appendChild(li); }); spotCountEl.textContent=`${spots.length}件`; }
+
+  function render(){ const spots=sortedSpots(); if(!state.selectedId && spots[0]) state.selectedId=spots[0].id; const selected=spots.find(s=>s.id===state.selectedId)||spots[0]||null; renderRadar(spots); renderDetail(selected); renderList(spots); const best=spots[0]||null; if(best){ nearestCell.textContent=`${best.name} ${fmtDist(best._distKm)}`; const m=best._distKm*1000; const inside=m <= (best.radius_m||500); inCell.textContent=inside?`IN ${best.name}`:`${Math.round(m)}m`; navBig.textContent = navMessage(best); if(inside && state.inRangeId!==best.id){ state.inRangeId=best.id; appendLog("event",{event:"enter_range",spot_id:best.id,spot_name:best.name,dist_m:Math.round(m)}); if(state.ttsOn) speak(`到着です。${best.name}の圏内です。`, true); } if(!inside && state.inRangeId){ appendLog("event",{event:"exit_range",spot_id:state.inRangeId}); state.inRangeId=null; } } else { nearestCell.textContent="---"; inCell.textContent="---"; navBig.textContent=""; } gpsCountEl.textContent=String(state.gpsCount); moveMEl.textContent=String(Math.round(state.moveM)); $("modeLine").textContent=`モード: ${state.autoRange?"AUTO":"MANUAL"} / range=${state.rangeKm>=1000?"全国":state.rangeKm+"km"} / ${state.navActive?"対話ナビACTIVE(<1000m)":"通常"} / TTS ${state.ttsOn?"ON":"OFF"}`; }
+
+  function onFix(pos){ const c=pos.coords; const lat=c.latitude,lng=c.longitude,acc=c.accuracy; const pt={lat,lng,acc,t:pos.timestamp||Date.now()}; if(state.lastGpsPt){ const d=haversineKm(state.lastGpsPt.lat,state.lastGpsPt.lng,lat,lng)*1000; if(d>0.5 && d<200) state.moveM += d; } state.lastGpsPt=pt; state.pos={lat,lng,acc}; state.gpsCount+=1; setStatus("ok","GPS受信中", state.navActive?"1000m以内: 対話ナビACTIVE":"実GPSで計測中（仮想位置なし）", `lat ${lat.toFixed(6)} / lng ${lng.toFixed(6)} / acc ${acc==null?"---":Math.round(acc)+"m"}`); appendLog("geo",{source:"watchPosition",lat,lng,accuracy_m:acc,altitude_m:c.altitude,altitude_accuracy_m:c.altitudeAccuracy,heading_deg:c.heading,speed_mps:c.speed,geo_timestamp:pos.timestamp||""}); const best=nearest(); applyAutoRange(best); maybeSpeak(best); render(); }
+  function onErr(err){ const msg=err&&err.message?err.message:String(err); setStatus("demo","GPSエラー","実GPSが必要です（仮想位置には切り替えません）: "+msg, statusCoords.textContent); appendLog("geo_error",{event:"gps_error",note:msg,code:err&&err.code}); }
+  function startGps(){ if(!("geolocation" in navigator)){ onErr({message:"Geolocation非対応"}); return; } if(state.watchId!=null) return; appendLog("event",{event:"gps_start"}); setStatus("demo","GPS開始中…","位置情報の許可をしてください（実GPSのみ）", statusCoords.textContent); state.watchId=navigator.geolocation.watchPosition(onFix,onErr,{enableHighAccuracy:true,maximumAge:1000,timeout:20000}); gpsBtn.textContent="GPS停止"; }
+  function stopGps(){ if(state.watchId!=null){ navigator.geolocation.clearWatch(state.watchId); state.watchId=null; } gpsBtn.textContent="GPS開始"; setStatus("demo","GPS停止","実GPSは停止中", statusCoords.textContent); appendLog("event",{event:"gps_stop"}); }
+
+  async function loadSpots(){ try{ const res=await fetch(SPOTS_PATH,{cache:"no-store"}); if(!res.ok) throw new Error("HTTP "+res.status); const data=await res.json(); let spots=[]; if(data && data.type==="FeatureCollection" && Array.isArray(data.features)){ spots=data.features.map(f=>({id:f.properties.id,name:f.properties.song||f.properties.name,place:f.properties.place,lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],radius_m:f.properties.radius_m||500,region:f.properties.pref||f.properties.region||"和歌山県",category:f.properties.theme||f.properties.category||"",audioUrl:f.properties.audioUrl||""})); } else if(Array.isArray(data.spots)){ spots=data.spots.map(s=>({id:s.id,name:s.song||s.name,place:s.place||s.municipality,lat:s.lat,lng:s.lng,radius_m:s.radius_m||500,region:"和歌山県",category:s.theme||"",audioUrl:s.audioUrl||""})); } if(!spots.length) throw new Error("no spots"); state.spots=spots; } catch(e){ state.spots=FALLBACK; appendLog("event",{event:"spots_fallback",note:String(e)}); } appendLog("event",{event:"spots_loaded",note:`count=${state.spots.length} path=${SPOTS_PATH}`}); render(); }
+
+  rangeSeg.addEventListener("click",(e)=>{ const b=e.target.closest("button[data-range]"); if(!b) return; setRangeKm(Number(b.dataset.range), true); });
+  autoRangeBtn.addEventListener("click",()=>{ state.autoRange=!state.autoRange; autoRangeBtn.classList.toggle("on",state.autoRange); autoRangeBtn.textContent=state.autoRange?"AUTOスケール ON":"AUTOスケール OFF"; autoLabel.textContent=state.autoRange?"AUTO":"MANUAL"; appendLog("event",{event:"auto_range_toggle",note:String(state.autoRange)}); if(state.autoRange){ applyAutoRange(nearest()); render(); } });
+  gpsBtn.addEventListener("click",()=>{ if(state.watchId==null) startGps(); else stopGps(); });
+  ttsBtn.addEventListener("click",()=>{ state.ttsOn=!state.ttsOn; ttsBtn.textContent=state.ttsOn?"🔊 対話ナビ（TTS）ON":"🔈 対話ナビ（TTS）OFF"; ttsBtn.classList.toggle("on",state.ttsOn); appendLog("event",{event:"tts_toggle",note:String(state.ttsOn)}); if(state.ttsOn) speak("対話ナビを開始します。実GPSで近づくと案内します。", true); else window.speechSynthesis && window.speechSynthesis.cancel(); });
+  document.querySelectorAll("[data-ev]").forEach(btn=>btn.addEventListener("click",()=>{ const note=noteInput.value.trim(); appendLog("event",{event:btn.dataset.ev,note}); noteInput.value=""; if(state.ttsOn && (btn.dataset.ev==="発見"||btn.dataset.ev==="圏内"||btn.dataset.ev==="到着")) speak(`${btn.dataset.ev}を記録しました。`, true); render(); }));
+  $("noteBtn").addEventListener("click",()=>{ const note=noteInput.value.trim(); if(!note) return; appendLog("note",{event:"メモ",note}); noteInput.value=""; render(); });
+  impressionEl.value = localStorage.getItem(IMP_KEY)||""; impressionEl.addEventListener("input",()=>{ localStorage.setItem(IMP_KEY, impressionEl.value); });
+  function download(name,text,mime){ const blob=new Blob([text],{type:mime}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+  $("exportJsonl").addEventListener("click",()=>{ const rows=loadLogs(); const body=rows.map(r=>JSON.stringify(r)).join("\n")+(rows.length?"\n":""); download(`minyo-field-tester_${new Date().toISOString().replace(/[:.]/g,"-")}.jsonl`, body, "application/x-ndjson;charset=utf-8"); appendLog("event",{event:"export_jsonl",note:`count=${rows.length}`}); });
+  $("exportMd").addEventListener("click",()=>{ const rows=loadLogs(); const gps=rows.filter(r=>r.type==="geo"); const events=rows.filter(r=>r.type!=="geo"); const best=nearest(); const md=[`# minyo-radar app-tester フィールドログ`,``,`- exported_at: ${iso()}`,`- session_id: ${SESSION_ID}`,`- dataset: ${DATA_KEY||"(default)"} (${SPOTS_PATH})`,`- gps_points: ${gps.length}`,`- move_m: ${Math.round(state.moveM)}`,`- events: ${events.length}`,`- last_nearest: ${best?best.s.name+" "+fmtDist(best.d):"-"}`,`- url: ${location.href}`,``,`## ユーザー感想（あとで記入可）`,impressionEl.value||"(未記入)",``,`## イベント`,...events.slice(-300).map(r=>`- ${r.ts} [${r.type}] ${r.event||""} ${r.note||""} ${r.spot_name?`spot=${r.spot_name}`:""} ${r.lat?`lat=${r.lat} lng=${r.lng} acc=${r.accuracy_m}`:""}`.trim()),``,`## GPSサンプル（先頭/末尾）`,...gps.slice(0,3).map(r=>`- first: ${r.ts} lat=${r.lat} lng=${r.lng} acc=${r.accuracy_m}`),...gps.slice(-3).map(r=>`- last:  ${r.ts} lat=${r.lat} lng=${r.lng} acc=${r.accuracy_m}`),``].join("\n"); download(`minyo-field-tester_${new Date().toISOString().replace(/[:.]/g,"-")}.md`, md, "text/markdown;charset=utf-8"); appendLog("event",{event:"export_md",note:`count=${rows.length}`}); });
+  $("copySum").addEventListener("click", async ()=>{ const rows=loadLogs(); const gps=rows.filter(r=>r.type==="geo"); const best=nearest(); const text=`minyo-radar app-tester\nsession=${SESSION_ID}\ndataset=${DATA_KEY||"(default)"}\ngps_points=${gps.length} move_m=${Math.round(state.moveM)} events=${rows.length-gps.length}\nlast=${rows.length?rows[rows.length-1].ts:"-"}\nnearest=${best?best.s.name+" "+fmtDist(best.d):"-"}\nurl=${location.href}\nimpression=${(impressionEl.value||"").slice(0,200)}`; try{ await navigator.clipboard.writeText(text); appendLog("event",{event:"copy_summary"}); alert("要約をコピーしました"); } catch(_){ prompt("コピーしてください", text); } });
+  $("clearLog").addEventListener("click",()=>{ if(!confirm("端末内ログを消去しますか？（感想は残ります）")) return; localStorage.removeItem(LOG_KEY); renderLogTail([]); appendLog("event",{event:"log_cleared"}); });
+
+  appendLog("event",{event:"session_start",user_agent:navigator.userAgent,screen_w:window.screen.width,screen_h:window.screen.height,dpr:window.devicePixelRatio,url:location.href});
+  renderLogTail(loadLogs());
+  loadSpots();
+})();
+</script>
+</body>
+</html>
