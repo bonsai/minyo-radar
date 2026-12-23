@@ -66,12 +66,12 @@ MVPは **`memory-card` + `stamp`**（音源なしでも成立）。音源は #29
 }
 ```
 
-- `distance_km` は `docs/wakayama-distance-list.csv` / matrix から算出した値を保持（表示用）。判定は実GPSで行う。
+- `distance_km` は `data/wakayama-distance-list.csv` / matrix から算出した値を保持（表示用）。判定は実GPSで行う。
 - レッグ候補の生成規則: `distance_km >= 4.0` かつ同一県内（まずは）/近傍優先で最大3候補を提示。
 
 ## 6. 4kmルール（密集回避）
 
-`docs/wakayama-distance-matrix.csv` の検証結果（2026-12-22）:
+`data/wakayama-distance-matrix.csv` の検証結果（2026-12-22）:
 - 和歌山50件、4km以内ペア **16件**（最短 2.148km: 桃山町-貴志川町）
 - NN<4km の地点が23地点 = そのまま全表示すると“密集しすぎる”
 
@@ -104,7 +104,7 @@ MVPは **`memory-card` + `stamp`**（音源なしでも成立）。音源は #29
 
 - **P0 (now, docsのみ)**: 本メモ + 距離CSV/マトリクス（済）で成立性を確認
 - **P1 (post-12/27)**: issue化・3地点のレッグJSON固定・紙芝居UI
-- **P2**: src/src/app.html? に `memory-card+stamp` の配達1レッグ実装（バーチャル既定）
+- **P2**: src/app.html に `memory-card+stamp` の配達1レッグ実装（バーチャル既定）
 - **P3**: 権利確認済み音源の解放(#29) / 近距離実到着レッグ / UGC
 
 ## 10. リスクと対策

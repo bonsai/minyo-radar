@@ -4,7 +4,7 @@
 原則: 権利未確認の音源は再生しない／キャッシュしない（ADR-001/ #9 も同趣旨）。
 
 ## 現状（2026-12-22）
-- `src/src/app.html?` は `audioUrl` があるスポットのみ再生し、未設定は「音源準備中」を表示（8ae22ca）。
+- `src/app.html` は `audioUrl` があるスポットのみ再生し、未設定は「音源準備中」を表示（8ae22ca）。
 - `data/minyo-3pref.geojson` / wakayama JSON に `audioUrl` は未設定。
 - `cm/narration.mp3` はリポジトリ内に存在（CM用ナレーション）。スポット民謡音源ではない。利用条件は別確認。
 

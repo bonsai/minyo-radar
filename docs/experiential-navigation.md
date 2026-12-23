@@ -57,13 +57,13 @@ STORY      → 歌と解説を聴く
 
 | 機能 | 実装状況 | 配置 |
 |---|---|---|
-| 距離連動レーダー | 実装済み | src/src/src/app.html? / src/src/scouter.html |
+| 距離連動レーダー | 実装済み | src/src/app.html / src/scouter.html |
 | 段階開示（匂わせ→一節→圏内） | 実装済み | src/demo.html |
 | 音のみナビ | 実装済み | src/scouter.html |
 | バケ狸ペルソナ | 仕様化済み | ADR-002 |
 | 知識項目の分類（事実/伝承/仮説/創作） | 仕様化済み | ADR-002 |
 | 出典表示 | 未実装 | #40 / TODO |
-| 4層パネル（歌/暮らし/地誌/出典） | src/demo.htmlに実装、src/src/app.html?未実装 | TODO |
+| 4層パネル（歌/暮らし/地誌/出典） | src/demo.htmlに実装、src/app.html未実装 | TODO |
 
 ## 強み（はっきり）
 
@@ -100,7 +100,7 @@ STORY      → 歌と解説を聴く
 
 ### 12/27後
 
-- Phase 1: src/src/app.html? に4層パネル（歌/暮らし/地誌/出典）を移植
+- Phase 1: src/app.html に4層パネル（歌/暮らし/地誌/出典）を移植
 - Phase 2: 出典表示と知識分類ラベルを実装
 - Phase 3: バケ狸ペルソナのセリフデータを作成
 - Phase 4: 音声/TTS方式を選定（録音 vs 端末合成 vs クラウドTTS）

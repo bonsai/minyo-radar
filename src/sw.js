@@ -9,16 +9,23 @@ const PRECACHE = [
   "./app.html",
   "./scouter.html",
   "./cm.html",
+  "./demo.html",
   "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./data/minyo-3pref.geojson",
-  "./data/wakayama-50.geojson",
-  "./data/wakayama-poc.geojson",
-  "./data/wakayama-mvp.geojson",
+  "../icons/icon-192.png",
+  "../icons/icon-512.png",
+  "../data/minyo-3pref.geojson",
+  "../data/wakayama-50.geojson",
+  "../data/wakayama-poc.geojson",
+  "../data/wakayama-mvp.geojson",
   "./cm/narration.mp3",
   "./cm/radar-narration-15s.mp4",
-  "./cm/scouter-promo-30s.mp4"
+  "./cm/scouter-promo-30s.mp4",
+  "./css/tokens.css",
+  "./css/layout.css",
+  "./css/radar.css",
+  "./css/collection.css",
+  "./css/sheet.css",
+  "./css/controls.css"
 ];
 
 self.addEventListener("install", (e) => {

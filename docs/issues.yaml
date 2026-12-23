@@ -1,0 +1,132 @@
+# docs/ 整理イシュー定義（2026-12-23）
+# 正本: docs/docs-clustering.md の 7 クラスタに基づく。
+# 使い方: gh issue create --title "..." --label docs --body-file ...
+# labels 候補: docs / topic/* （PM doctrine: 分類は topic/tag）
+
+version: 1
+created: 2026-12-23
+base_plan: docs/docs-clustering.md
+
+meta:
+  - issue: parent-1
+    title: "docs/ 全体整理：クラスタ再配置とインデックス整備（親イシュー）"
+    labels: [docs]
+    body: |
+      docs/ に 20+ ファイルが増え、配置基準が曖昧になってきた。
+      `docs/docs-clustering.md`（7 クラスタ案）を正本として、実ファイルを再配置し、README のドキュメント構成節を更新する。
+
+      ## 子タスク
+      - 01-strategy / 02-ux-experience / 03-tech / 04-data / 05-rights / 06-ops / 07-promotion の 7 クラスタに実ファイルを `git mv` で移動
+      - 各クラスタに `README.md`（入口索引）を任意で作成
+      - docs/docs-clustering.md の表と実配置を一致させる（feat-delivery.md / pinpoint-experience.md / badge-spec.md はクラスタ表にあるが分類は要確認）
+      - リポジトリ README.md「ドキュメント構成」節を新パスに更新
+      - docs/issues.yaml（本ファイル）を配置済み or 削除の判断
+
+      ## 参照
+      - docs/docs-clustering.md
+      - #24（docs 統合・フォルダ分裂の解消）— 本イシューは #24 の後続整理
+      - #31（TODO.md・現地検証・優先順位管理）
+
+  - issue: cluster-01-strategy
+    title: "docs整理 01-strategy: 戦略・企画ファイルの配置確定"
+    labels: [docs]
+    body: |
+      戦略・企画（幹）クラスタの整理。
+
+      対象: `docs/spec/CONCEPT.md` / `MRD.md` / `PRD.md` / `docs/cross-influence.md` / `docs/spot-competition.md`
+
+      ## やること
+      - `docs/01-strategy/` への移動可否を判断（spec/ に残す案もあり・要決定）
+      - CONCEPT/MRD/PRD は「正本」なので spec/ 維持の可能性が高い
+      - 相互リンク（PRD→MRD→CONCEPT）の整合確認
+
+  - issue: cluster-02-ux
+    title: "docs整理 02-ux-experience: UI/UX・体験設計の配置確定"
+    labels: [docs]
+    body: |
+      UI/UX・体験設計クラスタの整理。
+
+      対象: `docs/spec/ux.yaml` / `ui.yaml` / `docs/learning-ux-organization.md` / `docs/experiential-navigation.md` / `docs/src-radar-memo.md` / `docs/radar-variants.md`
+
+      ## やること
+      - `docs/02-ux-experience/` への移動（spec/ 内 yaml は残置 or 移動を決める）
+      - #41（UI/UX整理：学習体験）・#13-16（UX-01〜04 バケ狸フロー）との整合
+      - spec↔実装差分表（learning-ux-organization.md）の最新化
+
+  - issue: cluster-03-tech
+    title: "docs整理 03-tech: ADR・アーキテクチャ資料の配置確定"
+    labels: [docs]
+    body: |
+      技術基盤・アーキテクチャクラスタの整理。
+
+      対象: `docs/adr/ADR-001〜005` / `docs/radar-architecture-ideas.md` / `docs/feature-toggle-spec.md`
+
+      ## やること
+      - ADR は `docs/adr/` 維持（MADR 標準・変更しない）
+      - architecture-ideas / feature-toggle-spec を `docs/03-tech/` へ移すか、現状維持か決定
+      - #19（2.5D主軸 ADR改訂）・#7（ADR-001レビュー）の進行状況と整合
+
+  - issue: cluster-04-data
+    title: "docs整理 04-data: データ・スポット・コレクション資料の配置確定"
+    labels: [docs]
+    body: |
+      データ・スポット・コレクションクラスタの整理。
+
+      対象: `docs/pinpoint-experience.md` / `docs/feat-delivery.md` / `docs/badge-spec.md`
+
+      ## やること
+      - 3 ファイルとも「設計メモ/仕様」だが実装凍結中（12/27前）のため配置先を決める
+      - `docs/04-data/` 新設 or `docs/spec/` or 現状維持
+      - #36（ウタ配達MVP・凍結明け）・#33（バッジ決定）の参照先パス更新
+
+  - issue: cluster-05-rights
+    title: "docs整理 05-rights: 法務・権利資料の配置確定"
+    labels: [docs]
+    body: |
+      法務・権利クラスタの整理。
+
+      対象: `docs/audio-rights-memo.md`
+
+      ## やること
+      - `docs/05-rights/` 新設 or 単独ファイルとして現状維持か決定
+      - #29（音源外部リンク方針転換）・#42（権利処理済まで外部リンク）との整合
+      - audio-rights-memo は現状 docs/ 直下。1 ファイルだけのクラスタは overkill の可能性
+
+  - issue: cluster-06-ops
+    title: "docs整理 06-ops: 運用・検証・プロセス資料の配置確定"
+    labels: [docs]
+    body: |
+      運用・検証・プロセスクラスタの整理。
+
+      対象: `docs/spec/TODO.md` / `docs/test-sheet.md` / `docs/field-verification-checklist.md` / `docs/verification-log-20261223.md` / `docs/commit-scoreboard.md`
+
+      ## やること
+      - `docs/06-ops/` への移動可否（test-sheet は提出物なので早めに配置確定）
+      - verification-log は日付付きなので `docs/06-ops/logs/` 等のサブ構造を検討
+      - #35（テスター向けバグチェック）・#40（レビュー：提出証拠の穴）・#23（現地検証）との整合
+      - commit-scoreboard.md は WIKI 側が正本の可能性 → docs/ に置くか再検討
+
+  - issue: cluster-07-promotion
+    title: "docs整理 07-promotion: 販促・発表資料の配置確定"
+    labels: [docs]
+    body: |
+      販促・発表クラスタの整理。
+
+      対象: `docs/spec/cm-30s.md` / `src/minyo-radar-pitch.html`
+
+      ## やること
+      - cm-30s.md は spec/ 配下だが販促資料なので `docs/07-promotion/` への移動を検討
+      - pitch.html は src/ にあるがドキュメント扱いか実装か判断
+      - #20（プレゼンムービー90秒）との整合
+
+  - issue: index-maintenance
+    title: "docs整理 index: README・docs-clustering.md の更新"
+    labels: [docs]
+    body: |
+      整理後の索引更新。
+
+      ## やること
+      - リポジトリ README.md「ドキュメント構成（2026-12-22 統合）」節を新パスに更新
+      - docs/docs-clustering.md の表と実配置を一致させる（ズレたら表を直す or ファイルを動かす）
+      - 各クラスタ README.md を作るか最終判断
+      - docs/issues.yaml（本ファイル）の扱い決定（残すなら docs/ops/ へ、不要なら削除）

@@ -10,26 +10,26 @@
 
 | variant | 由来 | 分離時期 |
 |---|---|---|
-| `src/src/app.html?` | `bonsai/kaidou-minyou` から独立。レーダーアプリとして分離 | 2026-12-01 |
-| `src/src/scouter.html` | kaidou-minyou側のモックを移植。音のみナビとして独立 | 2026-12-03 |
+| `src/app.html` | `bonsai/kaidou-minyou` から独立。レーダーアプリとして分離 | 2026-12-01 |
+| `src/scouter.html` | kaidou-minyou側のモックを移植。音のみナビとして独立 | 2026-12-03 |
 | `src/demo.html` | UDC2026提出用に、固定3スポット・段階開示デモとして分離 | 2026-12-20頃 |
 
 ### 1.2 設計的・運用的理由
 
 1. **異なるユースケース**
-   - `src/src/app.html?`: 日常使いの「発見＋コレクション」
-   - `src/src/scouter.html`: 歩行中・迷子時の「音のみナビ」
+   - `src/app.html`: 日常使いの「発見＋コレクション」
+   - `src/scouter.html`: 歩行中・迷子時の「音のみナビ」
    - `src/demo.html`: 審査員・動画向けの「演出型デモ」
 
 2. **異なるリリースサイクル**
-   - `src/src/app.html?`: 継続的に改善
-   - `src/src/scouter.html`: 補助機能として必要に応じて更新
+   - `src/app.html`: 継続的に改善
+   - `src/scouter.html`: 補助機能として必要に応じて更新
    - `src/demo.html`: 12/27まで凍結
 
 3. **リスク分離**
    - 提出デモ（udc2026）に新機能を混ぜると、審査URLが崩れるリスクがある
    - 音のみナビは実験的なUX。失敗してもメインに影響しない
-   - メイン（src/src/app.html?）は安定性を優先
+   - メイン（src/app.html）は安定性を優先
 
 4. **並行的な検証**
    - 3variantは「出会い方」の異なる仮説を同時に走らせている
@@ -40,14 +40,14 @@
 ### 2.1 CSSテーマ切替
 
 現状:
-- `src/src/app.html?`: Apple HIG風（暗色・フォントスタック・ボトムシート）
-- `src/src/scouter.html`: レーダー/軍事的なフォスフォグリーン
+- `src/app.html`: Apple HIG風（暗色・フォントスタック・ボトムシート）
+- `src/scouter.html`: レーダー/軍事的なフォスフォグリーン
 - `src/demo.html`: 民謡をイメージした暗緑・金
 
 案:
 ```
 assets/themes/
-  default.css      # src/src/app.html? 現在のApple HIG風
+  default.css      # src/app.html 現在のApple HIG風
   scouter.css      # 音のみナビ向け高コントラスト（レーダーデザインは src/scouter.html が参照実装）
   udc2026.css      # 段階開示デモ向け
   retro.css        # 実験的テーマ
@@ -60,7 +60,7 @@ assets/themes/
 - CSSベースのスイープアニメーション
 - 歩行中・野外でも視認性が高い
 
-`src/src/scouter.html` はこのデザインの参照実装であり、12/27後に `src/src/app.html?` のテーマ切替に取り込む際の基盤になる。
+`src/scouter.html` はこのデザインの参照実装であり、12/27後に `src/app.html` のテーマ切替に取り込む際の基盤になる。
 
 切り替え:
 - `<link rel="stylesheet" href="assets/themes/default.css" id="theme">`
@@ -97,8 +97,8 @@ assets/themes/
 
 URLパラメータ例:
 ```
-src/app.html??blocks=core,audioNav,stageHints
-src/app.html??blocks=core,collection,clusterView&theme=scouter
+src/app.html?blocks=core,audioNav,stageHints
+src/app.html?blocks=core,collection,clusterView&theme=scouter
 ```
 
 ### 2.3 プラグイン化
@@ -138,18 +138,18 @@ window.MinyoRadar.registerPlugin({
 - `haversineKm`, `bearingDeg`, `destination` を `src/geo.js` 等に分離
 - 3variantから参照
 
-### Phase 2: src/src/app.html?への段階開示統合（中リスク）
-- `src/demo.html` の `stageHints` ブロックを src/app.html? に移植
+### Phase 2: src/app.htmlへの段階開示統合（中リスク）
+- `src/demo.html` の `stageHints` ブロックを src/app.html に移植
 - `?demo=udc2026` 等で3スポット固定・段階開示モードを提供
 - src/demo.html / UDC提出URLはリダイレクトまたは維持
 
 ### Phase 3: 音のみナビの統合検討（中〜高リスク）
-- src/src/app.html?の「ツール」タブに「音のみナビ」モードを追加
+- src/app.htmlの「ツール」タブに「音のみナビ」モードを追加
 - ただし src/scouter.html も独立維持して並行運用
 
 ### Phase 4: テーマ切替（低〜中リスク）
 - CSS変数化とテーマファイル分離
-- src/app.html?で `?theme=` 切替
+- src/app.htmlで `?theme=` 切替
 
 ### Phase 5: プラグインAPI（高リスク・長期）
 - 利用実績・コミュニティ参加が見えてから検討
@@ -164,6 +164,6 @@ window.MinyoRadar.registerPlugin({
 ## 5. 関連
 
 - `docs/radar-variants.md` — 現状の3variant整理
-- `docs/TODO.md` — 12/27後のロードマップ
+- `docs/spec/TODO.md` — 12/27後のロードマップ
 - `docs/adr/ADR-001-pwa-apk.md` — PWAを標準とする判断
 - `docs/adr/ADR-003-xr-implementation.md` — 視点切替の設計判断

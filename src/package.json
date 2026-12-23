@@ -1,7 +1,7 @@
 {
-  "name": "src",
+  "name": "minyo-radar-src",
   "version": "1.0.0",
-  "description": "民謡レーダーの本体コード置き場。",
+  "description": "Minyo Radar web/PWA/Capacitor source (src/ is the app root).",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -18,3 +18,4 @@
     "@capacitor/cli": "^6.2.3"
   }
 }
+

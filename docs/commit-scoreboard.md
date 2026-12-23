@@ -26,14 +26,14 @@
 
 | commit | score宣言 | axes | 判定 | evidence | リスク |
 |---|---|---|---|---|---|
-| `4bfca72` feat(app): `?data=wakayama-max` alias + test-sheet更新 | 暗黙(本来必須) | S2,S3,S6 | **採用候補** (+1) | `src/src/app.html?` DATASETSに `wakayama-max` 追加、`docs/test-sheet.md` URL表更新 | 既定は `minyo-3pref` のまま（#37未決） |
-| `50afd09` feat(pwa): SW追加 | 本文にscoreあり | S3,S5,S6 | **採用候補** (+2) | `sw.js`、`app/index/cm/src/scouter.html` SW登録、precache対象明示 | キャッシュ更新ずれ/Pages配下scope確認が必要 |
+| `4bfca72` feat(app): `?data=wakayama-max` alias + test-sheet更新 | 暗黙(本来必須) | S2,S3,S6 | **採用候補** (+1) | `src/app.html` DATASETSに `wakayama-max` 追加、`docs/test-sheet.md` URL表更新 | 既定は `minyo-3pref` のまま（#37未決） |
+| `50afd09` feat(pwa): SW追加 | 本文にscoreあり | S3,S5,S6 | **採用候補** (+2) | `src/src/sw.js`、`app/index/cm/src/scouter.html` SW登録、precache対象明示 | キャッシュ更新ずれ/Pages配下scope確認が必要 |
 | `a0cc852` fix(udc2026): 距離epsilon | 本文にscoreあり | S3 | **保留(veto)** | `src/demo.html` diff | **12/27前凍結/提出URL影響のため main から revert。内容は `hold/udc2026-epsilon-112` に保存** |
 | `8341212` docs(index): CTA表記修正 | 本文にscoreあり | S1,S6 | **採用候補** (+1) | `src/index.html` CTA文言修正 | 軽微 |
 | `d6a1be1` docs(radar-variants): 3variant整理 | 本文にscoreあり | S1,S2,S6 | **採用候補** (+1) | `docs/radar-variants.md` | 棚卸しのみ |
 | `4205fc5` docs(adr-001): PWA Accepted更新 | 本文にscoreあり | S3,S6 | **採用候補** (+1) | `docs/adr/ADR-001-pwa-apk.md` evidence追記 | 実機確認は未完 |
-| `1503853` docs(todo): ロードマップ更新 | 本文にscoreあり | S1,S6 | **採用候補** (+1) | `docs/TODO.md` | 計画のみ |
-| `bfe92e1` docs(uiux): 学習体験としてのUI/UX整理 (#41) | 本文にscoreあり | S1,S2,S6 | **採用** (+2) | `docs/learning-ux-organization.md`（spec↔`src/src/app.html?`差分表＋6ステップ）、verify 21/21、#41 | 設計のみ・実装は凍結明け |
+| `1503853` docs(todo): ロードマップ更新 | 本文にscoreあり | S1,S6 | **採用候補** (+1) | `docs/spec/TODO.md` | 計画のみ |
+| `bfe92e1` docs(uiux): 学習体験としてのUI/UX整理 (#41) | 本文にscoreあり | S1,S2,S6 | **採用** (+2) | `docs/learning-ux-organization.md`（spec↔`src/app.html`差分表＋6ステップ）、verify 21/21、#41 | 設計のみ・実装は凍結明け |
 
 ## 競争結果（現時点）
 

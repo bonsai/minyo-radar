@@ -8,176 +8,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="民謡レーダー">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
 <title>民謡レーダー</title>
-<style>
-  /* Apple HIG風: system font stack, large title, frosted bars, bottom sheet, tab bar */
-  :root{
-    color-scheme: dark;
-    --bg:#000000;
-    --bg-grouped:#1c1c1e;
-    --card:#2c2c2e;
-    --separator:rgba(84,84,88,.65);
-    --label:#ffffff;
-    --label-2:rgba(235,235,245,.6);
-    --label-3:rgba(235,235,245,.3);
-    --accent:#0a84ff;
-    --green:#30d158;
-    --green-soft:#7dff9e;
-    --amber:#ffd60a;
-    --radius:14px;
-    --tabbar-h:64px;
-    --safe-bottom:env(safe-area-inset-bottom, 0px);
-  }
-  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html{ -webkit-text-size-adjust:100%; }
-  body{
-    margin:0; background:var(--bg); color:var(--label);
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
-    min-height:100vh; min-height:100dvh;
-    display:flex; flex-direction:column;
-    padding-bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 12px);
-  }
-  /* ---------- nav bar (large title style) ---------- */
-  .navbar{
-    position:sticky; top:0; z-index:30;
-    padding:calc(env(safe-area-inset-top, 0px) + 10px) 20px 10px;
-    background:rgba(0,0,0,.72);
-    -webkit-backdrop-filter:saturate(180%) blur(20px);
-    backdrop-filter:saturate(180%) blur(20px);
-    border-bottom:.5px solid var(--separator);
-  }
-  .navbar .pref{ font-size:13px; color:var(--label-2); }
-  .navbar h1{ font-size:28px; font-weight:700; letter-spacing:-.02em; margin:2px 0 0; }
-  #simBadge{ display:none; margin-top:8px; font-size:12px; font-weight:600; color:#052e16; background:var(--green-soft); border-radius:999px; padding:4px 12px; width:fit-content; }
-  body.simmode #simBadge{ display:inline-block; }
-  /* ---------- views ---------- */
-  main{ flex:1; width:100%; max-width:560px; margin:0 auto; padding:0 16px; }
-  .view{ display:none; }
-  .view.active{ display:block; animation:viewIn .25s ease-out; }
-  @keyframes viewIn{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:none;} }
-  /* ---------- discovery ---------- */
-  #radarWrap{ position:relative; width:min(88vw,400px); aspect-ratio:1; margin:14px auto 4px; }
-  svg{ width:100%; height:100%; display:block; }
-  .ring{ fill:none; stroke:rgba(84,84,88,.55); stroke-width:1; }
-  .ringLabel{ fill:var(--label-3); font-size:10px; font-family:inherit; }
-  #sweep{ transform-origin:200px 200px; animation:spin 8s linear infinite; }
-  body.inrange #sweep{ animation-duration:1.2s; }
-  @keyframes spin{ to{ transform:rotate(360deg); } }
-  .dot{ fill:var(--amber); }
-  .dot.got{ fill:var(--green); }
-  .dot.dim{ fill:var(--label-3); opacity:.5; }
-  .dotLabel{ fill:var(--amber); font-size:12px; font-family:inherit; }
-  .dotLabel.dim{ fill:var(--label-3); opacity:.6; }
-  .dotLabel.cluster{ fill:var(--green-soft); font-size:10px; font-weight:600; }
-  body.inrange #radarWrap{ animation:pulse .5s ease-in-out infinite alternate; }
-  @keyframes pulse{ from{ filter:brightness(1);} to{ filter:brightness(1.25);} }
-  #status{ margin-top:12px; font-size:15px; font-weight:500; min-height:1.4em; text-align:center; color:var(--label); }
-  #nearest{ font-size:13px; color:var(--label-2); min-height:1.3em; text-align:center; margin-top:2px; }
-  .scouterLink{ display:block; text-align:center; margin-top:14px; font-size:13px; color:var(--accent); text-decoration:none; }
-  /* ---------- grouped list (Apple settings style) ---------- */
-  .group{ margin-top:18px; }
-  .group h3{ font-size:13px; font-weight:600; color:var(--label-2); text-transform:none; margin:0 0 6px 4px; letter-spacing:.01em; }
-  .cell{
-    display:flex; align-items:center; gap:12px;
-    background:var(--card); border-radius:var(--radius);
-    padding:12px 14px; margin-bottom:8px;
-    font-size:15px; color:var(--label); text-decoration:none;
-  }
-  .cell .chev{ margin-left:auto; color:var(--label-3); font-size:18px; }
-  .cell .sub{ display:block; font-size:12px; color:var(--label-2); margin-top:2px; }
-  /* ---------- buttons ---------- */
-  button{
-    font-family:inherit; font-size:15px; font-weight:600;
-    background:var(--accent); color:#fff; border:none;
-    border-radius:12px; padding:11px 18px; margin-top:10px;
-    cursor:pointer; transition:opacity .15s, transform .05s;
-  }
-  button:active{ opacity:.7; transform:scale(.98); }
-  button.sub{ background:var(--bg-grouped); color:var(--label); font-weight:500; border:.5px solid var(--separator); }
-  button:disabled{ opacity:.35; }
-  /* ---------- collection ---------- */
-  #collection h3{ font-size:22px; font-weight:700; letter-spacing:-.01em; margin:18px 0 10px; }
-  #prefFilter{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
-  #prefFilter .sub{ margin-top:0; padding:7px 14px; font-size:13px; border-radius:999px; }
-  #prefFilter .prefBtn.active{ background:var(--accent); color:#fff; border-color:transparent; }
-  .medals{ display:grid; grid-template-columns:repeat(auto-fill, minmax(64px, 1fr)); gap:10px; }
-  .medal{
-    aspect-ratio:1; border-radius:12px;
-    border:1px solid var(--separator);
-    background:linear-gradient(160deg,#3a2f12,#1c1c1e);
-    display:flex; align-items:center; justify-content:center;
-    font-size:10px; text-align:center; padding:6px;
-    color:var(--amber); font-family:inherit; font-weight:600;
-  }
-  .medal.empty{ background:var(--card); border-style:dashed; color:var(--label-3); font-weight:400; }
-  .medal.cluster-member{ opacity:.7; }
-  #badgeLine{ margin-top:14px; font-size:14px; color:var(--amber); font-weight:600; min-height:1.4em; }
-  /* ---------- bottom sheet card ---------- */
-  #card{
-    display:none; position:fixed; left:0; right:0; bottom:0; z-index:40;
-    margin:0 auto; max-width:560px;
-    background:rgba(44,44,46,.92);
-    -webkit-backdrop-filter:blur(24px) saturate(160%);
-    backdrop-filter:blur(24px) saturate(160%);
-    border-radius:20px 20px 0 0;
-    border-top:.5px solid var(--separator);
-    padding:8px 20px calc(20px + var(--safe-bottom));
-    box-shadow:0 -8px 30px rgba(0,0,0,.5);
-    animation:sheetUp .3s cubic-bezier(.32,.72,0,1);
-  }
-  @keyframes sheetUp{ from{ transform:translateY(30%); opacity:.5;} to{ transform:none; opacity:1;} }
-  #card .grab{ width:36px; height:5px; border-radius:3px; background:var(--label-3); margin:4px auto 10px; }
-  #card h2{ margin:0; font-size:22px; font-weight:700; letter-spacing:-.01em; }
-  #card .place{ font-size:14px; color:var(--label-2); margin:3px 0 10px; }
-  #card p{ font-size:15px; line-height:1.65; color:var(--label); margin:8px 0; }
-  #card .theme{ font-size:13px; color:var(--amber); font-weight:600; }
-  #audioRow{ margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  #audioStatus{ font-size:12px; color:var(--label-2); }
-  audio{ width:100%; margin-top:8px; display:none; }
-  #card #medalBtn{ width:100%; margin-top:14px; }
-  /* ---------- mock panel ---------- */
-  #mockPanel{ display:none; }
-  #mockPanel.active{ display:block; }
-  .warajiWrap{ position:relative; width:120px; height:120px; margin:0 auto; }
-  .stoneRing{ position:absolute; inset:0; border:3px dashed var(--label-3); border-radius:50%; }
-  .warajiWrap.stepping .stoneRing{ animation:spinStone .45s ease-out; }
-  @keyframes spinStone{ from{ transform:rotate(0deg);} to{ transform:rotate(150deg);} }
-  #warajiBtn{
-    position:absolute; inset:12px; border-radius:50%;
-    background:var(--green); color:#052e16; font-size:42px;
-    display:flex; align-items:center; justify-content:center;
-    cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:none;
-  }
-  #warajiBtn:active{ transform:scale(.94); }
-  #warajiBtn small{ position:absolute; bottom:16px; font-size:10px; font-weight:700; line-height:1; }
-  #mockInfo{ margin-top:10px; font-size:14px; color:var(--label); text-align:center; }
-  #footprints{ display:flex; justify-content:center; flex-wrap:wrap; gap:5px; margin-top:10px; min-height:24px; }
-  .footprint{ font-size:14px; opacity:.55; }
-  .mockNote{ font-size:12px; color:var(--label-2); margin-top:8px; text-align:center; }
-  #trail circle{ fill:rgba(123,228,149,.3); }
-  #trail path{ fill:none; stroke:rgba(123,228,149,.3); stroke-width:2; stroke-linecap:round; stroke-dasharray:4 6; }
-  /* ---------- tab bar ---------- */
-  #tabbar{
-    position:fixed; left:0; right:0; bottom:0; z-index:50;
-    display:flex; justify-content:space-around;
-    background:rgba(22,22,24,.82);
-    -webkit-backdrop-filter:saturate(180%) blur(20px);
-    backdrop-filter:saturate(180%) blur(20px);
-    border-top:.5px solid var(--separator);
-    padding:6px 0 calc(6px + var(--safe-bottom));
-    max-width:560px; margin:0 auto;
-  }
-  .tab{
-    flex:1; background:none; border:none; margin:0; padding:6px 0 2px;
-    display:flex; flex-direction:column; align-items:center; gap:2px;
-    color:var(--label-2); font-size:10px; font-weight:500;
-    cursor:pointer;
-  }
-  .tab svg{ width:24px; height:24px; }
-  .tab.active{ color:var(--accent); }
-  .tab:active{ opacity:.6; }
-</style>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/radar.css">
+<link rel="stylesheet" href="css/collection.css">
+<link rel="stylesheet" href="css/sheet.css">
+<link rel="stylesheet" href="css/controls.css">
 </head>
 <body>
 <header class="navbar">
@@ -315,13 +153,14 @@
 // データセット切替（テスト用）: app.html?data=wakayama-poc / wakayama-mvp / wakayama-50
 // （別名 wakayama-1 / wakayama-7 も可）。省略時は従来の3県65件。許可リスト外は既定にフォールバック。
 const DATASETS = {
-  "": "data/minyo-3pref.geojson",
-  "wakayama-poc": "data/wakayama-poc.geojson",   // 和歌山1地点 (POC)
-  "wakayama-mvp": "data/wakayama-mvp.geojson",   // 和歌山7地点 (MVP)
-  "wakayama-max": "data/wakayama-50.geojson",    // 和歌山50地点 (MAX)
-  "wakayama-50": "data/wakayama-50.geojson",     // 和歌山50地点（#34で追加済み）
-  "wakayama-1": "data/wakayama-poc.geojson",
-  "wakayama-7": "data/wakayama-mvp.geojson"
+  "": "../data/minyo-3pref.geojson",
+  "wakayama-poc": "../data/wakayama-poc.geojson",   // 和歌山1地点 (POC)
+  "wakayama-mvp": "../data/wakayama-mvp.geojson",   // 和歌山7地点 (MVP)
+  "wakayama-max": "../data/wakayama-50.geojson",    // 和歌山50地点 (MAX)
+  "wakayama-50": "../data/wakayama-50.geojson",     // 和歌山50地点（#34で追加済み）
+  "wakayama-1": "../data/wakayama-poc.geojson",
+  "wakayama-7": "../data/wakayama-mvp.geojson",
+  "pinpoint-bon-odori": "../data/pinpoint-bon-odori.geojson"  // ピンポイント民謡体験（6曲）
 };
 const DATA_KEY = new URLSearchParams(location.search).get("data") || "";
 const SPOTS_URL = DATASETS[DATA_KEY] ? DATA_KEY : "";

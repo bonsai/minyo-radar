@@ -12,39 +12,52 @@ function check(rel, required = true) {
   return exists && isFile;
 }
 
+const appRoot = 'src';
+
 // manifest validation
 let manifestOk = false;
 try {
-  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, appRoot, 'manifest.webmanifest'), 'utf8'));
   manifestOk = !!manifest.name && !!manifest.start_url && Array.isArray(manifest.icons) && manifest.icons.length > 0;
-  results.push({ file: 'manifest.webmanifest', exists: true, isFile: true, required: true, ok: manifestOk, note: 'valid JSON + required fields' });
+  results.push({ file: `${appRoot}/manifest.webmanifest`, exists: true, isFile: true, required: true, ok: manifestOk, note: 'valid JSON + required fields' });
 } catch (e) {
-  results.push({ file: 'manifest.webmanifest', exists: true, isFile: true, required: true, ok: false, note: e.message });
+  results.push({ file: `${appRoot}/manifest.webmanifest`, exists: true, isFile: true, required: true, ok: false, note: e.message });
 }
 
-// sw.js precache files
-const swJs = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+// sw.js precache files (resolve relative to src/)
+const swJs = fs.readFileSync(path.join(root, appRoot, 'sw.js'), 'utf8');
 const precacheMatch = swJs.match(/const PRECACHE = \[([\s\S]*?)\];/);
 let precacheFiles = [];
 if (precacheMatch) {
-  precacheFiles = precacheMatch[1].match(/"\.\/[^"]+"/g).map(s => s.replace(/"/g, ''));
+  precacheFiles = precacheMatch[1].match(/"[^"]+"/g).map(s => s.replace(/"/g, ''));
 }
-precacheFiles.forEach(f => check(f, true));
+precacheFiles.forEach(f => {
+  const rel = path.posix.normalize(path.posix.join(appRoot, f));
+  const full = path.join(root, rel);
+  if (fs.existsSync(full) && fs.statSync(full).isDirectory()) {
+    results.push({ file: rel + '/', exists: true, isFile: false, required: true, ok: true, note: 'directory (precache root)' });
+    return;
+  }
+  check(rel, true);
+});
 
-// app.html datasets
-const appHtml = fs.readFileSync(path.join(root, 'app.html'), 'utf8');
-const datasetMatches = appHtml.match(/"data\/[^"]+"/g) || [];
+// app.html datasets (resolve relative to src/)
+const appHtml = fs.readFileSync(path.join(root, appRoot, 'app.html'), 'utf8');
+const datasetMatches = appHtml.match(/"(?:\.\.\/)?data\/[^"]+"/g) || [];
 const datasets = [...new Set(datasetMatches.map(s => s.replace(/"/g, '')))];
-datasets.forEach(f => check(f, true));
+datasets.forEach(f => {
+  const rel = path.posix.normalize(path.posix.join(appRoot, f));
+  check(rel, true);
+});
 
-// Check udc2026 embedded spots count
-const udcHtml = fs.readFileSync(path.join(root, 'udc2026/index.html'), 'utf8');
-const spotCount = (udcHtml.match(/id:\s*"/g) || []).length;
-results.push({ file: 'udc2026/index.html spots', exists: true, isFile: true, required: true, ok: spotCount === 3, note: `embedded spots: ${spotCount}` });
+// Check demo (旧 udc2026/index.html) embedded spots count
+const demoHtml = fs.readFileSync(path.join(root, appRoot, 'demo.html'), 'utf8');
+const spotCount = (demoHtml.match(/id:\s*"/g) || []).length;
+results.push({ file: `${appRoot}/demo.html spots`, exists: true, isFile: true, required: true, ok: spotCount === 3, note: `embedded spots: ${spotCount}` });
 
 // Check DATASETS keys include wakayama-max
 const hasMax = appHtml.includes('"wakayama-max"');
-results.push({ file: 'app.html wakayama-max alias', exists: true, isFile: true, required: true, ok: hasMax, note: 'wakayama-max alias present' });
+results.push({ file: `${appRoot}/app.html wakayama-max alias`, exists: true, isFile: true, required: true, ok: hasMax, note: 'wakayama-max alias present' });
 
 // Output summary
 const okCount = results.filter(r => r.ok).length;

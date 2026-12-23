@@ -1,6 +1,6 @@
 # 民謡レーダー PRD（製品要求文書）
 
-作成：2026-11-25 ／ 上位文書：docs/MRD.md、docs/CONCEPT.md ／ 体験設計：docs/spec/ux.yaml、docs/spec/ui.yaml
+作成：2026-11-25 ／ 上位文書：docs/spec/MRD.md、docs/spec/CONCEPT.md ／ 体験設計：docs/spec/ux.yaml、docs/spec/ui.yaml
 
 ## 1. 製品概要
 
@@ -71,7 +71,7 @@
 | hint / voice_arrive | 接近ヒントと到着時の一言 |
 | links | 外部連携（祭り・観光・音源・自治体アーカイブ） |
 
-スポット選定は評価軸6つでコンペ採点する：代表性／徒歩ロジー／現地性／検証可能性／分布バランス／外部連携（各5点・幹3条件への対応とveto条件は docs/spot-competition.md、幹の定義は docs/CONCEPT.md）。
+スポット選定は評価軸6つでコンペ採点する：代表性／徒歩ロジー／現地性／検証可能性／分布バランス／外部連携（各5点・幹3条件への対応とveto条件は docs/spot-competition.md、幹の定義は docs/spec/CONCEPT.md）。
 
 ## 6. 非機能要求
 

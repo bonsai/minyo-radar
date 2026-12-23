@@ -68,10 +68,10 @@
 
 ## Repository evidence
 
-- `manifest.webmanifest`: Web App Manifest（start_url=src/src/app.html?, icons 192/512, theme_color）
-- `sw.js`: Service Worker v1 — 静的資産・geojson・CM動画のprecache + cache-first戦略
+- `src/manifest.webmanifest`: Web App Manifest（start_url=src/app.html, icons 192/512, theme_color）
+- `src/src/sw.js`: Service Worker v1 — 静的資産・geojson・CM動画のprecache + cache-first戦略
 - `icons/`: 丸「民」アイコン（192x192/512x512, any + maskable）
-- `src/index.html` / `src/src/app.html?`: manifestリンク・apple-touch-icon・Service Worker登録
+- `src/index.html` / `src/app.html`: manifestリンク・apple-touch-icon・Service Worker登録
 - src/package.json: Capacitor Android / Geolocation dependencies
 - src/capacitor.config.json: Capacitor app configuration
 - .github/workflows/build-apk.yml: debug APK build workflow
