@@ -76,6 +76,7 @@
       <button type="button" data-speed="10" aria-pressed="false">×10</button>
       <button type="button" data-speed="60" aria-pressed="false">×60</button>
     </div>
+    <button type="button" id="autoWalkBtn" class="btn amber" aria-pressed="false">⚡ AutoWalk（10分→約10秒）</button>
     <button type="button" id="ttsBtn" class="audio-btn">🔈 TTSセリフ OFF</button>
   </div>
   <div class="subtle" id="modeLine">疑似歩行: 1.2 m/s（海南市下津町大窪・南西約700m地点 → 大窪の地搗唄）／ 15秒ごとにtrail点を記録</div>
@@ -162,7 +163,7 @@
   const $ = (id) => document.getElementById(id);
 
   const state = {
-    running:false, finished:false, speed:1,
+    running:false, finished:false, speed:1, autoWalk:false,
     simElapsedS:0,             // 疑似経過秒
     pos:null,                  // {lat,lng}
     trail:[],                  // trailme契約 {lat,lon,tst,acc,src}
@@ -320,6 +321,7 @@
     if(t>=1){finish();}
   }
   function finish(){
+    if(state.autoWalk) stopAutoWalk();
     state.running=false;state.finished=true;
     $("startBtn").textContent="開始";
     $("statusStrong").textContent="到達（疑似trail 完了）";
@@ -354,6 +356,7 @@
     render();
   }
   function reset(){
+    stopAutoWalk();
     state.running=false;state.finished=false;state.simElapsedS=0;
     state.pos=null;state.trail=[];state.moveM=0;state.lastPt=null;
     state.lastTier="";state.entered=false;state.proved=false;
@@ -426,10 +429,47 @@
   }
 
   // ===== 配線 =====
-  $("startBtn").addEventListener("click",start);
-  $("resetBtn").addEventListener("click",reset);
+  // AutoWalk: 10分歩行（700m÷1.2m/s≈583仿真秒）を約10秒の実時間に圧縮するプレゼン用モード。
+  // 圧縮率は speed（×60等）ではなく tick 間隔短縮で実現し、 trailme契約（15秒仿真/点）は維持する。
+  const AUTO_TARGET_S = 10;                  // 実時間10秒で完走
+  const AUTO_SIM_S   = 700/1.2;              // ≈583仿真秒（START_OFFSET_M / WALK_MPS）
+  const AUTO_TICK_MS = Math.max(120, Math.round(1000*AUTO_TARGET_S/(AUTO_SIM_S/STEP_SIM_S)));
+  let autoTimer = null;
+  function stopAutoWalk(){
+    if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
+    state.autoWalk=false;
+    $("autoWalkBtn").setAttribute("aria-pressed","false");
+    $("autoWalkBtn").classList.remove("on");
+  }
+  $("autoWalkBtn").addEventListener("click",()=>{
+    if(state.autoWalk){ stopAutoWalk(); appendLog("event",{event:"autowalk_off"}); render(); return; }
+    if(state.finished) reset();
+    if(!state.pos){ state.pos={lat:START.lat,lng:START.lng}; emitPoint(); }
+    stopAutoWalk();
+    state.autoWalk=true;
+    $("autoWalkBtn").setAttribute("aria-pressed","true");
+    $("autoWalkBtn").classList.add("on");
+    state.running=false; $("startBtn").textContent="開始";
+    $("statusStrong").textContent="AutoWalk 時短再生中";
+    $("statusNote").textContent="10分歩行を約"+AUTO_TARGET_S+"秒に圧縮（契約維持: 15秒仿真/点・疑似座標）";
+    $("statusBox").className="status demo";
+    appendLog("event",{event:"autowalk_on",target_s:AUTO_TARGET_S,tick_ms:AUTO_TICK_MS});
+    if(state.ttsOn) speak("AutoWalk。10分の歩行を短縮再生します。",true);
+    autoTimer=setInterval(()=>{
+      if(state.finished){ stopAutoWalk(); return; }
+      state.simElapsedS+=STEP_SIM_S; // 1tick=15仿真秒（×1と同じ契約）
+      emitPoint(); render();
+    },AUTO_TICK_MS);
+    render();
+  });
+  $("startBtn").addEventListener("click",()=>{
+    if(state.autoWalk) stopAutoWalk(); // 手動操作でAutoWalk終了
+    start();
+  });
+  $("resetBtn").addEventListener("click",()=>{ if(state.autoWalk) stopAutoWalk(); reset(); });
   $("speedSeg").addEventListener("click",(e)=>{
     const b=e.target.closest("button[data-speed]");if(!b)return;
+    if(state.autoWalk) stopAutoWalk(); // 速度変更でAutoWalk終了
     state.speed=Number(b.dataset.speed);
     for(const x of $("speedSeg").querySelectorAll("button")) x.setAttribute("aria-pressed",String(Number(x.dataset.speed)===state.speed));
     $("speedCell").textContent=(WALK_MPS*state.speed).toFixed(1)+" m/s";
