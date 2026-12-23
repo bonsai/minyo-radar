@@ -510,16 +510,12 @@ function anavStart(){
     listen();
   }
 
-  /* 歩行に合わせて位置を継続更新 */
+  /* 歩行に合わせて位置を継続更新（実GPSのみ） */
   if ("geolocation" in navigator){
     anav.watchId = navigator.geolocation.watchPosition(
-      function(p){
-        state.pos = { lat: p.coords.latitude, lng: p.coords.longitude };
-        state.isDemo = false;
-        setStatus(); render();
-      },
+      function(p){ usePosition(p.coords.latitude, p.coords.longitude, false, p.coords.accuracy); },
       function(){},
-      { enableHighAccuracy: true, maximumAge: 5000 }
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 }
     );
   }
 
@@ -546,10 +542,9 @@ function anavStop(){
 document.getElementById("audioBtn").addEventListener("click", anavStart);
 document.getElementById("anStop").addEventListener("click", anavStop);
 
-/* 初期表示：まずデモ位置で描いてから実GPSを試す */
-usePosition(DEMO_POS.lat, DEMO_POS.lng, true);
-document.getElementById("statusText").innerHTML =
-  "<strong>現在地を取得中…</strong> ― 取れない場合はデモ位置（海南市下津）で表示します。";
+/* 初期表示：実GPSのみ（現地調査のため仮想位置を自動適用しない） */
+setStatus('<strong>実GPSで現在地を取得中…</strong> ― 位置情報を許可してください（現地調査・仮想位置なし）。');
+render();
 requestLocation();
 </script>
 <script>
