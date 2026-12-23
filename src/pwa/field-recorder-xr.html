@@ -101,9 +101,9 @@
       <button type="button" class="btn" id="camBtn">カメラ開始</button>
       <button type="button" class="btn" id="photoBtn" disabled>📷 写真</button>
       <button type="button" class="btn" id="videoBtn" disabled>🎥 動画 記録開始</button>
-      <button type="button" class="btn amber" id="boneBtn" disabled>🦴 ボーン取得（骨格エッジ）</button>
+      <button type="button" class="btn amber" id="boneBtn" disabled>🦴 ボーン取得（MediaPipe 33関節）</button>
     </div>
-    <div class="subtle" style="margin-top:6px">ボーン取得: 動画フレームから骨格（姿勢）のエッジ座標を検出して保存。ボンダンスを踊ると体の動きがボーンデータになる → 納骨へ。</div>
+    <div class="subtle" style="margin-top:6px">ボーン取得: MediaPipe Pose Landmarker（33関節・正規化座標+visibility）。ボンダンスを踊ると体の動きがBONE-SPEC ver.1.0準拠のボーンデータになる → 納骨へ。<span id="mpStatus" class="mono">モデル未読込</span></div>
   </div>
 
   <!-- 3. ボーン納骨 -->
@@ -168,6 +168,45 @@
 // FIELD RECORDER XR — 全データJS内保存（IndexedDB）
 // モード: field（実GPS） / sim（仮想・src:"sim"）
 // ============================================
+
+// ---- MediaPipe Pose Landmarker（BONE-SPEC ver.1.0準拠・33関節） ----
+// vendor/mediapipe/ 配下にローカル同梱（オフライン動作・CDN非依存）
+const MP33 = ["nose","leftEyeInner","leftEye","leftEyeOuter","rightEyeInner","rightEye","rightEyeOuter","leftEar","rightEar","mouthLeft","mouthRight","leftShoulder","rightShoulder","leftElbow","rightElbow","leftWrist","rightWrist","leftPinky","rightPinky","leftIndex","rightIndex","leftThumb","rightThumb","leftHip","rightHip","leftKnee","rightKnee","leftAnkle","rightAnkle","leftHeel","rightHeel","leftFootIndex","rightFootIndex"];
+// 骨格接続（描画用・MediaPipe Pose標準トポロジ）
+const MP_CONNECTIONS = [[0,1],[1,2],[2,3],[3,7],[0,4],[4,5],[5,6],[6,8],[9,10],[11,12],[11,13],[13,15],[15,17],[15,19],[15,21],[17,19],[12,14],[14,16],[16,18],[16,20],[16,22],[18,20],[11,23],[12,24],[23,24],[23,25],[24,26],[25,27],[26,28],[27,29],[28,30],[29,31],[30,32],[27,31],[28,32]];
+let poseLandmarker = null;
+async function initMediaPipe(){
+  const st = $("mpStatus");
+  if(poseLandmarker){ st.textContent = "モデル読込済"; return poseLandmarker; }
+  try{
+    st.textContent = "モデル読込中…";
+    let vision;
+    try{
+      vision = await import("./vendor/mediapipe/vision_bundle.mjs");
+    }catch(mimeErr){
+      // text/plainで配信されるサーバ対策: fetch→blob→objectURLでimport
+      const src = await (await fetch("./vendor/mediapipe/vision_bundle.mjs")).text();
+      const blobUrl = URL.createObjectURL(new Blob([src], {type:"text/javascript"}));
+      vision = await import(blobUrl);
+      URL.revokeObjectURL(blobUrl);
+    }
+    const files = await vision.FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm");
+    poseLandmarker = await vision.PoseLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: "./vendor/mediapipe/pose_landmarker_lite.task", delegate: "GPU" },
+      runningMode: "VIDEO",
+      numPoses: 1,
+      minPoseDetectionConfidence: 0.5,
+      minPosePresenceConfidence: 0.5,
+      minTrackingConfidence: 0.5
+    });
+    st.textContent = "モデル読込済（33関節）";
+    return poseLandmarker;
+  }catch(e){
+    st.textContent = "モデル読込失敗: " + (e.message||e);
+    return null;
+  }
+}
+// カメラ開始時にモデルを先読み（ボーン取得を即座に開始できるように）
 
 // ---- 状態 ----
 const DB_NAME = "fieldrec-xr", DB_VER = 1;
@@ -310,6 +349,7 @@ async function startCam(){
     $("boneBtn").disabled = false;
     $("camBtn").textContent = "カメラ動作中";
     setStatus("カメラ起動","写真・動画・骨格が記録可能");
+    initMediaPipe(); // モデルを先読み（非同期・失敗時も他機能は継続）
   }catch(e){
     $("xrIdle").innerHTML = `カメラ拒否: ${e.message}<br>写真・動画なしで他の記録は可能です。`;
     setStatus("カメラ拒否","他の記録は続行可");
@@ -347,73 +387,98 @@ $("videoBtn").onclick = ()=>{
   $("videoBtn").textContent = "⏹ 動画 記録停止";
 };
 
-// ボーン取得（骨格エッジ検出: 簡易・フレーム差分＋輪郭重心ベース）
-// 本格MediaPipeは別PR。ここでは「動きのエッジ座標列」をボーンの初期形式として取得
-$("boneBtn").onclick = ()=>{
-  boneDetectOn = !boneDetectOn;
-  $("boneBadge").style.display = boneDetectOn ? "" : "none";
-  $("boneBtn").textContent = boneDetectOn ? "⏹ ボーン取得 停止" : "🦴 ボーン取得（骨格エッジ）";
-  $("boneBtn").classList.toggle("on", boneDetectOn);
+// ボーン取得（MediaPipe Pose Landmarker・BONE-SPEC ver.1.0準拠）
+// 33関節の正規化座標(0-1)+visibilityを10fpsで取得 → keyframes形式で保存
+$("boneBtn").onclick = async ()=>{
   if(!boneDetectOn){
+    if(!poseLandmarker){
+      poseLandmarker = await initMediaPipe();
+      if(!poseLandmarker){ setStatus("ボーン取得不可","モデル読込失敗・カメラのみ継続"); return; }
+    }
+    boneDetectOn = true;
+    pendingBones = [];
+    let lastTs = -1;
+    const tick = ()=>{
+      if(!boneDetectOn) return;
+      const v = captureFrame();
+      if(v && v.currentTime !== lastTs){
+        lastTs = v.currentTime;
+        try{
+          const res = poseLandmarker.detectForVideo(v, performance.now());
+          const lm = res.landmarks && res.landmarks[0];
+          if(lm && lm.length === 33){
+            // BONE-SPEC: 33関節・正規化座標(x,y 0-1)・visibility必須
+            const keypoints = MP33.map((name,i)=>({
+              name,
+              x: lm[i].x, y: lm[i].y, z: lm[i].z||0,
+              visibility: lm[i].visibility!==undefined ? lm[i].visibility : 0
+            }));
+            const vis = keypoints.filter(k=>k.visibility>0.5).length;
+            pendingBones.push({ time: Math.round(v.currentTime*1000), keypoints, visJoints: vis });
+            drawSkeleton(keypoints);
+          } else {
+            // 検出なし → オーバーレイ消去
+            xrCtx.clearRect(0,0,xrCanvas.width,xrCanvas.height);
+          }
+        }catch(e){ /* 1フレーム失敗は無視 */ }
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
+    $("boneBadge").style.display = "";
+    $("boneBtn").textContent = "⏹ ボーン取得 停止";
+    $("boneBtn").classList.add("on");
+    setStatus("ボーン取得中","MediaPipe 33関節・踊ると骨格キーフレームが記録されます");
+  } else {
+    boneDetectOn = false;
+    $("boneBadge").style.display = "none";
+    $("boneBtn").textContent = "🦴 ボーン取得（MediaPipe 33関節）";
+    $("boneBtn").classList.remove("on");
+    xrCtx.clearRect(0,0,xrCanvas.width,xrCanvas.height);
     if(pendingBones.length){
       $("ossuaryBtn").disabled = false;
-      setStatus("ボーン取得完了", `${pendingBones.length} フレーム取得済 → 納骨へ`);
+      const avgVis = Math.round(pendingBones.reduce((s,f)=>s+f.visJoints,0)/pendingBones.length);
+      setStatus("ボーン取得完了", `${pendingBones.length}フレーム・平均可視関節${avgVis}/33 → 納骨へ`);
     }
-    return;
   }
-  pendingBones = [];
-  let prev = null;
-  const tick = ()=>{
-    if(!boneDetectOn) return;
-    const v = captureFrame();
-    if(v){
-      const w = 160, h = Math.round(v.videoHeight*w/v.videoWidth);
-      const tmp = document.createElement("canvas"); tmp.width=w; tmp.height=h;
-      const tc = tmp.getContext("2d");
-      tc.drawImage(v,0,0,w,h);
-      const img = tc.getImageData(0,0,w,h);
-      // フレーム差分 → 動きエッジ
-      const pts = [];
-      if(prev){
-        for(let y=0;y<h;y+=4){
-          for(let x=0;x<w;x+=4){
-            const i=(y*w+x)*4;
-            const d = Math.abs(img.data[i]-prev[i]) + Math.abs(img.data[i+1]-prev[i+1]) + Math.abs(img.data[i+2]-prev[i+2]);
-            if(d>60) pts.push({x:x/w, y:y/h});
-          }
-        }
-      }
-      prev = new Uint8ClampedArray(img.data);
-      // 重心
-      if(pts.length){
-        const cx = pts.reduce((s,p)=>s+p.x,0)/pts.length;
-        const cy = pts.reduce((s,p)=>s+p.y,0)/pts.length;
-        pendingBones.push({t:Date.now(), pts:pts.slice(0,40), cx, cy, vis:Math.min(1,pts.length/40)});
-        // オーバーレイ描画
-        xrCtx.clearRect(0,0,xrCanvas.width,xrCanvas.height);
-        xrCtx.fillStyle = "#7dff9e";
-        pts.forEach(p=>{
-          xrCtx.beginPath();
-          xrCtx.arc(p.x*xrCanvas.width, p.y*xrCanvas.height, 3, 0, Math.PI*2);
-          xrCtx.fill();
-        });
-        xrCtx.strokeStyle = "#fbbf24";
-        xrCtx.lineWidth = 2;
-        xrCtx.beginPath();
-        xrCtx.arc(cx*xrCanvas.width, cy*xrCanvas.height, 12, 0, Math.PI*2);
-        xrCtx.stroke();
-      }
-    }
-    setTimeout(tick, 200); // 5fps
-  };
-  tick();
-  setStatus("ボーン取得中","踊ると体の動きがエッジ座標列として記録されます");
 };
+// 骨格オーバーレイ（接続線＋関節点・可視度で色分け）
+function drawSkeleton(kps){
+  xrCtx.clearRect(0,0,xrCanvas.width,xrCanvas.height);
+  const W = xrCanvas.width, H = xrCanvas.height;
+  xrCtx.lineWidth = 3;
+  MP_CONNECTIONS.forEach(([a,b])=>{
+    const ka = kps[a], kb = kps[b];
+    if(ka.visibility>0.4 && kb.visibility>0.4){
+      xrCtx.strokeStyle = "rgba(125,255,158,.85)";
+      xrCtx.beginPath();
+      xrCtx.moveTo(ka.x*W, ka.y*H);
+      xrCtx.lineTo(kb.x*W, kb.y*H);
+      xrCtx.stroke();
+    }
+  });
+  kps.forEach(k=>{
+    if(k.visibility>0.4){
+      xrCtx.fillStyle = k.visibility>0.75 ? "#7dff9e" : "#fbbf24";
+      xrCtx.beginPath();
+      xrCtx.arc(k.x*W, k.y*H, 5, 0, Math.PI*2);
+      xrCtx.fill();
+    }
+  });
+}
 
 // ---- 3. 納骨 ----
 $("ossuaryBtn").onclick = ()=>{
   const name = $("boneName").value.trim() || "無題ボーン";
-  const rec = {type:"bone", t:now(), name, frames:pendingBones.length, data:pendingBones};
+  // BONE-SPEC ver.1.0準拠: keyframes = {time(ms), keypoints[33]{name,x,y,z,visibility}}
+  const rec = {
+    type:"bone", t:now(), name,
+    format:"mediapipe-pose", source:"video",
+    license:"open",
+    keyframes: pendingBones.map(f=>({time:f.time, keypoints:f.keypoints})),
+    frames: pendingBones.length,
+    avgVisJoints: pendingBones.length ? Math.round(pendingBones.reduce((s,f)=>s+f.visJoints,0)/pendingBones.length) : 0
+  };
   dbPut(rec);
   ossuary.push(rec);
   pendingBones = [];
@@ -426,7 +491,7 @@ $("ossuaryBtn").onclick = ()=>{
 function renderOssuary(){
   const el = $("ossuary");
   if(!ossuary.length){ el.innerHTML = '<span class="subtle">まだ納骨されていません</span>'; return; }
-  el.innerHTML = ossuary.map((b,i)=>`<span class="bone-chip">⛩ ${b.name}（${b.frames}f）</span>`).join("");
+  el.innerHTML = ossuary.map((b,i)=>`<span class="bone-chip">⛩ ${b.name}（${b.frames}f・平均${b.avgVisJoints!=null?b.avgVisJoints:"?"}/33関節）</span>`).join("");
 }
 
 // ---- 4. クイズ（大窪の地搗唄・到達学習） ----
