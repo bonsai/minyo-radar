@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ミンヨウレーダー 現地テストレコーダ</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#0d1b12;color:#eef4ea;padding:14px;line-height:1.5}
+  h1{font-size:17px;margin:0 0 4px}
+  .sub{font-size:12px;opacity:.75;margin-bottom:12px}
+  fieldset{border:1px solid #2c5a36;border-radius:12px;margin:0 0 12px;padding:10px}
+  legend{font-size:13px;padding:0 6px;color:#9fd6a8}
+  label{display:block;font-size:12px;margin:6px 0 2px;opacity:.85}
+  input,textarea,select{width:100%;background:#122417;color:#eef4ea;border:1px solid #2c5a36;border-radius:8px;padding:8px;font:inherit;font-size:14px}
+  button{background:#2c5a36;color:#eef4ea;border:1px solid #7be495;border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;cursor:pointer;margin:3px 3px 3px 0}
+  button.ghost{background:transparent}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .gps{font-size:13px;background:#122417;border:1px solid #2c5a36;border-radius:8px;padding:8px;margin-top:6px;white-space:pre-wrap}
+  .yesno{display:flex;gap:6px}
+  .yesno button{flex:1;margin:0}
+  .yesno button.on{background:#7be495;color:#0d1b12}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{border:1px solid #2c5a36;padding:6px;vertical-align:top}
+  .ev{font-size:12px;opacity:.8;margin:2px 0}
+  .big{position:sticky;bottom:0;background:#0d1b12;padding:8px 0;border-top:1px solid #2c5a36}
+  textarea{min-height:44px}
+</style>
+</head>
+<body>
+<h1>現地テストレコーダ</h1>
+<div class="sub">ミンヨウレーダー 実地テスト記録用 ／ 運営者による現地ウォークスルー ／ その場でタップし、帰ってから書き出す</div>
+
+<fieldset>
+  <legend>0. 実施概要</legend>
+  <label>石碑名</label><input id="spotName" placeholder="例: 加茂郷 石碑">
+  <label>座標出典・確度（史実・伝承・仮説・演出）</label><input id="coordSrc" placeholder="例: 現地標識／伝承">
+  <label>端末・OS・通信</label><input id="device" placeholder="例: iPhone / iOS / 4G">
+  <div class="row">
+    <button id="btnGps">GPS 記録 開始/停止</button>
+    <button id="btnPhoto" class="ghost">📷 写真1枚記録</button>
+  </div>
+  <div class="gps" id="gpsBox">GPS 未開始</div>
+</fieldset>
+
+<fieldset>
+  <legend>1〜4. 発見／移動／反応／体験（タップで時刻記録＋一言）</legend>
+  <div class="row">
+    <button data-ev="発見">発見</button>
+    <button data-ev="移動">移動</button>
+    <button data-ev="反応">反応</button>
+    <button data-ev="体験">体験</button>
+  </div>
+  <label>一言（そのまま・言い換えない）</label><textarea id="evNote" placeholder="そのときの言葉をそのまま"></textarea>
+  <div id="evList"></div>
+</fieldset>
+
+<fieldset>
+  <legend>5つの行動変化（Yes/No＋状況1行）</legend>
+  <div id="behBox"></div>
+</fieldset>
+
+<fieldset>
+  <legend>審査員の問い</legend>
+  <label>「このアプリがなかったら、その石碑に立ち寄ったでしょうか？」</label>
+  <textarea id="judgeQ" placeholder="立ち寄ったと思う／立ち寄らなかったと思う＋根拠1行"></textarea>
+</fieldset>
+
+<fieldset>
+  <legend>5. 課題（この場で直さない・後でIssue化）</legend>
+  <div id="issueBox"></div>
+  <div class="row">
+    <input id="issLoc" placeholder="発現箇所" style="flex:2">
+    <input id="issWhat" placeholder="何が起きたか" style="flex:3">
+    <button id="btnIssue">追加</button>
+  </div>
+</fieldset>
+
+<div class="big row">
+  <button id="btnMd">Markdown 書き出し</button>
+  <button id="btnJson" class="ghost">JSONL 書き出し</button>
+  <button id="btnCopy" class="ghost">コピー</button>
+  <button id="btnReset" class="ghost">リセット</button>
+</div>
+<pre id="out" style="white-space:pre-wrap;font-size:11px;background:#122417;border:1px solid #2c5a36;border-radius:8px;padding:8px"></pre>
+
+<script>
+const BEH=["自分から音を再生した","もう一度タップした","歌の背景に興味を持った","誰かに話したくなった","踊ってみたいと思った"];
+const S={events:[],beh:BEH.map(()=>({v:null,sit:""})),issues:[],gps:[],track:null,gpsOn:false};
+function now(){return new Date().toISOString()}
+function save(){localStorage.setItem("fieldrec",JSON.stringify({events:S.events,beh:S.beh,issues:S.issues,gps:S.gps,gpsOn:S.gpsOn,spot:spotName.value,coord:coordSrc.value,dev:device.value,judge:judgeQ.value}))}
+function load(){try{const d=JSON.parse(localStorage.getItem("fieldrec")||"{}");if(d.events)S.events=d.events;if(d.beh)S.beh=d.beh;if(d.issues)S.issues=d.issues;if(d.gps)S.gps=d.gps;if(d.spot)spotName.value=d.spot;if(d.coord)coordSrc.value=d.coord;if(d.dev)device.value=d.dev;if(d.judge)judgeQ.value=d.judge;}catch(e){}}
+function hav(a,b){const R=6371000,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180,la=a.lat*Math.PI/180,lb=b.lat*Math.PI/180;const x=Math.sin(dLa/2)**2+Math.cos(la)*Math.cos(lb)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+let watchId=null;
+function setGps(on){S.gpsOn=on;const b=btnGps;b.classList.toggle("on",on);if(on&&!watchId){watchId=navigator.geolocation.watchPosition(p=>{const pt={t:now(),lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};S.gps.push(pt);if(S.gps.length>1)S.track=(S.track||0)+hav(S.gps[S.gps.length-2],pt);gpsBox.textContent=`点数 ${S.gps.length} ／ 累計 ${Math.round(S.track||0)}m ／ 精度 ±${Math.round(pt.acc)}m\n${pt.lat.toFixed(5)},${pt.lng.toFixed(5)} @${pt.t.slice(11,19)}`;save();},e=>{gpsBox.textContent="GPS error: "+e.message;},{enableHighAccuracy:true,maximumAge:0});}else if(!on&&watchId){navigator.geolocation.clearWatch(watchId);watchId=null;}}
+btnGps.onclick=()=>setGps(!S.gpsOn);
+btnPhoto.onclick=()=>{const c=prompt("写真のキャプション（何を撮ったか）");S.events.push({t:now(),k:"写真",note:c||""});renderEv();save()};
+document.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>{S.events.push({t:now(),k:b.dataset.ev,note:evNote.value});evNote.value="";renderEv();save()});
+function renderEv(){evList.innerHTML=S.events.map((e,i)=>`<div class="ev">${e.t.slice(11,19)} <b>${e.k}</b> ${e.note||""}</div>`).join("")}
+function renderBeh(){behBox.innerHTML=BEH.map((b,i)=>`<label>${b}</label><div class="row"><div class="yesno" style="flex:1"><button data-b="${i}" data-v="Yes" class="${S.beh[i].v==="Yes"?"on":""}">Yes</button><button data-b="${i}" data-v="No" class="${S.beh[i].v==="No"?"on":""}">No</button></div><input data-s="${i}" value="${S.beh[i].sit||""}" placeholder="状況1行"></div>`).join("");
+behBox.querySelectorAll("[data-b]").forEach(x=>x.onclick=()=>{S.beh[+x.dataset.b].v=x.dataset.v;renderBeh();save()});
+behBox.querySelectorAll("[data-s]").forEach(x=>x.oninput=()=>{S.beh[+x.dataset.s].sit=x.value;save()});}
+btnIssue.onclick=()=>{if(!issLoc.value&&!issWhat.value)return;S.issues.push({loc:issLoc.value,what:issWhat.value});issLoc.value="";issWhat.value="";renderIss();save()};
+function renderIss(){issueBox.innerHTML="<table><tr><th>#</th><th>発現箇所</th><th>何が起きたか</th></tr>"+S.issues.map((x,i)=>`<tr><td>${i+1}</td><td>${x.loc}</td><td>${x.what}</td></tr>`).join("")+"</table>"||"<div class='ev'>なし</div>";}
+function md(){const behYes=S.beh.filter(b=>b.v==="Yes").length;let m=`# 現地実証記録 ― ${spotName.value||"石碑"}\n\n- 実施日時: ${now().slice(0,10)}\n- 記録の種別: 運営者による現地ウォークスルー 1件\n- 座標出典・確度: ${coordSrc.value}\n- 端末: ${device.value}\n- GPSログ ${S.gps.length}件 ／ 累計 ${Math.round(S.track||0)}m\n\n## イベント\n`+S.events.map(e=>`- ${e.t} ${e.k}${e.note?`「${e.note}」`:""}`).join("\n")+`\n\n## 5つの行動変化（${behYes}/5）\n`+BEH.map((b,i)=>`| ${b} | ${S.beh[i].v||""} | ${S.beh[i].sit||""} |`).join("\n")+`\n\n## 審査員の問い\n${judgeQ.value}\n\n## 課題\n`+S.issues.map((x,i)=>`| ${i+1} | ${x.loc} | ${x.what} | 未達として記録 |`).join("\n");return m}
+btnMd.onclick=()=>{out.textContent=md();save()};
+btnJson.onclick=()=>{out.textContent=S.events.concat(S.gps.map(g=>({t:g.t,k:"gps",note:g.lat+","+g.lng}))).map(e=>JSON.stringify(e)).join("\n");save()};
+btnCopy.onclick=()=>{navigator.clipboard.writeText(out.textContent||md())};
+btnReset.onclick=()=>{if(confirm("リセットしますか")){localStorage.removeItem("fieldrec");location.reload()}};
+load();renderEv();renderBeh();renderIss();if(S.gpsOn)setGps(true);
+</script>
+</body>
+</html>
