@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ナビ（7つの道具）</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0d1f15;color:#edf8ef;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #2b4a36}
+header h1{font-size:15px;margin:0;flex:1}
+header a{color:#7dff9e;font-size:12px;text-decoration:none}
+/* 7道具の等価タブ: すべてTOOL・AUTO=TOGGLE */
+#tools{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px}
+#tools button{flex:1 1 calc(25% - 6px);min-width:64px;padding:10px 4px;font-size:12px;border-radius:12px;border:1px solid #385b48;background:#132a1d;color:#c6dace;cursor:pointer}
+#tools button.active{background:#b7f5c9;color:#10251b;font-weight:700}
+#autoBtn{background:#1d3d2c!important}
+#autoBtn.on{background:#ffb85c!important;color:#201405!important;font-weight:700}
+main{padding:12px;max-width:560px;margin:0 auto}
+.pane{display:none}
+.pane.active{display:block}
+.pane canvas{width:100%;height:auto;border-radius:14px;background:#10251a;display:block}
+.status{font-size:12px;line-height:1.6;margin:8px 4px;color:#c6dace}
+.status b{color:#7dff9e}
+/* 音アラート表示 */
+#alertState{font-size:12px;padding:8px 12px;border-radius:10px;background:#132a1d;border:1px solid #2b4a36;margin-top:8px}
+/* ナビ=対話: チャット風 */
+#chat{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto}
+#chat div{font-size:13px;line-height:1.6;padding:8px 12px;border-radius:12px;max-width:85%}
+#chat .nav{background:#1d3d2c;align-self:flex-start}
+#chat .me{background:#2b4a36;align-self:flex-end}
+.chatIn{display:flex;gap:8px;margin-top:8px}
+.chatIn input{flex:1;background:#10251b;color:#fff;border:1px solid #668272;border-radius:10px;padding:10px;font:inherit}
+.chatIn button{background:#b7f5c9;color:#10251b;border:none;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+/* カメラ/XR */
+video{width:100%;border-radius:14px;background:#000}
+/* note */
+.noteBox{margin-top:14px;padding:12px;border-radius:14px;background:#132a1d;border:1px solid #2b4a36}
+.noteBox textarea{width:100%;box-sizing:border-box;min-height:60px;background:#10251b;color:#fff;border:1px solid #668272;border-radius:8px;padding:8px;font:inherit}
+.noteBox .row{display:flex;gap:8px;margin-top:6px}
+.noteBox input{flex:1;background:#10251b;color:#fff;border:1px solid #668272;border-radius:8px;padding:8px;font:inherit}
+.noteBox button{background:#b7f5c9;color:#10251b;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+.noteItem{font-size:12px;line-height:1.6;padding:6px 0;border-top:1px solid #23422f}
+.noteItem b{color:#7dff9e}
+.muted{color:#7fae8f;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧭 ナビ — 7つの道具</h1>
+  <a href="index.html">旧版へ</a>
+</header>
+
+<div id="tools">
+  <button id="autoBtn" class="on">AUTO</button>
+  <button data-tool="radar">📡 レーダー</button>
+  <button data-tool="map">🗺 地図</button>
+  <button data-tool="camera">📷 カメラ</button>
+  <button data-tool="voice">🔊 音声</button>
+  <button data-tool="dialog" class="active">💬 ナビ＝対話</button>
+  <button data-tool="xr">🕶 XR</button>
+  <button data-tool="compass">☀ コンパス</button>
+</div>
+
+<main>
+  <!-- レーダー -->
+  <section class="pane" id="pane-radar">
+    <canvas id="radarCv" width="600" height="600"></canvas>
+    <div class="status" id="radarStatus">GPSを取得しています…</div>
+  </section>
+  <!-- 地図 -->
+  <section class="pane" id="pane-map">
+    <canvas id="mapCv" width="800" height="800"></canvas>
+    <div class="status" id="mapStatus">GPSを取得しています…</div>
+  </section>
+  <!-- カメラ -->
+  <section class="pane" id="pane-camera">
+    <video id="camVideo" autoplay playsinline muted></video>
+    <div class="status" id="camStatus">カメラOFF。開くボタンで起動します</div>
+    <div class="chatIn" style="margin-top:8px">
+      <button id="camToggle" style="flex:1">📷 カメラを開く</button>
+    </div>
+  </section>
+  <!-- 音声（アラート本体は常駐・このペインは設定） -->
+  <section class="pane" id="pane-voice">
+    <div class="status">
+      <b>音アラート</b> — 常に鳴ります（対話とは別チャンネル）<br>
+      近づいている → いい音（ゆっくり・やさしい倍音）<br>
+      離れている → 悪い音（ゆっくり・低く濁った音）<br>
+      BPM は 40（ゆっくり）。距离変化でのみ鳴ります。
+    </div>
+    <label class="status"><input type="checkbox" id="alertOn" checked> 音アラートを有効にする</label>
+    <div id="alertState">まだ鳴っていません</div>
+    <button class="chatIn" id="testGood" style="margin-top:6px;padding:8px;border-radius:8px;border:1px solid #385b48;background:#132a1d;color:#c6dace">いい音を試す</button>
+    <button class="chatIn" id="testBad" style="margin-top:6px;padding:8px;border-radius:8px;border:1px solid #385b48;background:#132a1d;color:#c6dace">悪い音を試す</button>
+  </section>
+  <!-- ナビ＝対話 -->
+  <section class="pane active" id="pane-dialog">
+    <div class="status" id="dialogStatus">最寄りスポットを探しています…</div>
+    <div id="chat"></div>
+    <div class="chatIn">
+      <input id="chatText" placeholder="ナビに話しかける（例: あとどれくらい？）">
+      <button id="chatSend">送る</button>
+    </div>
+  </section>
+  <!-- XR -->
+  <section class="pane" id="pane-xr">
+    <video id="xrVideo" autoplay playsinline muted></video>
+    <div class="status" id="xrStatus">XR: カメラ映像に方位オーバーレイを表示</div>
+    <canvas id="xrOverlay" width="800" height="600" style="margin-top:-62%;position:relative;pointer-events:none"></canvas>
+  </section>
+  <!-- コンパス -->
+  <section class="pane" id="pane-compass">
+    <canvas id="compassCv" width="400" height="400" style="width:240px;height:240px;border-radius:50%;margin:0 auto"></canvas>
+    <div class="status" id="compassStatus">太陽の方角とスポットの方角を重ねて表示します</div>
+  </section>
+
+  <!-- note（ライトSNS）: 全ペイン共通の下部 -->
+  <div class="noteBox">
+    <small style="font-weight:700;color:#7dff9e">📝 この場所の note</small>
+    <div class="row"><input id="noteName" placeholder="名前（任意）"><span class="muted" id="noteSpot" style="align-self:center"></span></div>
+    <textarea id="noteText" placeholder="気づいたこと・唄のこと・場所のことを残す"></textarea>
+    <div class="row"><button id="notePost">note を残す</button><span class="muted" id="noteState"></span></div>
+    <div id="noteList"><span class="muted">読み込み中…</span></div>
+  </div>
+  <!-- GPSログのエクスポート（現地記録の証拠・GPXで保存） -->
+  <div class="noteBox">
+    <small style="font-weight:700;color:#7dff9e">🛰 歩いたログ（GPX）</small>
+    <div class="status muted" id="trailInfo">GPS取得中…歩くと軌跡が溜まります</div>
+    <div class="row"><button id="trailDl">GPXをダウンロード</button></div>
+  </div>
+</main>
+
+<script>
+// ===== 共通: スポット・位置 =====
+const $ = id => document.getElementById(id);
+const TOKEN = new URLSearchParams(location.hash.slice(1)).get('token');
+const auth = () => ({'Authorization': 'Bearer ' + TOKEN});
+let SPOTS = [], myPos = null, sessionPoints = [];
+const D2R = Math.PI/180;
+function haversineKm(a,b,c,d){const R=6371,dLat=(c-a)*D2R,dLng=(d-b)*D2R;const s=Math.sin(dLat/2)**2+Math.cos(a*D2R)*Math.cos(c*D2R)*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(s));}
+function bearingDeg(a,b,c,d){const y=Math.sin((d-b)*D2R)*Math.cos(c*D2R),x=Math.cos(a*D2R)*Math.sin(c*D2R)-Math.sin(a*D2R)*Math.cos(c*D2R)*Math.cos((d-b)*D2R);return (Math.atan2(y,x)/D2R+360)%360;}
+const DIRS=["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
+function nearestSpot(){
+  if (!myPos || !SPOTS.length) return null;
+  let best=null;
+  for (const s of SPOTS){const d=haversineKm(myPos.lat,myPos.lng,s.lat,s.lng);if(!best||d<best.d)best={s,d};}
+  return best;
+}
+async function loadSpots(){
+  try{
+    const res = await fetch('data/minyo-3pref.geojson');
+    const data = await res.json();
+    SPOTS = data.features.map(f=>({id:f.properties.id,song:f.properties.song,place:f.properties.place,
+      lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],radius_m:f.properties.radius_m||500,
+      theme:f.properties.theme||'',hint:f.properties.hint||''}));
+  }catch(e){ console.error('spot load failed', e); }
+}
+function watchPos(){
+  if (!navigator.geolocation) return;
+  navigator.geolocation.watchPosition(p=>{
+    myPos = {lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy};
+    sessionPoints.push({lat:myPos.lat,lng:myPos.lng,acc:myPos.acc,t:Date.now()});
+    updateAll();
+  }, ()=>{ $('dialogStatus').textContent='GPSが使えません。ブラウザの位置情報を許可してください'; }, {enableHighAccuracy:true, maximumAge:3000});
+}
+// ===== 7道具: 等価タブ・AUTO=TOGGLE =====
+let autoOn = true, activeTool = 'dialog';
+function setTool(t, byAuto=false){
+  activeTool = t;
+  document.querySelectorAll('#tools [data-tool]').forEach(b=>b.classList.toggle('active', b.dataset.tool===t));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  $('pane-'+t)?.classList.add('active');
+  if (!byAuto) { autoOn = false; $('autoBtn').classList.remove('on'); } // 手動で選んだらAUTO解除
+  if (t==='camera'||t==='xr') cameraOn(true);
+  else cameraOn(false);
+  updateAll();
+}
+$('autoBtn').addEventListener('click',()=>{ autoOn=!autoOn; $('autoBtn').classList.toggle('on',autoOn); if(autoOn) autoSelect(); });
+document.querySelectorAll('#tools [data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
+// AUTO: 距離で最適な道具を提案（圏内→XR/XR準備、1km→レーダー、4km→地図、それ以上→対話）
+function autoSelect(){
+  const best = nearestSpot(); if (!best) return;
+  const d = best.d*1000;
+  const want = d<=500?'xr':d<=1000?'radar':d<=4000?'map':'dialog';
+  if (want!==activeTool) setTool(want, true);
+}
+// ===== 音アラート（BPM40・いい音/悪い音） =====
+let audioCtx = null, lastTrend = null, lastAlertAt = 0;
+function ac(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
+// いい音: 上昇する2音・やさしいサイン波。悪い音: 下降する2音・低く濁った音
+function tone(freq, t0, dur, type='sine', gain=0.15){
+  const c = ac(), o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(gain, t0+0.05);
+  g.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+  o.connect(g).connect(c.destination);
+  o.start(t0); o.stop(t0+dur+0.05);
+}
+function goodSound(){ // 上昇E5→A5・ゆっくり（BPM40=1拍1.5秒）
+  const t = ac().currentTime;
+  tone(659, t, 0.7, 'sine', 0.12); tone(880, t+0.75, 1.0, 'sine', 0.12);
+}
+function badSound(){ // 下降A3→E3・のこぎり波で濁る
+  const t = ac().currentTime;
+  tone(220, t, 0.7, 'sawtooth', 0.07); tone(165, t+0.75, 1.0, 'sawtooth', 0.07);
+}
+// 距離トレンド判定: 30秒ごと・前回比で接近/離脱
+function checkTrend(){
+  if (!myPos) return;
+  const best = nearestSpot(); if (!best) return;
+  const now = Date.now();
+  if (now - lastAlertAt < 30000) return;
+  const trend = best.d < (NAV.lastD ?? best.d) ? 'close' : best.d > (NAV.lastD ?? best.d) ? 'far' : null;
+  NAV.lastD = best.d;
+  if (trend && trend !== lastTrend && $('alertOn')?.checked){
+    lastTrend = trend; lastAlertAt = now;
+    if (trend==='close') goodSound(); else badSound();
+    const st = $('alertState'); if (st) st.textContent = trend==='close' ? '🔔 近づいています（いい音）' : '🔕 離れています（悪い音）';
+    // 対話にも通知
+    chatSay(trend==='close' ? `${Math.round(best.d*1000)}m。近づいていますね。いい音を鳴らしました` : `${Math.round(best.d*1000)}m。スポットから離れています。悪い音を鳴らしました`);
+  }
+}
+setInterval(checkTrend, 5000);
+$('testGood')?.addEventListener('click', goodSound);
+$('testBad')?.addEventListener('click', badSound);
+// ===== ナビ＝対話 =====
+const NAV = {lastD: null};
+function chatSay(text){
+  const c = $('chat'); if (!c) return;
+  const d = document.createElement('div'); d.className='nav'; d.textContent = text; c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+function chatUser(text){
+  const c = $('chat'); if (!c) return;
+  const d = document.createElement('div'); d.className='me'; d.textContent = text; c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+// 対話の応答: 距離・方角・天気（太陽）・note に答える
+function navReply(q){
+  const best = nearestSpot();
+  if (!best) return 'GPSを取得してからもう一度聞いてください';
+  const d = Math.round(best.d*1000), brg = bearingDeg(myPos.lat,myPos.lng,best.s.lat,best.s.lng), dir = DIRS[Math.round(brg/22.5)%16];
+  if (/どれくらい|距離|あと/.test(q)) return `${best.s.song}まで ${d>=1000?(d/1000).toFixed(1)+'km':d+'m'} です`;
+  if (/方角|方向|どっち|どちら/.test(q)) return `${dir} の方向です。太陽コンパスで確認できます`;
+  if (/太陽|日|光/.test(q)) { const az = sunAzimuth(new Date()); return `太陽は ${DIRS[Math.round(az/22.5)%16]}（${Math.round(az)}°）です`; }
+  if (/唄|歌|スポット/.test(q)) return `最寄りは「${best.s.song}」（${best.s.place}）。${best.s.hint||''}`;
+  if (/note|ノート|メモ/.test(q)) return '下の note 欄にこの場所のことを残せます';
+  return `「${q}」ですね。距離・方角・太陽・唄について聞けます`;
+}
+$('chatSend')?.addEventListener('click',()=>{
+  const t = $('chatText').value.trim(); if (!t) return;
+  chatUser(t); $('chatText').value='';
+  setTimeout(()=>chatSay(navReply(t)), 400);
+});
+$('chatText')?.addEventListener('keydown',e=>{ if(e.key==='Enter') $('chatSend').click(); });
+// ===== 太陽 =====
+function sunAzimuth(date){
+  const h = date.getHours() + date.getMinutes()/60;
+  return (90 + (h - 6) * 15 + 360) % 360;
+}
+// ===== カメラ/XR =====
+let camStream = null;
+async function cameraOn(on){
+  if (on && !camStream){
+    try{
+      camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      $('camVideo').srcObject = camStream; $('xrVideo').srcObject = camStream;
+      $('camStatus').textContent = 'カメラ動作中';
+    }catch(e){ $('camStatus').textContent = 'カメラを許可できませんでした'; }
+  } else if (!on && camStream){
+    camStream.getTracks().forEach(t=>t.stop()); camStream = null;
+    $('camStatus').textContent = 'カメラOFF';
+  }
+}
+$('camToggle')?.addEventListener('click',()=>cameraOn(!camStream));
+// ===== 描画: レーダー・地図・コンパス =====
+function drawRadar(){
+  const cv = $('radarCv'); if (!cv || !myPos) return;
+  const ctx = cv.getContext('2d'), W = cv.width, cx = W/2, cy = W/2, R = W/2 - 20;
+  ctx.clearRect(0,0,W,W);
+  ctx.strokeStyle = '#2b4a36';
+  for (const r of [0.33, 0.66, 1]){ ctx.beginPath(); ctx.arc(cx,cy,R*r,0,7); ctx.stroke(); }
+  const best = nearestSpot(); if (!best) return;
+  const brg = bearingDeg(myPos.lat,myPos.lng,best.s.lat,best.s.lng);
+  const maxKm = 5, rr = Math.max(10, Math.min(1, best.d/maxKm) * R);
+  const x = cx + Math.sin(brg*D2R)*rr, y = cy - Math.cos(brg*D2R)*rr;
+  ctx.fillStyle = '#7dff9e'; ctx.beginPath(); ctx.arc(x,y,10,0,7); ctx.fill();
+  ctx.fillStyle = '#edf8ef'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(best.s.song, Math.min(W-120, Math.max(8, x-40)), y-16);
+  ctx.fillStyle = '#ffb85c'; ctx.beginPath(); ctx.arc(cx,cy,6,0,7); ctx.fill();
+  $('radarStatus').innerHTML = `最寄り <b>${best.s.song}</b> — ${(best.d).toFixed(2)}km・${DIRS[Math.round(brg/22.5)%16]}`;
+}
+function drawMap(){
+  const cv = $('mapCv'); if (!cv || !myPos) return;
+  const ctx = cv.getContext('2d'), W = cv.width;
+  ctx.clearRect(0,0,W,W);
+  const best = nearestSpot(); if (!best) return;
+  // 簡易方位図: 北上・自分中心
+  const scale = 60; // px/km
+  const cx = W/2, cy = W/2;
+  ctx.strokeStyle='#2b4a36'; ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,W); ctx.moveTo(0,cy); ctx.lineTo(W,cy); ctx.stroke();
+  ctx.fillStyle='#7fae8f'; ctx.font='11px sans-serif'; ctx.fillText('北', cx-6, 14);
+  for (const s of SPOTS){
+    const dx = (s.lng-myPos.lng)*111320*Math.cos(myPos.lat*D2R)/1000*scale;
+    const dy = (myPos.lat-s.lat)*110540/1000*scale;
+    ctx.fillStyle = s.id===best.s.id ? '#7dff9e' : '#3baee8';
+    ctx.beginPath(); ctx.arc(cx+dx, cy+dy, s.id===best.s.id?9:5, 0, 7); ctx.fill();
+    if (s.id===best.s.id){ ctx.fillStyle='#edf8ef'; ctx.font='bold 13px sans-serif'; ctx.fillText(s.song, cx+dx+12, cy+dy+4); }
+  }
+  ctx.fillStyle='#ffb85c'; ctx.beginPath(); ctx.arc(cx,cy,7,0,7); ctx.fill();
+  const brg = bearingDeg(myPos.lat,myPos.lng,best.s.lat,best.s.lng);
+  $('mapStatus').innerHTML = `最寄り <b>${best.s.song}</b> — ${(best.d).toFixed(2)}km・${DIRS[Math.round(brg/22.5)%16]}（簡易地図・北上）`;
+}
+function drawCompass(){
+  const cv = $('compassCv'); if (!cv) return;
+  const ctx = cv.getContext('2d'), W = cv.width, cx = W/2, cy = W/2, R = W/2-16;
+  ctx.clearRect(0,0,W,W);
+  ctx.strokeStyle='#2b4a36'; ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.stroke();
+  ctx.fillStyle='#7fae8f'; ctx.font='bold 14px sans-serif';
+  const lbl = [['北',0,-1],['東',1,0],['南',0,1],['西',-1,0]];
+  for (const [t,dx,dy] of lbl) ctx.fillText(t, cx+dx*(R+6)-7, cy+dy*(R+6)+5);
+  const az = sunAzimuth(new Date());
+  const best = nearestSpot();
+  // 太陽（オレンジ）とスポット（緑）
+  ctx.fillStyle='#ffb85c'; ctx.beginPath(); ctx.arc(cx+Math.sin(az*D2R)*R*0.85, cy-Math.cos(az*D2R)*R*0.85, 12, 0, 7); ctx.fill();
+  if (best){
+    const brg = bearingDeg(myPos.lat,myPos.lng,best.s.lat,best.s.lng);
+    ctx.fillStyle='#7dff9e'; ctx.beginPath(); ctx.arc(cx+Math.sin(brg*D2R)*R*0.85, cy-Math.cos(brg*D2R)*R*0.85, 10, 0, 7); ctx.fill();
+    $('compassStatus').innerHTML = `太陽 ${DIRS[Math.round(az/22.5)%16]}／スポット <b>${best.s.song}</b> ${DIRS[Math.round(brg/22.5)%16]}`;
+  }
+}
+// ===== note（ライトSNS） =====
+async function postNote(){
+  const text = $('noteText').value.trim(); if (!text) return;
+  const best = nearestSpot();
+  $('noteState').textContent = '送信中…';
+  try{
+    const res = await fetch('/notes', {method:'POST', headers:{...auth(),'Content-Type':'application/json'},
+      body: JSON.stringify({spotId: best?.s.id || 'unknown', text, name: $('noteName').value.trim() || '匿名',
+        lat: myPos?.lat, lng: myPos?.lng})});
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || 'HTTP '+res.status);
+    $('noteText').value = ''; $('noteState').textContent = '残しました';
+    loadNotes();
+  }catch(e){ $('noteState').textContent = '失敗: '+e.message; }
+}
+async function loadNotes(){
+  const best = nearestSpot();
+  const url = best ? '/notes?spotId='+encodeURIComponent(best.s.id) : '/notes';
+  try{
+    const res = await fetch(url);
+    const j = await res.json();
+    const list = $('noteList');
+    if (!j.notes?.length){ list.innerHTML = '<span class="muted">まだ note はありません。最初の一枚を残しませんか</span>'; return; }
+    list.innerHTML = j.notes.slice(0,20).map(n =>
+      `<div class="noteItem"><b>${n.name}</b> ＠${n.spotId} <span class="muted">${new Date(n.ts).toLocaleString('ja-JP')}</span><br>${n.text.replace(/</g,'&lt;')}</div>`).join('');
+  }catch(e){ $('noteList').innerHTML = '<span class="muted">note を読めませんでした</span>'; }
+}
+$('notePost')?.addEventListener('click', postNote);
+// ===== 全体更新 =====
+function updateAll(){
+  const best = nearestSpot();
+  if (best){
+    const d = Math.round(best.d*1000);
+    $('dialogStatus').innerHTML = `最寄り <b>${best.s.song}</b>（${best.s.place}）— ${d>=1000?(d/1000).toFixed(1)+'km':d+'m'}`;
+    $('noteSpot').textContent = best.s.song;
+  }
+  if (autoOn) autoSelect();
+  drawRadar(); drawMap(); drawCompass();
+}
+// ===== GPXエクスポート（現地記録の証拠・trailme代替） =====
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+$('trailDl')?.addEventListener('click',()=>{
+  if (sessionPoints.length < 2){ $('trailInfo').textContent = '軌跡がまだありません。歩いてから保存してください'; return; }
+  const pts = sessionPoints.map(p =>
+    `<trkpt lat="${p.lat.toFixed(6)}" lon="${p.lng.toFixed(6)}"><time>${new Date(p.t).toISOString()}</time></trkpt>`).join('');
+  const gpx = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="minyo-radar field-walk" xmlns="http://www.topografix.com/GPX/1/1">
+<trk><name>minyo-radar field walk ${new Date().toISOString()}</name><trkseg>${pts}</trkseg></trk></gpx>`;
+  const url = URL.createObjectURL(new Blob([gpx], {type:'application/gpx+xml'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = `fieldwalk-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'')}.gpx`;
+  a.click(); URL.revokeObjectURL(url);
+  $('trailInfo').textContent = `保存しました（${sessionPoints.length}点）`;
+});
+// 起動
+loadSpots().then(()=>{ loadNotes(); watchPos(); updateAll(); });
+setInterval(updateAll, 5000);
+setInterval(()=>{ if (myPos) $('trailInfo').textContent = `記録中: ${sessionPoints.length}点・最終 ${new Date().toLocaleTimeString('ja-JP')}`; }, 10000);
+// ユーザー操作でAudioContextを解凍（モバイルのautoplay制限）
+document.addEventListener('click', ()=>{ try{ ac().resume(); }catch(e){} }, {once:true});
+</script>
+</body>
+</html>

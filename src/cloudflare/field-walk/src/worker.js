@@ -88,6 +88,34 @@ export default {
       await env.EVIDENCE.put(key, request.body, {httpMetadata: {contentType: 'application/zip'}});
       return Response.json({ok: true, key}, {headers: {'Cache-Control': 'no-store'}});
     }
+    // ライトなSNS: 地点にnoteを残す。R2に notes/<spotId>/<ts>_<rand>.json で保存・GETで一覧
+    if (url.pathname === '/notes') {
+      if (request.method === 'POST') {
+        if (!await authorized(request, env.UPLOAD_TOKEN)) return new Response('Forbidden', {status: 403});
+        let body;
+        try { body = await request.json(); } catch { return new Response('Bad JSON', {status: 400}); }
+        const spotId = String(body.spotId || '').slice(0, 80);
+        const text = String(body.text || '').slice(0, 500);
+        const name = String(body.name || '匿名').slice(0, 40);
+        if (!spotId || !text.trim()) return Response.json({error: 'spotId and text required'}, {status: 400});
+        const note = {spotId, text, name, ts: new Date().toISOString(), lat: Number(body.lat) || null, lng: Number(body.lng) || null};
+        const key = `notes/${spotId}/${Date.now()}_${crypto.randomUUID().slice(0, 8)}.json`;
+        await env.EVIDENCE.put(key, JSON.stringify(note), {httpMetadata: {contentType: 'application/json'}});
+        return Response.json({ok: true, key, note}, {headers: {'Cache-Control': 'no-store'}});
+      }
+      if (request.method === 'GET') {
+        // 一覧: spotId 指定でその地点のnote・未指定は全体（最大200件）
+        const spotId = url.searchParams.get('spotId');
+        const prefix = spotId ? `notes/${spotId}/` : 'notes/';
+        const limit = Math.min(Number(url.searchParams.get('limit')) || 200, 200);
+        const list = await env.EVIDENCE.list({prefix, limit});
+        const notes = (await Promise.all(list.objects.map(o =>
+          env.EVIDENCE.get(o.key).then(r => r ? r.json() : null).catch(() => null)
+        ))).filter(Boolean).sort((a, b) => b.ts.localeCompare(a.ts));
+        return Response.json({notes}, {headers: {'Cache-Control': 'no-store'}});
+      }
+      return new Response('Method not allowed', {status: 405});
+    }
     // オープンデータ（OpenStreetMap Overpass API）のプロキシ: 石碑・記念碑などスポット候補を取得
     // 公共データ活用・CORSとUA問題はサーバ側で解決。応答はOverpass JSONをそのまま返す
     if (url.pathname === '/spots') {
@@ -97,6 +125,19 @@ export default {
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180)
         return Response.json({error: 'Invalid coordinates'}, {status: 400});
       const query = `[out:json][timeout:15];node(around:${radius},${lat},${lng})["historic"="memorial"];out body;`;
+      // Overpassは頻繁に過負荷になるため、最後の成功応答をR2にキャッシュして過負荷時にも提供する
+      const cacheKey = `spots-cache/${lat.toFixed(2)}_${lng.toFixed(2)}_${radius}.json`;
+      try {
+        const cached = await env.EVIDENCE.get(cacheKey);
+        if (cached) {
+          const j = await cached.json();
+          // 6時間以内のキャッシュはそのまま・それより古いものは過負荷時のフォールバックとして使う
+          const ageH = (Date.now() - new Date(j.fetchedAt).getTime()) / 3600000;
+          if (ageH < 6) return Response.json(j.data, {headers: {'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600', 'X-Cache': 'fresh'}});
+          env.EVIDENCE.get(cacheKey).then(() => {}); // 古いキャッシュは後で利用するため保持
+          var staleCache = j;
+        }
+      } catch (e) { /* キャッシュ読み取り失敗は無視 */ }
       // 本家は過負荷で521になることが多い → ミラー3系統×2巡を試す（過負荷は数分で解ける）
       let lastErr = null;
       const hosts = ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
@@ -110,11 +151,22 @@ export default {
               body: 'data=' + encodeURIComponent(query),
               signal: AbortSignal.timeout(25000)
             });
-            if (res.ok) return new Response(res.body, {headers: {'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600'}});
+            if (res.ok) {
+              const text = await res.text();
+              // 成功応答をR2にキャッシュ（次回の過負荷時に使う）
+              try {
+                await env.EVIDENCE.put(cacheKey, JSON.stringify({fetchedAt: new Date().toISOString(), data: JSON.parse(text)}));
+              } catch (e) { /* キャッシュ書き込み失敗は応答に影響させない */ }
+              return new Response(text, {headers: {'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600'}});
+            }
             lastErr = res.status;
           } catch (e) { lastErr = null; }
           if (round === 0 && lastErr !== 504 && lastErr !== 521 && lastErr !== null) break outer; // 過負荷以外なら再試行しない
         }
+      }
+      // すべて失敗 → 古いキャッシュがあればそれを返す（stalenessを明示）
+      if (typeof staleCache !== 'undefined') {
+        return Response.json(staleCache.data, {headers: {'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600', 'X-Cache': 'stale'}});
       }
       return Response.json({error: 'Overpass unavailable', status: lastErr}, {status: 502});
     }
