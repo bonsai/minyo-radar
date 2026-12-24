@@ -1,0 +1,12 @@
+name = "okubo-field-walk-20261224"
+main = "src/worker.js"
+compatibility_date = "2026-12-23"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[r2_buckets]]
+binding = "EVIDENCE"
+bucket_name = "okubo-field-evidence-20261224"
