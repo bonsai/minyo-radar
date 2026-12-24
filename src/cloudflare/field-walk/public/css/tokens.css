@@ -1,0 +1,27 @@
+/* Apple HIG風: system font stack, large title, frosted bars, bottom sheet, tab bar */
+  :root{
+    color-scheme: dark;
+    --bg:#000000;
+    --bg-grouped:#1c1c1e;
+    --card:#2c2c2e;
+    --separator:rgba(84,84,88,.65);
+    --label:#ffffff;
+    --label-2:rgba(235,235,245,.6);
+    --label-3:rgba(235,235,245,.3);
+    --accent:#0a84ff;
+    --green:#30d158;
+    --green-soft:#7dff9e;
+    --amber:#ffd60a;
+    --radius:14px;
+    --tabbar-h:64px;
+    --safe-bottom:env(safe-area-inset-bottom, 0px);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--label);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    min-height:100vh; min-height:100dvh;
+    display:flex; flex-direction:column;
+    padding-bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 12px);
+  }

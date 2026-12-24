@@ -1,0 +1,8 @@
+#fieldPanel{max-width:528px;margin:12px auto;padding:14px 16px;background:#183328;border:1px solid #385b48;border-radius:16px;color:#edf8ef}
+#fieldPanel .field-heading{font-weight:700;font-size:19px}#fieldPanel p,#fieldPanel small{font-size:13px;line-height:1.5;color:#c6dace}
+#fieldPanel label{display:block;margin:9px 0;font-size:14px}#fieldPanel select,#fieldPanel textarea{background:#10251b;color:#fff;border:1px solid #668272;border-radius:8px;padding:8px;font:inherit}
+#fieldPanel textarea{display:block;width:100%;min-height:55px;box-sizing:border-box}#fieldPanel button{margin:5px 4px 5px 0;padding:9px 12px}
+#fieldPanel button[aria-pressed=true]{background:#b7f5c9;color:#10251b}#fieldState{font-weight:700;margin-top:8px}#fieldMetrics,#feedbackState{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#fieldPanel details{border-top:1px solid #456253;margin-top:10px;padding-top:8px}#fieldPanel summary{cursor:pointer;font-weight:600}
+#fieldPreview{width:100%;max-height:200px;object-fit:cover}#fieldPanel .behavior{margin:8px 0;font-size:13px}#fieldPanel .behavior button{padding:5px 10px}
+#view-tools,.tab[data-view=tools],.scouterLink{display:none!important}

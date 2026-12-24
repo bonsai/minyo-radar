@@ -1,0 +1,35 @@
+{
+  "type": "FeatureCollection",
+  "name": "wakayama-poc",
+  "description": "和歌山POC（1地点）— 大窪の地搗唄",
+  "generated": "2026-12-22",
+  "tier": "wakayama-poc",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          135.17,
+          34.13
+        ]
+      },
+      "properties": {
+        "id": "wakayama-shimozu-jitsuki",
+        "song": "大窪の地搗き唄",
+        "place": "下津町大窪",
+        "region": "紀北",
+        "category": "民謡",
+        "kaidou": "熊野古道",
+        "coord_accuracy": "area",
+        "note": "地搗き（地固め）の労働唄。県文化情報アーカイブに音源と歌詞全文。地搗きはイベントで実演もされる。",
+        "source": "第9回紀州路民謡全国大会",
+        "nearby": "下津加茂郷駅、加茂郷、地搗き保存会",
+        "radius_m": 500,
+        "theme": "民謡",
+        "memory": "地搗き（地固め）の労働唄。県文化情報アーカイブに音源と歌詞全文。地搗きはイベントで実演もされる。",
+        "hint": "紀北のほうに、唄の気配"
+      }
+    }
+  ]
+}
