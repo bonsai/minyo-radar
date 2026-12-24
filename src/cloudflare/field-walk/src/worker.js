@@ -97,19 +97,24 @@ export default {
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180)
         return Response.json({error: 'Invalid coordinates'}, {status: 400});
       const query = `[out:json][timeout:15];node(around:${radius},${lat},${lng})["historic"="memorial"];out body;`;
-      // 本家は過負荷で521になることが多い → ミラー3系統を順に試す
+      // 本家は過負荷で521になることが多い → ミラー3系統×2巡を試す（過負荷は数分で解ける）
       let lastErr = null;
-      for (const host of ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
-        try {
-          const res = await fetch(host, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'minyo-radar-fieldwalk/1.0'},
-            body: 'data=' + encodeURIComponent(query),
-            signal: AbortSignal.timeout(30000)
-          });
-          if (res.ok) return new Response(res.body, {headers: {'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600'}});
-          lastErr = res.status;
-        } catch (e) { lastErr = null; }
+      const hosts = ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+      outer: for (let round = 0; round < 2; round++) {
+        for (const host of hosts) {
+          if (round > 0) await new Promise(r => setTimeout(r, 3000)); // 2巡目は少し待つ
+          try {
+            const res = await fetch(host, {
+              method: 'POST',
+              headers: {'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'minyo-radar-fieldwalk/1.0'},
+              body: 'data=' + encodeURIComponent(query),
+              signal: AbortSignal.timeout(25000)
+            });
+            if (res.ok) return new Response(res.body, {headers: {'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600'}});
+            lastErr = res.status;
+          } catch (e) { lastErr = null; }
+          if (round === 0 && lastErr !== 504 && lastErr !== 521 && lastErr !== null) break outer; // 過負荷以外なら再試行しない
+        }
       }
       return Response.json({error: 'Overpass unavailable', status: lastErr}, {status: 502});
     }
