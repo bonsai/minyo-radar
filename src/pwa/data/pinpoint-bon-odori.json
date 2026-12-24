@@ -6,15 +6,26 @@
   "spots": [
     {
       "id": "osaka-kawachi-ondo",
-      "song": { "ja": "河内音頭", "en": "Kawachi Ondo", "roman": "Kawachi Ondo" },
+      "song": {
+        "ja": "河内音頭",
+        "en": "Kawachi Ondo",
+        "roman": "Kawachi Ondo"
+      },
       "location": {
         "name": "大阪府羽曳野市・藤井寺市周辺",
-        "coordinates": [135.60, 34.56],
+        "coordinates": [
+          135.6,
+          34.56
+        ],
         "accuracy": "area",
         "radius_m": 500
       },
       "category": "盆踊り唄",
-      "tags": ["盆踊り", "古市古墳群", "大阪"],
+      "tags": [
+        "盆踊り",
+        "古市古墳群",
+        "大阪"
+      ],
       "knowledge": {
         "geography": "大阪府南部、古市古墳群周辺の地誌。古墳が点在する丘陵地帯。",
         "song": "河内音頭の歌詞と由来。盆踊りの輪の中で唄われてきた。",
@@ -27,19 +38,49 @@
         "fallback_text": "権利確認中のため、外部アーカイブ・公式チャンネルへのリンクをご案内します。"
       },
       "events": [],
-      "verification_logs": []
+      "verification_logs": [],
+      "marker": {
+        "type": "unknown",
+        "name": "",
+        "lat": null,
+        "lng": null,
+        "source_url": "",
+        "confidence": "unverified",
+        "note": "石碑/銅像/案内板の現地確認未。座標はarea概略。デモ採否はmarker確認後に加点。"
+      },
+      "demo_score": {
+        "location_clarity": 1,
+        "marker": 0,
+        "source": 0,
+        "rights_safety": 1,
+        "walkability": 0,
+        "total": 2,
+        "adopt_for_demo": false,
+        "reason": "地点はエリア概略のみ・石碑/銅像/案内板未確認。marker確認で再評価。"
+      }
     },
     {
       "id": "kumamoto-otemoyan",
-      "song": { "ja": "おてもやん", "en": "Otemoyan", "roman": "Otemoyan" },
+      "song": {
+        "ja": "おてもやん",
+        "en": "Otemoyan",
+        "roman": "Otemoyan"
+      },
       "location": {
         "name": "熊本県熊本市周辺",
-        "coordinates": [130.69, 32.80],
+        "coordinates": [
+          130.69,
+          32.8
+        ],
         "accuracy": "area",
         "radius_m": 500
       },
       "category": "盆踊り唄",
-      "tags": ["盆踊り", "熊本", "掛け声"],
+      "tags": [
+        "盆踊り",
+        "熊本",
+        "掛け声"
+      ],
       "knowledge": {
         "geography": "熊本県を代表する盆踊り唄。熊本城や山鹿温泉周辺で親しまれている。",
         "song": "「おてもやん」の掛け声と軽やかな踊りで知られる。",
@@ -52,19 +93,49 @@
         "fallback_text": "権利確認中のため、外部アーカイブ・公式チャンネルへのリンクをご案内します。"
       },
       "events": [],
-      "verification_logs": []
+      "verification_logs": [],
+      "marker": {
+        "type": "unknown",
+        "name": "",
+        "lat": null,
+        "lng": null,
+        "source_url": "",
+        "confidence": "unverified",
+        "note": "石碑/銅像/案内板の現地確認未。座標はarea概略。デモ採否はmarker確認後に加点。"
+      },
+      "demo_score": {
+        "location_clarity": 1,
+        "marker": 0,
+        "source": 0,
+        "rights_safety": 1,
+        "walkability": 0,
+        "total": 2,
+        "adopt_for_demo": false,
+        "reason": "地点はエリア概略のみ・石碑/銅像/案内板未確認。marker確認で再評価。"
+      }
     },
     {
       "id": "hokkaido-esashi-ojinku",
-      "song": { "ja": "江差節", "en": "Esashi Oiwake", "roman": "Esashi Bushi" },
+      "song": {
+        "ja": "江差節",
+        "en": "Esashi Oiwake",
+        "roman": "Esashi Bushi"
+      },
       "location": {
         "name": "北海道檜山郡江差町",
-        "coordinates": [140.13, 41.87],
+        "coordinates": [
+          140.13,
+          41.87
+        ],
         "accuracy": "area",
         "radius_m": 500
       },
       "category": "労働歌・盆踊り唄",
-      "tags": ["江差", "ニシン漁", "北海道"],
+      "tags": [
+        "江差",
+        "ニシン漁",
+        "北海道"
+      ],
       "knowledge": {
         "geography": "北海道檜山地方の江差町。江差港を中心とした港町。",
         "song": "江差節。ニシン漁の盛衰と港町の暮らしを映す唄。",
@@ -77,19 +148,49 @@
         "fallback_text": "権利確認中のため、外部アーカイブ・公式チャンネルへのリンクをご案内します。"
       },
       "events": [],
-      "verification_logs": []
+      "verification_logs": [],
+      "marker": {
+        "type": "unknown",
+        "name": "",
+        "lat": null,
+        "lng": null,
+        "source_url": "",
+        "confidence": "unverified",
+        "note": "石碑/銅像/案内板の現地確認未。座標はarea概略。デモ採否はmarker確認後に加点。"
+      },
+      "demo_score": {
+        "location_clarity": 1,
+        "marker": 0,
+        "source": 0,
+        "rights_safety": 1,
+        "walkability": 0,
+        "total": 2,
+        "adopt_for_demo": false,
+        "reason": "地点はエリア概略のみ・石碑/銅像/案内板未確認。marker確認で再評価。"
+      }
     },
     {
       "id": "shimane-yasugi-bushi",
-      "song": { "ja": "安来節", "en": "Yasugi Bushi", "roman": "Yasugi Bushi" },
+      "song": {
+        "ja": "安来節",
+        "en": "Yasugi Bushi",
+        "roman": "Yasugi Bushi"
+      },
       "location": {
         "name": "島根県安来市",
-        "coordinates": [133.25, 35.43],
+        "coordinates": [
+          133.25,
+          35.43
+        ],
         "accuracy": "area",
         "radius_m": 500
       },
       "category": "盆踊り唄",
-      "tags": ["安来節", "盆踊り", "島根"],
+      "tags": [
+        "安来節",
+        "盆踊り",
+        "島根"
+      ],
       "knowledge": {
         "geography": "島根県安来市。出雲地方に属する。",
         "song": "安来節。日本を代表する盆踊り唄の一つ。",
@@ -102,19 +203,49 @@
         "fallback_text": "権利確認中のため、外部アーカイブ・公式チャンネルへのリンクをご案内します。"
       },
       "events": [],
-      "verification_logs": []
+      "verification_logs": [],
+      "marker": {
+        "type": "unknown",
+        "name": "",
+        "lat": null,
+        "lng": null,
+        "source_url": "",
+        "confidence": "unverified",
+        "note": "石碑/銅像/案内板の現地確認未。座標はarea概略。デモ採否はmarker確認後に加点。"
+      },
+      "demo_score": {
+        "location_clarity": 1,
+        "marker": 0,
+        "source": 0,
+        "rights_safety": 1,
+        "walkability": 0,
+        "total": 2,
+        "adopt_for_demo": false,
+        "reason": "地点はエリア概略のみ・石碑/銅像/案内板未確認。marker確認で再評価。"
+      }
     },
     {
       "id": "shiga-goshu-ondo",
-      "song": { "ja": "江州音頭", "en": "Goshu Ondo", "roman": "Goshu Ondo" },
+      "song": {
+        "ja": "江州音頭",
+        "en": "Goshu Ondo",
+        "roman": "Goshu Ondo"
+      },
       "location": {
         "name": "滋賀県彦根市・東近江市周辺",
-        "coordinates": [136.26, 35.27],
+        "coordinates": [
+          136.26,
+          35.27
+        ],
         "accuracy": "area",
         "radius_m": 500
       },
       "category": "盆踊り唄",
-      "tags": ["江州音頭", "盆踊り", "滋賀"],
+      "tags": [
+        "江州音頭",
+        "盆踊り",
+        "滋賀"
+      ],
       "knowledge": {
         "geography": "滋賀県（旧江州）。琵琶湖東岸の町々。",
         "song": "江州音頭。琵琶湖周辺で唄われる盆踊り唄。",
@@ -127,19 +258,49 @@
         "fallback_text": "権利確認中のため、外部アーカイブ・公式チャンネルへのリンクをご案内します。"
       },
       "events": [],
-      "verification_logs": []
+      "verification_logs": [],
+      "marker": {
+        "type": "unknown",
+        "name": "",
+        "lat": null,
+        "lng": null,
+        "source_url": "",
+        "confidence": "unverified",
+        "note": "石碑/銅像/案内板の現地確認未。座標はarea概略。デモ採否はmarker確認後に加点。"
+      },
+      "demo_score": {
+        "location_clarity": 1,
+        "marker": 0,
+        "source": 0,
+        "rights_safety": 1,
+        "walkability": 0,
+        "total": 2,
+        "adopt_for_demo": false,
+        "reason": "地点はエリア概略のみ・石碑/銅像/案内板未確認。marker確認で再評価。"
+      }
     },
     {
       "id": "hokkaido-hokkai-bon-uta",
-      "song": { "ja": "北海盆唄", "en": "Hokkai Bon Uta", "roman": "Hokkai Bon Uta" },
+      "song": {
+        "ja": "北海盆唄",
+        "en": "Hokkai Bon Uta",
+        "roman": "Hokkai Bon Uta"
+      },
       "location": {
         "name": "北海道札幌市（代表スポット）",
-        "coordinates": [141.35, 43.06],
+        "coordinates": [
+          141.35,
+          43.06
+        ],
         "accuracy": "area",
         "radius_m": 500
       },
       "category": "盆踊り唄",
-      "tags": ["北海盆唄", "盆踊り", "北海道"],
+      "tags": [
+        "北海盆唄",
+        "盆踊り",
+        "北海道"
+      ],
       "knowledge": {
         "geography": "北海道。拓殖の歴史とともに根付いた民謡。",
         "song": "北海盆唄。北海道で広く唄われる盆踊り唄。",
@@ -152,7 +313,32 @@
         "fallback_text": "権利確認中のため、外部アーカイブ・公式チャンネルへのリンクをご案内します。"
       },
       "events": [],
-      "verification_logs": []
+      "verification_logs": [],
+      "marker": {
+        "type": "unknown",
+        "name": "",
+        "lat": null,
+        "lng": null,
+        "source_url": "",
+        "confidence": "unverified",
+        "note": "石碑/銅像/案内板の現地確認未。座標はarea概略。デモ採否はmarker確認後に加点。"
+      },
+      "demo_score": {
+        "location_clarity": 1,
+        "marker": 0,
+        "source": 0,
+        "rights_safety": 1,
+        "walkability": 0,
+        "total": 2,
+        "adopt_for_demo": false,
+        "reason": "地点はエリア概略のみ・石碑/銅像/案内板未確認。marker確認で再評価。"
+      }
     }
-  ]
+  ],
+  "schema_notes": {
+    "marker_required_for_demo": true,
+    "rule": "デモspotは marker.type が stone/statue/board/monument/place で座標・出典が確認できるものを優先採用。area-onlyは拡張候補。",
+    "scored_at": "2026-12-23",
+    "scored_by": "agent-initial-pass"
+  }
 }

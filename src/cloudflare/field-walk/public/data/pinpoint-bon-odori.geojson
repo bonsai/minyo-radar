@@ -1,0 +1,129 @@
+{
+  "type": "FeatureCollection",
+  "name": "pinpoint-bon-odori",
+  "description": "ピンポイント民謡体験：河内音頭・おてもやん・江差節・安来節・江州音頭・北海盆唄",
+  "generated": "2026-12-23",
+  "note": "座標は概略。正確な発祥地・代表スポットは要検証。",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [135.60, 34.56] },
+      "properties": {
+        "id": "osaka-kawachi-ondo",
+        "song": "河内音頭",
+        "place": "大阪府羽曳野市・藤井寺市周辺",
+        "prefecture": "osaka",
+        "region": "河内",
+        "category": "盆踊り唄",
+        "theme": "古市古墳群・盆踊り",
+        "memory": "大阪府南部の古市古墳群周辺で唄われてきた盆踊り唄。古墳の地で現代に続く踊りの輪。",
+        "hint": "古墳のあるほうに、盆踊りの音が聞こえる",
+        "radius_m": 500,
+        "source": "要調査：大阪府文化財・羽曳野市・藤井寺市",
+        "nearby": "古市古墳群、藤井寺市役所",
+        "coord_accuracy": "area",
+        "audioUrl": ""
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [130.69, 32.80] },
+      "properties": {
+        "id": "kumamoto-otemoyan",
+        "song": "おてもやん",
+        "place": "熊本県熊本市周辺",
+        "prefecture": "kumamoto",
+        "region": "熊本",
+        "category": "盆踊り唄",
+        "theme": "熊本の盆踊り",
+        "memory": "熊本県を代表する盆踊り唄。「おてもやん」の掛け声と軽やかな踊りで知られる。",
+        "hint": "熊本のほうから、掛け声が聞こえる",
+        "radius_m": 500,
+        "source": "要調査：熊本市・山鹿市・熊本県文化財",
+        "nearby": "熊本城、山鹿温泉（山鹿灯籠祭）",
+        "coord_accuracy": "area",
+        "audioUrl": ""
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [140.13, 41.87] },
+      "properties": {
+        "id": "hokkaido-esashi-ojinku",
+        "song": "江差節",
+        "place": "北海道檜山郡江差町",
+        "prefecture": "hokkaido",
+        "region": "檜山",
+        "category": "労働歌・盆踊り唄",
+        "theme": "江差港・ニシン漁",
+        "memory": "北海道檜山地方の江差町に伝わる唄。ニシン漁の盛衰と港町の暮らしを映す。",
+        "hint": "海風の匂いとともに、港町の唄が近づく",
+        "radius_m": 500,
+        "source": "要調査：江差町・檜山観光協会",
+        "nearby": "江差港、江差町役場",
+        "coord_accuracy": "area",
+        "audioUrl": ""
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [133.25, 35.43] },
+      "properties": {
+        "id": "shimane-yasugi-bushi",
+        "song": "安来節",
+        "place": "島根県安来市",
+        "prefecture": "shimane",
+        "region": "出雲",
+        "category": "盆踊り唄",
+        "theme": "安来節・盆踊り",
+        "memory": "島根県安来市の盆踊り唄。「安来節」は日本を代表する盆踊りの一つ。",
+        "hint": "出雲の地に、踊りのリズムが響く",
+        "radius_m": 500,
+        "source": "要調査：安来市・安来節保存会",
+        "nearby": "安来駅、安来市役所",
+        "coord_accuracy": "area",
+        "audioUrl": ""
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [136.26, 35.27] },
+      "properties": {
+        "id": "shiga-goshu-ondo",
+        "song": "江州音頭",
+        "place": "滋賀県彦根市・東近江市周辺",
+        "prefecture": "shiga",
+        "region": "江州",
+        "category": "盆踊り唄",
+        "theme": "江州（琵琶湖東）・盆踊り",
+        "memory": "滋賀県（旧江州）に伝わる盆踊り唄。琵琶湖東岸の町々で唄われてきた。",
+        "hint": "琵琶湖のほとりから、輪踊りの音が聞こえる",
+        "radius_m": 500,
+        "source": "要調査：滋賀県・彦根市・東近江市",
+        "nearby": "彦根城、東近江市",
+        "coord_accuracy": "area",
+        "audioUrl": ""
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [141.35, 43.06] },
+      "properties": {
+        "id": "hokkaido-hokkai-bon-uta",
+        "song": "北海盆唄",
+        "place": "北海道札幌市（代表スポット）",
+        "prefecture": "hokkaido",
+        "region": "北海道",
+        "category": "盆踊り唄",
+        "theme": "北海道の盆踊り",
+        "memory": "北海道で広く唄われる盆踊り唄。拓殖の歴史とともに根付いた夏の風物詩。",
+        "hint": "北の大地に、盆踊りの音が響く",
+        "radius_m": 500,
+        "source": "要調査：北海道・札幌市文化財",
+        "nearby": "札幌市役所、大通公園",
+        "coord_accuracy": "area",
+        "audioUrl": ""
+      }
+    }
+  ]
+}
