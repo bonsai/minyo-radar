@@ -5,7 +5,9 @@
   const target = {id:'wakayama-okubo-jitsuki', lat:34.13, lng:135.17};
   const questions = ['自分から音を再生した','もう一度タップした','歌の背景に興味を持った','誰かに話したくなった','踊ってみたいと思った'];
   // VON-70: 端末の永続保存を使わない。sessionはメモリのみ・Cloudflare R2にJSONで逐次送信する。
+  // ナビのデータ掛け合わせ（太陽×歩行）から参照できるよう、セッション参照だけ公開する
   let session = null, active = false, timer = null, wake = null, stream = null;
+  window.__fieldSessionRef = {points: []}; // セッション開始時に差し替える生の参照（同一配列を保つ）
   let media = null, mediaDone = Promise.resolve(), mediaTimer = null, photoTimers = [], captured = false;
   let exitSince = null, arrivedAt = null, lastPoint = 0, uploadQueue = Promise.resolve(), ingestRev = 0, ingestPending = false, ingestQueued = false, cloudOk = true;
   const stamp = () => new Date().toISOString();
@@ -167,7 +169,8 @@
     if (mode==='field' && (!navigator.geolocation || !isSecureContext)) {state('HTTPS と GPS が必要です。');return;}
     try {
       if (mode==='field' && $('fieldCamera').checked) await cameraStart();
-      session = {id:crypto.randomUUID(),mode,started:stamp(),points:[],events:[],files:[],feedback:{beh:questions.map(()=>null),judge:'',issue:''}};
+      window.__fieldSessionRef.points = []; // 掛け合わせ表示と配列を共有
+      session = {id:crypto.randomUUID(),mode,started:stamp(),points:window.__fieldSessionRef.points,events:[],files:[],feedback:{beh:questions.map(()=>null),judge:'',issue:''}};
       active=true; arrivedAt=null; exitSince=null; lastPoint=0; captured=false; ingestRev=0;
       $('fieldStart').disabled=true; $('fieldMode').disabled=true; $('fieldCamera').disabled=true;
       $('fieldEnd').disabled=false; $('fieldDownload').disabled=true;

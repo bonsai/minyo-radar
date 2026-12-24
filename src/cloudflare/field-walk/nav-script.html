@@ -1,0 +1,148 @@
+<script>
+// ===== ナビ（VON-71/72）: 距離別モード切替・太陽コンパス・音声案内 =====
+const NAV = {
+  stage: null, mode: 'map', tts: null, lastSpoken: '', lastSpokenAt: 0,
+  dirs: ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"]
+};
+function navSpeak(text){
+  const box = document.getElementById('navVoice');
+  if (box) box.textContent = '🔊 ' + text;
+  if (!document.getElementById('navTtsOn')?.checked || !('speechSynthesis' in window)) return;
+  const now = Date.now();
+  if (text === NAV.lastSpoken && now - NAV.lastSpokenAt < 30000) return; // 同一文言は30秒に1回
+  NAV.lastSpoken = text; NAV.lastSpokenAt = now;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang='ja-JP'; speechSynthesis.speak(u); } catch(e){}
+}
+// 太陽の方位角（簡易式・低精度だが方角の目安として十分）:
+// 太陽は北緯では夏は北東上り→南中→南西、冬は南東→南。正午ごろに南（180°）。
+// date から概略方位角を返す（度・0=北）。
+function sunAzimuth(date){
+  const h = date.getHours() + date.getMinutes()/60;
+  // 6時=東(90°)、12時=南(180°)、18時=西(270°) の線形近似
+  return (90 + (h - 6) * 15 + 360) % 360;
+}
+function renderSunCompass(sunAz, stoneBrg){
+  const cv = document.getElementById('sunCompass'); if(!cv) return;
+  const ctx = cv.getContext('2d'), W=cv.width, cx=W/2, cy=W/2, R=W/2-12;
+  ctx.clearRect(0,0,W,W);
+  // 外周
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2);
+  ctx.strokeStyle='rgba(255,255,255,.25)'; ctx.lineWidth=2; ctx.stroke();
+  // 方位ラベル
+  ctx.fillStyle='rgba(255,255,255,.7)'; ctx.font='bold 16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('北',cx,cy-R+2); ctx.fillText('南',cx,cy+R-2);
+  ctx.fillText('東',cx+R-2,cy); ctx.fillText('西',cx-R+2,cy);
+  // 太陽（黄色い丸）
+  const sa = sunAz*Math.PI/180 - Math.PI/2;
+  ctx.beginPath(); ctx.arc(cx+Math.cos(sa)*R*0.72, cy+Math.sin(sa)*R*0.72, 11, 0, Math.PI*2);
+  ctx.fillStyle='#ffd54f'; ctx.fill();
+  ctx.fillStyle='#201405'; ctx.font='bold 10px sans-serif'; ctx.fillText('太陽', cx+Math.cos(sa)*R*0.72, cy+Math.sin(sa)*R*0.72);
+  // スポット（オレンジの三角）: 常に上=スポットの方角に回転表示
+  const ba = (stoneBrg-sunAz)*Math.PI/180; // 太陽基準で回すのではなく、北基準で
+  const bb = stoneBrg*Math.PI/180;
+  ctx.beginPath();
+  ctx.moveTo(cx+Math.cos(bb-Math.PI/2)*R*0.88, cy+Math.sin(bb-Math.PI/2)*R*0.88);
+  ctx.lineTo(cx+Math.cos(bb-Math.PI/2+2.5)*R*0.72, cy+Math.sin(bb-Math.PI/2+2.5)*R*0.72);
+  ctx.lineTo(cx+Math.cos(bb-Math.PI/2-2.5)*R*0.72, cy+Math.sin(bb-Math.PI/2-2.5)*R*0.72);
+  ctx.closePath(); ctx.fillStyle='#ffb85c'; ctx.fill();
+  ctx.fillStyle='#201405'; ctx.font='bold 10px sans-serif';
+  ctx.fillText('スポット', cx+Math.cos(bb-Math.PI/2)*R*0.98, cy+Math.sin(bb-Math.PI/2)*R*0.98);
+}
+function navUpdate(){
+  if (!myPos) return;
+  const best = nearestSpot();
+  if (!best) return;
+  const distM = Math.round(best.d*1000);
+  const brg = bearingDeg(myPos.lat,myPos.lng,best.s.lat,best.s.lng);
+  const dir = NAV.dirs[Math.round(brg/22.5)%16];
+  const stage = document.getElementById('navStage');
+  const sunAz = sunAzimuth(new Date());
+  // 距離別ステージ（VON-72）: 4km→地図 / 1km→レーダー / 500m→圏内 / 圏内→XR
+  let stageName;
+  if (distM <= 500) stageName = '圏内（XR体験）';
+  else if (distM <= 1000) stageName = '圏内マップ';
+  else if (distM <= 4000) stageName = 'レーダー';
+  else stageName = '地図';
+  if (stage) stage.textContent = `ステージ: ${stageName} ／ ${best.s.song} まで ${distM>=1000?(distM/1000).toFixed(1)+'km':distM+'m'}・${dir}`;
+  // モード自動切替
+  const wantMode = distM <= 500 ? 'xr' : distM <= 1000 ? 'inner' : distM <= 4000 ? 'radar' : 'map';
+  if (!document.querySelector('.navMode.active')?.dataset.mode || navModeAuto) setNavMode(wantMode, true);
+  // 太陽コンパス描画
+  renderSunCompass(sunAz, brg);
+  const sunInfo = document.getElementById('sunCompassInfo');
+  if (sunInfo) sunInfo.textContent = `太陽は ${NAV.dirs[Math.round(sunAz/22.5)%16]}（${Math.round(sunAz)}°）・スポットは ${dir}（${Math.round(brg)}°）`;
+  // 音声案内（VON-71）: 4km以内で有効・圏内で案内を変える
+  if (distM <= 500) navSpeak('到着圏内です。スポットを探してください');
+  else if (distM <= 1000) navSpeak(`まもなくです。${dir}の方向、${distM}メートル`);
+  else if (distM <= 4000) navSpeak(`${best.s.song}の方角は${dir}です`);
+  // 大画面地図（navModeMap）
+  renderNavMap(best, brg, distM);
+  renderNavInner(best, brg, distM);
+}
+function renderNavMap(best, brg, distM){
+  const cv = document.getElementById('navMapCanvas'); if(!cv) return;
+  const ctx = cv.getContext('2d'), W=cv.width;
+  ctx.clearRect(0,0,W,W);
+  const kx=111320*Math.cos(myPos.lat*Math.PI/180), ky=110540;
+  const dx=(best.s.lng-myPos.lng)*kx, dy=(best.s.lat-myPos.lat)*ky;
+  const span=Math.max(800, distM*2.4);
+  const scale=(W-60)/span, cx=W/2, cy=W/2;
+  const X=x=>cx+x*scale, Y=y=>cy-y*scale;
+  // 500m圏
+  ctx.beginPath(); ctx.arc(X(dx),Y(dy),(best.s.radius_m||500)*scale,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,184,92,.07)'; ctx.fill(); ctx.strokeStyle='rgba(255,184,92,.6)'; ctx.lineWidth=2; ctx.stroke();
+  // 現在地→スポットの線
+  ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(dx),Y(dy));
+  ctx.strokeStyle='rgba(125,255,158,.85)'; ctx.lineWidth=4; ctx.setLineDash([14,10]); ctx.stroke(); ctx.setLineDash([]);
+  // スポット
+  ctx.fillStyle='#ffb85c'; ctx.strokeStyle='#201405'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.rect(X(dx)-13,Y(dy)-22,26,34); ctx.fill(); ctx.stroke();
+  // 現在地
+  ctx.beginPath(); ctx.arc(X(0),Y(0),13,0,Math.PI*2); ctx.fillStyle='#4da3ff'; ctx.fill();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=5; ctx.stroke();
+  // N
+  ctx.fillStyle='rgba(255,255,255,.7)'; ctx.font='bold 22px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('N↑', W-46, 34);
+  const info = document.getElementById('navMapInfo');
+  if (info) info.textContent = `${best.s.song}（${best.s.place}）まで ${distM>=1000?(distM/1000).toFixed(1)+'km':distM+'m'}・${NAV.dirs[Math.round(brg/22.5)%16]}（${Math.round(brg)}°）。円は圏内500m。座標は概略。`;
+}
+function renderNavInner(best, brg, distM){
+  const cv = document.getElementById('navInnerCanvas'); if(!cv) return;
+  const ctx = cv.getContext('2d'), W=cv.width;
+  ctx.clearRect(0,0,W,W);
+  if (distM > 1200) { ctx.fillStyle='rgba(255,255,255,.5)'; ctx.font='20px sans-serif'; ctx.textAlign='center'; ctx.fillText('圏内マップは1km以内で表示されます', W/2, W/2); return; }
+  const kx=111320*Math.cos(myPos.lat*Math.PI/180), ky=110540;
+  const dx=(best.s.lng-myPos.lng)*kx, dy=(best.s.lat-myPos.lat)*ky;
+  const span=Math.max(150, distM*1.8);
+  const scale=(W-80)/span, cx=W/2, cy=W/2;
+  const X=x=>cx+x*scale, Y=y=>cy-y*scale;
+  // 500m圏の円
+  ctx.beginPath(); ctx.arc(X(dx),Y(dy),(best.s.radius_m||500)*scale,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,184,92,.08)'; ctx.fill(); ctx.strokeStyle='rgba(255,184,92,.65)'; ctx.lineWidth=2.5; ctx.stroke();
+  // 方位線
+  ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(dx),Y(dy));
+  ctx.strokeStyle='rgba(125,255,158,.9)'; ctx.lineWidth=5; ctx.setLineDash([16,10]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#ffb85c'; ctx.strokeStyle='#201405'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.rect(X(dx)-15,Y(dy)-26,30,38); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(X(0),Y(0),15,0,Math.PI*2); ctx.fillStyle='#4da3ff'; ctx.fill();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=6; ctx.stroke();
+  // スケール
+  ctx.fillStyle='rgba(255,255,255,.6)'; ctx.font='16px sans-serif'; ctx.textAlign='left';
+  ctx.fillText(`スケール約${Math.round(span)}m`, 20, 34);
+  const info = document.getElementById('navInnerInfo');
+  if (info) info.textContent = `圏内まであと${Math.max(0,distM-(best.s.radius_m||500))}m。${NAV.dirs[Math.round(brg/22.5)%16]}方向に進んでください。`;
+}
+let navModeAuto = true;
+function setNavMode(mode, auto){
+  navModeAuto = !!auto;
+  document.querySelectorAll('.navMode').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+  document.getElementById('navModeMap').hidden = mode!=='map';
+  document.getElementById('navModeRadar').hidden = mode!=='radar';
+  document.getElementById('navModeInner').hidden = mode!=='inner';
+  document.getElementById('navModeXr').hidden = mode!=='xr';
+}
+document.querySelectorAll('.navMode').forEach(b=>b.addEventListener('click',()=>setNavMode(b.dataset.mode,false)));
+// render()フック後にナビも更新
+const _navRender = render;
+render = function(){ _navRender(); try { navUpdate(); } catch(e){} };
+</script>

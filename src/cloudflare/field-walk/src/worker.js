@@ -1,5 +1,20 @@
 const MAX_BYTES = 100 * 1024 * 1024;
 const MAX_JSON_BYTES = 8 * 1024 * 1024; // 1リクエストのJSON上限（base64添付込み）
+const MAP_ZOOM = 15;
+function tileAt(lat, lng) {
+  const n = 2 ** MAP_ZOOM;
+  return [Math.floor((lng + 180) / 360 * n),
+    Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n)];
+}
+function mapBounds(north, west, south, east) {
+  const [x0,y0] = tileAt(north,west), [x1,y1] = tileAt(south,east);
+  return {x0,y0,x1,y1};
+}
+// 固定範囲の公開タイルのみを配信する。端末の位置は地図提供元へ送らない。
+const MAP_AREAS = {
+  kainan: mapBounds(34.155,135.145,34.09,135.235),
+  arida: mapBounds(34.105,135.105,34.06,135.15)
+};
 
 async function authorized(request, secret) {
   if (!secret) return false;
@@ -18,6 +33,21 @@ async function authorized(request, secret) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/map-grid' && request.method === 'GET') {
+      const area = url.searchParams.get('area') === 'arida' ? 'arida' : 'kainan';
+      return Response.json({z:MAP_ZOOM, ...MAP_AREAS[area]});
+    }
+    const tile = url.pathname.match(/^\/map-tile\/(std|pale)\/(\d+)\/(\d+)\/(\d+)$/);
+    if (tile && request.method === 'GET') {
+      const [,style,zs,xs,ys] = tile, z=Number(zs), x=Number(xs), y=Number(ys);
+      if (z !== MAP_ZOOM || !Object.values(MAP_AREAS).some(b => x>=b.x0 && x<=b.x1 && y>=b.y0 && y<=b.y1))
+        return new Response('Outside map area', {status:404});
+      try {
+        const upstream = await fetch(`https://cyberjapandata.gsi.go.jp/xyz/${style}/${z}/${x}/${y}.png`);
+        if (!upstream.ok) return new Response('Tile unavailable', {status:502});
+        return new Response(upstream.body, {headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'}});
+      } catch { return new Response('Tile unavailable', {status:502}); }
+    }
     // JSON逐次保存: GPS・操作・感想・写真（base64）を1オブジェクトに追記保存する
     // R2キー: sessions/<mode>/<id>.json（ZIPとは別系統・実測/テストの区別はmodeで維持）
     if (url.pathname === '/ingest') {
@@ -57,6 +87,31 @@ export default {
       const key = `walks/${mode}/${id}.zip`;
       await env.EVIDENCE.put(key, request.body, {httpMetadata: {contentType: 'application/zip'}});
       return Response.json({ok: true, key}, {headers: {'Cache-Control': 'no-store'}});
+    }
+    // オープンデータ（OpenStreetMap Overpass API）のプロキシ: 石碑・記念碑などスポット候補を取得
+    // 公共データ活用・CORSとUA問題はサーバ側で解決。応答はOverpass JSONをそのまま返す
+    if (url.pathname === '/spots') {
+      if (request.method !== 'GET') return new Response('Method not allowed', {status: 405});
+      const lat = Number(url.searchParams.get('lat')), lng = Number(url.searchParams.get('lng'));
+      const radius = Math.min(Number(url.searchParams.get('r')) || 3000, 10000);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180)
+        return Response.json({error: 'Invalid coordinates'}, {status: 400});
+      const query = `[out:json][timeout:15];node(around:${radius},${lat},${lng})["historic"="memorial"];out body;`;
+      // 本家は過負荷で521になることが多い → ミラー3系統を順に試す
+      let lastErr = null;
+      for (const host of ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+        try {
+          const res = await fetch(host, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'minyo-radar-fieldwalk/1.0'},
+            body: 'data=' + encodeURIComponent(query),
+            signal: AbortSignal.timeout(30000)
+          });
+          if (res.ok) return new Response(res.body, {headers: {'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600'}});
+          lastErr = res.status;
+        } catch (e) { lastErr = null; }
+      }
+      return Response.json({error: 'Overpass unavailable', status: lastErr}, {status: 502});
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', {status: 405});
     const response = await env.ASSETS.fetch(request);

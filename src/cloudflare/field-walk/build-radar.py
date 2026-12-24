@@ -3,7 +3,7 @@ import shutil
 import json
 
 root = Path(__file__).resolve().parent
-source = root.parents[1] / 'src' / 'pwa'
+source = root.parents[1] / 'pwa'
 if not (source / 'app.html').exists():
     source = Path('C:/Users/dance/WORKSPACE/projects/minyo-radar/src/pwa')
 public = root / 'public'
@@ -62,3 +62,5 @@ panel = '''<section id="fieldPanel" aria-label="現地記録">
 page = page.replace('</header>', '</header>\n' + panel, 1)
 page = page.replace('</body>', '<script src="field-panel.js"></script>\n</body>')
 (public / 'index.html').write_text(page, encoding='utf-8')
+import subprocess, sys
+subprocess.run([sys.executable, str(root / 'extend-fieldwalk.py')], check=True)

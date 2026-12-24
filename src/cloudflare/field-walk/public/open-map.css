@@ -1,0 +1,13 @@
+#workspaceGuide{max-width:560px;margin:12px auto;padding:12px 16px;background:#183328;color:#eef8ef;border:1px solid #426551;border-radius:14px;box-sizing:border-box}
+#workspaceGuide nav{display:flex;gap:5px;flex-wrap:wrap}
+#workspaceGuide button{font:inherit;color:#effaf1;background:#254739;border:1px solid #678573;border-radius:8px;padding:8px 10px;cursor:pointer}
+#workspaceGuide button[aria-pressed=true]{background:#b7f5c9;color:#10251b}
+#workspaceGuide .guideCard{margin:10px 0;padding:10px;background:#10251b;border-radius:10px}
+#workspaceGuide p,#workspaceGuide li,#workspaceGuide small{font-size:13px;line-height:1.5}
+#workspaceGuide h2{font-size:17px;margin:8px 0}
+#workspaceGuide a{color:#b7f5c9}
+#workspaceGuide label{display:inline-block;font-size:13px;margin:4px 8px 4px 0}
+#workspaceGuide select{font:inherit;background:#10251b;color:white;border:1px solid #668272;border-radius:6px;padding:4px}
+#workspaceGuide [hidden]{display:none!important}
+body[data-workspace=dev] #fieldPanel,body[data-workspace=dev] main,body[data-workspace=dev] #card,
+body[data-workspace=dev] #tabbar{display:none!important}
