@@ -7,7 +7,7 @@
   // VON-70: 端末の永続保存を使わない。sessionはメモリのみ・Cloudflare R2にJSONで逐次送信する。
   let session = null, active = false, timer = null, wake = null, stream = null;
   let media = null, mediaDone = Promise.resolve(), mediaTimer = null, photoTimers = [], captured = false;
-  let exitSince = null, arrivedAt = null, lastPoint = 0, uploadQueue = Promise.resolve(), ingestRev = 0, ingestPending = false, cloudOk = true;
+  let exitSince = null, arrivedAt = null, lastPoint = 0, uploadQueue = Promise.resolve(), ingestRev = 0, ingestPending = false, ingestQueued = false, cloudOk = true;
   const stamp = () => new Date().toISOString();
   const state = text => { $('fieldState').textContent = text; };
   const event = (type, data = {}) => {
@@ -19,20 +19,24 @@
   // 失敗時もメモリに残るので、次の送信で上書き保存される（再送は最新状態の上書きで足りる）。
   function save() {
     if (!session || !token) return Promise.resolve();
-    if (ingestPending) return Promise.resolve();
+    if (ingestPending) { ingestQueued = true; return Promise.resolve(); } // 送信中なら直後の再送のみ予約
     ingestPending = true;
-    const payload = {id:session.id, mode:session.mode, started:session.started, ended:session.ended||null,
-      points:session.points, events:session.events, feedback:session.feedback,
-      files:session.files, rev:ingestRev};
     return uploadQueue = uploadQueue.then(async()=>{
       try {
+        const payload = {id:session.id, mode:session.mode, started:session.started, ended:session.ended||null,
+          points:session.points, events:session.events, feedback:session.feedback,
+          files:session.files, rev:ingestRev};
         const res = await fetch('/ingest',{method:'POST',
           headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','X-Session-Id':session.id,'X-Session-Mode':session.mode},
           body:JSON.stringify(payload)});
         if (!res.ok) throw Error('HTTP '+res.status);
         const j = await res.json(); ingestRev = j.rev || ingestRev+1; cloudOk = true;
       } catch(e) { cloudOk = false; }
-      finally { ingestPending = false; }
+      finally {
+        ingestPending = false;
+        // 送信中に更新が来ていたら最新状態をもう一度送る（終了イベントの取りこぼし防止）
+        if (ingestQueued) { ingestQueued = false; save(); }
+      }
       if (!cloudOk) state('クラウド保存に失敗しました。画面を開いたまま再送します。');
     });
   }
@@ -183,7 +187,7 @@
     await mediaDone;
     stream?.getTracks().forEach(t=>t.stop()); stream=null; $('fieldPreview').hidden=true;
     try {await wake?.release();} catch (_) {}
-    session.ended=stamp(); event('session_end'); await save();
+    session.ended=stamp(); event('session_end'); await save(); await uploadQueue; // 送信予約済みの分も含めて完了を待つ
     $('fieldEnd').disabled=true;
     $('fieldNew').hidden=false;
     $('feedbackPanel').open=true;

@@ -29,7 +29,7 @@
 <p>大窪の地搗唄を対象に、レーダーの操作と GPS を記録します。判定中心 34.13, 135.17 は現地手順の概略値です。元データの地域座標は 34.1098, 135.2098 です。</p>
 <label>記録モード <select id="fieldMode"><option value="field">現地 GPS</option><option value="test">仮想テスト</option></select></label>
 <label><input type="checkbox" id="fieldCamera"> 到達時に写真と動画を撮影</label>
-<small>カメラを選ぶと開始時に許可を求めます。画面を表示し、石碑にカメラを向けてください。</small>
+<small>カメラを選ぶと開始時に許可を求めます。画面を表示し、スポットにカメラを向けてください。</small>
 <button id="fieldStart">レーダーと記録を開始</button><button id="fieldEnd" disabled>終了してクラウドに保存</button>
 <div id="fieldState" role="status">開始前</div>
 <div id="fieldMetrics"></div><video id="fieldPreview" autoplay muted playsinline hidden></video>
@@ -37,7 +37,7 @@
 <div id="fieldEvents"><button data-kind="発見">発見</button><button data-kind="移動">移動</button><button data-kind="反応">反応</button><button data-kind="体験">体験</button></div>
 <label>そのときの一言<textarea id="fieldNote" placeholder="気づいたことをそのまま記入"></textarea></label>
 <div id="behaviorQuestions"></div>
-<label>このアプリがなかったら石碑に立ち寄りましたか<textarea id="fieldJudge"></textarea></label>
+<label>このアプリがなかったらスポットに立ち寄りましたか<textarea id="fieldJudge"></textarea></label>
 <label>問題・改善点<textarea id="fieldIssue"></textarea></label>
 <button id="fieldFeedback">フィードバックを保存</button><div id="feedbackState"></div>
 </details>
@@ -56,10 +56,10 @@
         <button class="sub navMode" data-mode="inner">圏内マップ</button>
         <button class="sub navMode" data-mode="xr">XR</button>
       </div>
-      <!-- モード: 地図（石碑地点マップの大画面） -->
+      <!-- モード: 地図（スポットマップの大画面） -->
       <div id="navModeMap">
         <canvas id="navMapCanvas" width="800" height="800" style="width:100%;height:auto;display:block;border-radius:14px;background:#10251a;"></canvas>
-        <div id="navMapInfo" style="font-size:12px;line-height:1.6;margin:6px 4px 0;">現在地と石碑・方角・距離を表示します</div>
+        <div id="navMapInfo" style="font-size:12px;line-height:1.6;margin:6px 4px 0;">現在地とスポット・方角・距離を表示します</div>
       </div>
       <!-- モード: レーダー（発見タブのレーダーへ誘導） -->
       <div id="navModeRadar" hidden>
@@ -82,7 +82,7 @@
       <div style="margin-top:12px;display:flex;gap:10px;align-items:center;">
         <canvas id="sunCompass" width="240" height="240" style="width:120px;height:120px;border-radius:50%;background:#0d1f15;flex:none;"></canvas>
         <div style="flex:1;min-width:0;">
-          <div id="sunCompassInfo" style="font-size:12px;line-height:1.6;">太陽の方角と石碑の方角を重ねて表示します</div>
+          <div id="sunCompassInfo" style="font-size:12px;line-height:1.6;">太陽の方角とスポットの方角を重ねて表示します</div>
           <div id="navVoice" style="font-size:12px;line-height:1.6;margin-top:4px;color:#ffb85c;"></div>
         </div>
       </div>
@@ -119,9 +119,9 @@
     <div id="status">位置情報を待っています…</div>
     <div id="nearest"></div>
     <div id="stoneMapWrap" style="margin:10px auto;max-width:400px;">
-      <div id="stoneMapTitle" style="font-size:13px;font-weight:700;margin:0 4px 6px;">石碑地点マップ</div>
+      <div id="stoneMapTitle" style="font-size:13px;font-weight:700;margin:0 4px 6px;">スポットマップ</div>
       <canvas id="stoneMap" width="800" height="560" style="width:100%;height:auto;display:block;border-radius:14px;background:#10251a;"></canvas>
-      <div id="stoneMapInfo" style="font-size:12px;line-height:1.6;margin:6px 4px 0;">GPS取得後に現在地と石碑地点を表示します（座標は概略）</div>
+      <div id="stoneMapInfo" style="font-size:12px;line-height:1.6;margin:6px 4px 0;">GPS取得後に現在地とスポット地点を表示します（座標は概略）</div>
     </div>
     <a class="scouterLink" href="scouter.html">▶ スカウター（音のみナビ）</a>
   </section>
@@ -697,7 +697,7 @@ function renderStoneMap(best){
   const dirs=["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
   const brg=bearingDeg(myPos.lat,myPos.lng,best.lat,best.lng);
   const info=document.getElementById("stoneMapInfo");
-  if(info) info.textContent=best.song+"（"+best.place+"）まで "+(distM<1000?Math.round(distM)+"m":(distM/1000).toFixed(1)+"km")+"・"+dirs[Math.round(brg/22.5)%16]+"（"+Math.round(brg)+"°）。青丸=現在地、橙=石碑地点、円は圏内"+(best.radius_m||500)+"m。座標は概略。";
+  if(info) info.textContent=best.song+"（"+best.place+"）まで "+(distM<1000?Math.round(distM)+"m":(distM/1000).toFixed(1)+"km")+"・"+dirs[Math.round(brg/22.5)%16]+"（"+Math.round(brg)+"°）。青丸=現在地、橙=スポット地点、円は圏内"+(best.radius_m||500)+"m。座標は概略。";
 }
 function beep(){ try{ const ctx = new (window.AudioContext||window.webkitAudioContext)();
   [0,0.18,0.36].forEach((d,i)=>{ const o=ctx.createOscillator(), gn=ctx.createGain();
@@ -998,7 +998,7 @@ function renderSunCompass(sunAz, stoneBrg){
   ctx.beginPath(); ctx.arc(cx+Math.cos(sa)*R*0.72, cy+Math.sin(sa)*R*0.72, 11, 0, Math.PI*2);
   ctx.fillStyle='#ffd54f'; ctx.fill();
   ctx.fillStyle='#201405'; ctx.font='bold 10px sans-serif'; ctx.fillText('太陽', cx+Math.cos(sa)*R*0.72, cy+Math.sin(sa)*R*0.72);
-  // 石碑（オレンジの三角）: 常に上=石碑の方角に回転表示
+  // スポット（オレンジの三角）: 常に上=スポットの方角に回転表示
   const ba = (stoneBrg-sunAz)*Math.PI/180; // 太陽基準で回すのではなく、北基準で
   const bb = stoneBrg*Math.PI/180;
   ctx.beginPath();
@@ -1007,7 +1007,7 @@ function renderSunCompass(sunAz, stoneBrg){
   ctx.lineTo(cx+Math.cos(bb-Math.PI/2-2.5)*R*0.72, cy+Math.sin(bb-Math.PI/2-2.5)*R*0.72);
   ctx.closePath(); ctx.fillStyle='#ffb85c'; ctx.fill();
   ctx.fillStyle='#201405'; ctx.font='bold 10px sans-serif';
-  ctx.fillText('石碑', cx+Math.cos(bb-Math.PI/2)*R*0.98, cy+Math.sin(bb-Math.PI/2)*R*0.98);
+  ctx.fillText('スポット', cx+Math.cos(bb-Math.PI/2)*R*0.98, cy+Math.sin(bb-Math.PI/2)*R*0.98);
 }
 function navUpdate(){
   if (!myPos) return;
@@ -1031,9 +1031,9 @@ function navUpdate(){
   // 太陽コンパス描画
   renderSunCompass(sunAz, brg);
   const sunInfo = document.getElementById('sunCompassInfo');
-  if (sunInfo) sunInfo.textContent = `太陽は ${NAV.dirs[Math.round(sunAz/22.5)%16]}（${Math.round(sunAz)}°）・石碑は ${dir}（${Math.round(brg)}°）`;
+  if (sunInfo) sunInfo.textContent = `太陽は ${NAV.dirs[Math.round(sunAz/22.5)%16]}（${Math.round(sunAz)}°）・スポットは ${dir}（${Math.round(brg)}°）`;
   // 音声案内（VON-71）: 4km以内で有効・圏内で案内を変える
-  if (distM <= 500) navSpeak('到着圏内です。石碑を探してください');
+  if (distM <= 500) navSpeak('到着圏内です。スポットを探してください');
   else if (distM <= 1000) navSpeak(`まもなくです。${dir}の方向、${distM}メートル`);
   else if (distM <= 4000) navSpeak(`${best.s.song}の方角は${dir}です`);
   // 大画面地図（navModeMap）
@@ -1052,10 +1052,10 @@ function renderNavMap(best, brg, distM){
   // 500m圏
   ctx.beginPath(); ctx.arc(X(dx),Y(dy),(best.s.radius_m||500)*scale,0,Math.PI*2);
   ctx.fillStyle='rgba(255,184,92,.07)'; ctx.fill(); ctx.strokeStyle='rgba(255,184,92,.6)'; ctx.lineWidth=2; ctx.stroke();
-  // 現在地→石碑の線
+  // 現在地→スポットの線
   ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(dx),Y(dy));
   ctx.strokeStyle='rgba(125,255,158,.85)'; ctx.lineWidth=4; ctx.setLineDash([14,10]); ctx.stroke(); ctx.setLineDash([]);
-  // 石碑
+  // スポット
   ctx.fillStyle='#ffb85c'; ctx.strokeStyle='#201405'; ctx.lineWidth=3;
   ctx.beginPath(); ctx.rect(X(dx)-13,Y(dy)-22,26,34); ctx.fill(); ctx.stroke();
   // 現在地
