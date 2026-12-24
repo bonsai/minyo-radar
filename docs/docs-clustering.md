@@ -68,7 +68,7 @@ docs/
 |---|---|
 | `docs/04-data/pinpoint-experience.md` | ピンポイント民謡体験（全国6曲） |
 | `docs/04-data/feat-delivery.md` | 機能の優先順位と届け方（ウタ配達設計メモ） |
-| `docs/04-data/badge-spec.md` | メダル・県章バッジ仕様 |
+| `docs/04-data/badge-spec.md` | メダル・県章バッジ仕様 |\n| `docs/04-data/okubo-source-research.md` | 大窪の民謡・民俗文化の出典・資料調査・レーダー反映計画 |
 
 ## 05 法務・権利
 
