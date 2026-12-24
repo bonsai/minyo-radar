@@ -153,7 +153,8 @@ async function loadSpots(){
     const data = await res.json();
     SPOTS = data.features.map(f=>({id:f.properties.id,song:f.properties.song,place:f.properties.place,
       lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],radius_m:f.properties.radius_m||500,
-      theme:f.properties.theme||'',hint:f.properties.hint||''}));
+      theme:f.properties.theme||'',hint:f.properties.hint||'',memory:f.properties.memory||'',
+      category:f.properties.category||''}));
   }catch(e){ console.error('spot load failed', e); }
 }
 function watchPos(){
@@ -264,6 +265,22 @@ const LINES = {
     'noteを残しておこう。きっと次の誰かの糧になる',
   ],
 };
+// カテゴリ別のひとこと（圏内でスポットの性質に寄せたセリフ）
+const CAT_LINES = {
+  '労働歌':   'この場所で働いた人たちの唄だ。手の動きが聞こえてくるみたい',
+  '民謡':     '土地に息づく民謡。ここに立つと、唄の呼吸がわかる気がする',
+  '子守唄':   '子守唄は一番やわらかい唄。ここで誰かが子どもをあやしていた',
+  '盆踊り':   '盆踊りの唄。輪になった足音を想像してみて',
+  '舟歌':     '舟歌。水辺のこの場所から歌われたんだ',
+  '祭り・芸能': '祭りの唄。にぎやかな日がここにあった',
+  '祭り':     '祭りの声。この道を山車が通ったかもしれない',
+  '神事歌':   '神事の唄。静かに、けれど確かに届く声',
+  '踊り':     '踊りのリズム。体が勝手に揺れたりして',
+};
+function inRangeLine(spot){
+  const base = CAT_LINES[spot.category] || 'ここがその場所。唄を聴こう';
+  return spot.memory ? `${base} — ${spot.memory.slice(0, 40)}…` : base;
+}
 const lastLine = {band: null, idx: -1};
 function pickLine(band){
   const pool = LINES[band] || LINES.mid;
@@ -284,7 +301,9 @@ function speakOnWalk(){
   if (band !== lastBandSpoken || moved >= 0.5){
     lastBandSpoken = band; lastSpokenPos = [myPos.lat, myPos.lng];
     const d = Math.round(best.d*1000);
-    chatSay(`${d>=1000?(d/1000).toFixed(1)+'km':d+'m'} — ${pickLine(band)}`);
+    // 圏内はスポットのカテゴリに寄せたセリフ・それ以外は帯のプールから
+    const line = band === 'in' ? inRangeLine(best.s) : pickLine(band);
+    chatSay(`${d>=1000?(d/1000).toFixed(1)+'km':d+'m'} — ${line}`);
   }
 }
 // 対話の応答: 距離・方角・天気（太陽）・note に答える
