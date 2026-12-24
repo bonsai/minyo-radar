@@ -237,6 +237,56 @@ function chatUser(text){
   const d = document.createElement('div'); d.className='me'; d.textContent = text; c.appendChild(d);
   c.scrollTop = c.scrollHeight;
 }
+// ===== 歩くたびに変わるセリフ: 距離帯ごとのプールからランダム・同じセリフは2連続で避ける =====
+const LINES = {
+  far: [ // 4km以上
+    'まだ遠いね。のんびり歩いていこう',
+    '唄の声、まだ聞こえない。歩きながら予習しとこう',
+    'この道も唄に登場してるかもしれないよ',
+    '太陽の方角を見てみて。いい天気なら歩くのが楽しい',
+  ],
+  mid: [ // 1〜4km
+    'だいぶ近づいてきた。足取りが軽くなってない？',
+    'この辺りから、唄の景色が変わってくるよ',
+    '少しずつだけど、確実に近づいてる',
+    'レーダーを開くと進むべき方向が見えるよ',
+  ],
+  near: [ // 500m〜1km
+    'もうすぐだよ！レーダーの緑の点に向かって',
+    '聞こえる？風に乗って唄が届いてるかも',
+    'さあ、あと少しだけ。声に出して歌ってみよう',
+    '距離は縮まってる。いいペースだね',
+  ],
+  in: [ // 圏内500m
+    '届いた！！圏内だ。唄がここにある',
+    'ついに着いたね。唄を聴こう',
+    'ここがその場所。音アラートのいい音が鳴ってるはず',
+    'noteを残しておこう。きっと次の誰かの糧になる',
+  ],
+};
+const lastLine = {band: null, idx: -1};
+function pickLine(band){
+  const pool = LINES[band] || LINES.mid;
+  let i;
+  do { i = Math.floor(Math.random()*pool.length); } while (pool.length > 1 && i === lastLine.idx && band === lastLine.band);
+  lastLine.idx = i; lastLine.band = band;
+  return pool[i];
+}
+function distanceBand(km){
+  return km <= 0.5 ? 'in' : km <= 1 ? 'near' : km <= 4 ? 'mid' : 'far';
+}
+// 歩くたび: 距離が500m以上動く or 距離帯が変わったら、ナビがひとりごとを言う
+let lastSpokenPos = null, lastBandSpoken = null;
+function speakOnWalk(){
+  const best = nearestSpot(); if (!best || !myPos) return;
+  const band = distanceBand(best.d);
+  const moved = lastSpokenPos ? haversineKm(lastSpokenPos[0], lastSpokenPos[1], myPos.lat, myPos.lng) : 99;
+  if (band !== lastBandSpoken || moved >= 0.5){
+    lastBandSpoken = band; lastSpokenPos = [myPos.lat, myPos.lng];
+    const d = Math.round(best.d*1000);
+    chatSay(`${d>=1000?(d/1000).toFixed(1)+'km':d+'m'} — ${pickLine(band)}`);
+  }
+}
 // 対話の応答: 距離・方角・天気（太陽）・note に答える
 function navReply(q){
   const best = nearestSpot();
@@ -369,6 +419,7 @@ function updateAll(){
   }
   if (autoOn) autoSelect();
   drawRadar(); drawMap(); drawCompass();
+  speakOnWalk();
 }
 // ===== GPXエクスポート（現地記録の証拠・trailme代替） =====
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }

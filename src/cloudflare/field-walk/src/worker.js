@@ -88,6 +88,32 @@ export default {
       await env.EVIDENCE.put(key, request.body, {httpMetadata: {contentType: 'application/zip'}});
       return Response.json({ok: true, key}, {headers: {'Cache-Control': 'no-store'}});
     }
+    // セッション一覧（要認証）: 現地ログのリアルタイム解析用
+    if (url.pathname === '/sessions' && request.method === 'GET') {
+      if (!await authorized(request, env.UPLOAD_TOKEN)) return new Response('Forbidden', {status: 403});
+      // 個別取得: /sessions/<key> または /sessions?key=<key> でセッションJSONをそのまま返す（解析用）
+      const sub = url.pathname.slice('/sessions/'.length) || url.searchParams.get('key') || '';
+      if (sub && /^[a-zA-Z0-9/_.-]+$/.test(sub)) {
+        const full = sub.startsWith('sessions/') ? sub : 'sessions/' + sub;
+        const r = await env.EVIDENCE.get(full);
+        if (!r) return Response.json({error: 'not found', key: full}, {status: 404});
+        return new Response(r.body, {headers: {'Content-Type': 'application/json', 'Cache-Control': 'no-store'}});
+      }
+      const list = await env.EVIDENCE.list({prefix: 'sessions/', limit: 50}).catch(() => ({objects: []}));
+      const sessions = await Promise.all((list.objects || []).map(async o => {
+        try {
+          const r = await env.EVIDENCE.get(o.key);
+          if (!r || !r.body) return {key: o.key, uploaded: o.uploaded, size: o.size};
+          const j = await r.json();
+          return {key: o.key, uploaded: o.uploaded, size: o.size, rev: j.rev ?? null, savedAt: j.savedAt ?? null,
+            points: Array.isArray(j.points) ? j.points.length : null,
+            events: Array.isArray(j.events) ? j.events.length : null,
+            mode: j.mode ?? null, started: j.started ?? null};
+        } catch { return {key: o.key, uploaded: o.uploaded, size: o.size}; }
+      }));
+      sessions.sort((a,b) => String(b.uploaded ?? '').localeCompare(String(a.uploaded ?? '')));
+      return Response.json({sessions}, {headers: {'Cache-Control': 'no-store'}});
+    }
     // ライトなSNS: 地点にnoteを残す。R2に notes/<spotId>/<ts>_<rand>.json で保存・GETで一覧
     if (url.pathname === '/notes') {
       if (request.method === 'POST') {
