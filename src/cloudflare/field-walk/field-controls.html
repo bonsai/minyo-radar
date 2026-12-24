@@ -1,0 +1,20 @@
+<section id="fieldPanel" aria-label="現地記録">
+<div class="field-heading">現地テストと記録</div>
+<p>大窪の地搗唄を対象に、レーダーの操作と GPS を記録します。判定中心 34.13, 135.17 は現地手順の概略値です。元データの地域座標は 34.1098, 135.2098 です。</p>
+<label>記録モード <select id="fieldMode"><option value="field">現地 GPS</option><option value="test">仮想テスト</option></select></label>
+<label><input type="checkbox" id="fieldCamera"> 到達時に写真と動画を撮影</label>
+<small>カメラを選ぶと開始時に許可を求めます。画面を表示し、スポットにカメラを向けてください。</small>
+<button id="fieldStart">レーダーと記録を開始</button><button id="fieldEnd" disabled>終了してクラウドに保存</button>
+<div id="fieldState" role="status">開始前</div>
+<div id="fieldMetrics"></div><video id="fieldPreview" autoplay muted playsinline hidden></video>
+<details id="feedbackPanel"><summary>体験の記録・フィードバック</summary>
+<div id="fieldEvents"><button data-kind="発見">発見</button><button data-kind="移動">移動</button><button data-kind="反応">反応</button><button data-kind="体験">体験</button></div>
+<label>そのときの一言<textarea id="fieldNote" placeholder="気づいたことをそのまま記入"></textarea></label>
+<div id="behaviorQuestions"></div>
+<label>このアプリがなかったらスポットに立ち寄りましたか<textarea id="fieldJudge"></textarea></label>
+<label>問題・改善点<textarea id="fieldIssue"></textarea></label>
+<button id="fieldFeedback">フィードバックを保存</button><div id="feedbackState"></div>
+</details>
+<button id="fieldDownload" disabled>記録を ZIP で保存</button>
+<button id="fieldNew" hidden>新しい記録を開始</button>
+</section>
