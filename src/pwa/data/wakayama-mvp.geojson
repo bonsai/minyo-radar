@@ -1,191 +1,428 @@
 {
-  "type": "FeatureCollection",
-  "name": "wakayama-mvp",
-  "description": "和歌山MVP（7地点）— 4km以上間隔・紀北/紀中/紀南カバー",
-  "generated": "2026-12-22",
-  "tier": "wakayama-mvp",
-  "features": [
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          135.207681,
-          34.112987
-        ]
-      },
-      "properties": {
-        "id": "wakayama-shimozu-jitsuki",
-        "song": "大窪の地搗き唄",
-        "place": "下津町大窪",
-        "region": "紀北",
-        "category": "民謡",
-        "kaidou": "熊野古道",
-        "coord_accuracy": "area",
-        "note": "地搗き（地固め）の労働唄。県文化情報アーカイブに音源と歌詞全文。地搗きはイベントで実演もされる。",
-        "source": "第9回紀州路民謡全国大会",
-        "nearby": "下津加茂郷駅、加茂郷、地搗き保存会",
-        "radius_m": 500,
-        "theme": "民謡",
-        "memory": "地搗き（地固め）の労働唄。県文化情報アーカイブに音源と歌詞全文。地搗きはイベントで実演もされる。",
-        "hint": "紀北のほうに、唄の気配"
-      }
+ "type": "FeatureCollection",
+ "name": "wakayama-gochi-7",
+ "description": "和歌山県御当地ソング7曲（和歌山版に統一）",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.579962,
+     34.213437
+    ]
+   },
+   "properties": {
+    "id": "wakayama-koya-usha",
+    "song": "高野馬子唄",
+    "place": "和歌山県伊都郡高野町高野山",
+    "adr": "和歌山県伊都郡高野町高野山（高野山根本大塔）",
+    "postal": "648-0211",
+    "lat": 34.213437,
+    "lng": 135.579962,
+    "acc": "area",
+    "cat": "労働歌",
+    "theme": "高野山参詣の馬子唄",
+    "memory": "高野山は古くから真言密教の中心地。馬の背に乗って参拝した人々の唄じゃ。",
+    "hint": "山の上から、鈴と尺八の音が聞こえる",
+    "pref": "wakayama",
+    "busStop": {
+     "name": "愛宕前",
+     "lat": 34.212604,
+     "lng": 135.577238,
+     "route": "高野山内バス（南海りんかんバス）",
+     "source": "OpenStreetMap"
     },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          135.7869,
-          33.4858
-        ]
-      },
-      "properties": {
-        "id": "wakayama-kushimoto-bushi",
-        "song": "串本節",
-        "place": "串本町",
-        "region": "紀南",
-        "category": "民謡",
-        "kaidou": "熊野古道",
-        "coord_accuracy": "area",
-        "note": "和歌山民謡の中心曲。Spotify「和歌山民謡 総覧」11曲の大半が串本節の異唱。",
-        "source": "県民謡連合会CD",
-        "nearby": "串本漁港、潮岬灯台",
-        "radius_m": 500,
-        "theme": "民謡",
-        "memory": "和歌山民謡の中心曲。Spotify「和歌山民謡 総覧」11曲の大半が串本節の異唱。",
-        "hint": "紀南のほうに、唄の気配"
-      }
+    "facility": {
+     "name": "高野山根本大塔",
+     "kind": "寺院・文化財",
+     "lat": 34.213269,
+     "lng": 135.580183,
+     "source": "OpenStreetMap"
     },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          135.9411,
-          33.6259
-        ]
-      },
-      "properties": {
-        "id": "wakayama-nachi-bushi",
-        "song": "勝浦節",
-        "place": "那智勝浦町",
-        "region": "紀南",
-        "category": "民謡",
-        "kaidou": "熊野古道",
-        "coord_accuracy": "area",
-        "note": "勝浦の港の唄。遠くトロントの民謡ユニットの動画で再発見された。",
-        "source": "YouTube検証済み",
-        "nearby": "勝浦漁港、那智の滝",
-        "radius_m": 500,
-        "theme": "民謡",
-        "memory": "勝浦の港の唄。遠くトロントの民謡ユニットの動画で再発見された。",
-        "hint": "紀南のほうに、唄の気配"
-      }
+    "sourcePoint": {
+     "name": "高野山根本大塔（現地案内）",
+     "kind": "寺院・現地案内",
+     "lat": 34.213269,
+     "lng": 135.580183,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/16-344.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地案内は根本大塔周辺"
     },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          135.66,
-          34.28
-        ]
-      },
-      "properties": {
-        "id": "wakayama-kuzyo-kamisuki",
-        "song": "紙漉き唄",
-        "place": "九度山町",
-        "region": "紀北",
-        "category": "労働歌",
-        "kaidou": "伊勢街道",
-        "coord_accuracy": "area",
-        "note": "九度山町の紙漉き唄。高野山麓の和紙産地。",
-        "source": "昭和56・57年 和歌山県民謡緊急調査",
-        "nearby": "九度山、慈尊院",
-        "radius_m": 500,
-        "theme": "労働歌",
-        "memory": "九度山町の紙漉き唄。高野山麓の和紙産地。",
-        "hint": "紀北のほうに、唄の気配"
-      }
+    "listen": [
+     {
+      "label": "和歌山県文化情報アーカイブ：高野町：高野馬子唄（音源・歌詞）",
+      "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/16-344.html",
+      "pref": "和歌山県",
+      "source": "和歌山県文化情報アーカイブ",
+      "note": "音源：第9回紀州路民謡全国大会（和歌山県民謡連合会）"
+     }
+    ],
+    "title": "高野馬子唄",
+    "source": "和歌山県文化情報アーカイブ / オープンミンヨウ"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.316579,
+     34.287223
+    ]
+   },
+   "properties": {
+    "id": "wakayama-iwade-kokonoe",
+    "song": "根来の子守唄",
+    "place": "和歌山県岩出市根来",
+    "adr": "和歌山県岩出市根来2286（根来寺）",
+    "postal": "649-6202",
+    "lat": 34.287223,
+    "lng": 135.316579,
+    "acc": "area",
+    "cat": "子守唄",
+    "theme": "根来寺の子守唄",
+    "memory": "ねんねん根来の よう鳴る鐘は 一里聞えて 二里ひびく。根来寺を中心に広まった子守唄じゃ。",
+    "hint": "根来寺の鐘の音が、一里先まで聞こえる",
+    "pref": "wakayama",
+    "busStop": {
+     "name": "根来寺大門前",
+     "route": "大阪方面路線バス（岩出駅前〜りんくうタウン駅前）",
+     "source": "岩出市公式（令和8年4月1日改正）"
     },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          135.35,
-          33.68
-        ]
-      },
-      "properties": {
-        "id": "wakayama-shirahama-inoko",
-        "song": "亥の子唄",
-        "place": "白浜町",
-        "region": "紀南",
-        "category": "民謡",
-        "kaidou": "熊野古道",
-        "coord_accuracy": "area",
-        "note": "白浜町の亥の子唄。亥の子（冬至）の行事唄。",
-        "source": "昭和56・57年 和歌山県民謡緊急調査",
-        "nearby": "白浜温泉、パンダ",
-        "radius_m": 500,
-        "theme": "民謡",
-        "memory": "白浜町の亥の子唄。亥の子（冬至）の行事唄。",
-        "hint": "紀南のほうに、唄の気配"
-      }
+    "facility": [
+     {
+      "name": "根来寺",
+      "kind": "寺院・文化財",
+      "lat": 34.287223,
+      "lng": 135.316579,
+      "source": "OpenStreetMap"
+     },
+     {
+      "name": "岩出市民俗資料館",
+      "kind": "資料館",
+      "lat": 34.285814,
+      "lng": 135.317764,
+      "source": "OpenStreetMap"
+     }
+    ],
+    "sourcePoint": {
+     "name": "岩出市民俗資料館",
+     "kind": "資料館",
+     "lat": 34.285814,
+     "lng": 135.317764,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/06-209.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地の民俗資料は岩出市民俗資料館"
     },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          135.99,
-          33.92
-        ]
-      },
-      "properties": {
-        "id": "wakayama-kitayama-kawara",
-        "song": "北山川筏節",
-        "place": "北山村",
-        "region": "紀南",
-        "category": "民謡",
-        "kaidou": "熊野古道",
-        "coord_accuracy": "area",
-        "note": "北山村の北山川筏節。熊野川の支流。",
-        "source": "県文化情報アーカイブ",
-        "nearby": "北山川、熊野",
-        "radius_m": 500,
-        "theme": "民謡",
-        "memory": "北山村の北山川筏節。熊野川の支流。",
-        "hint": "紀南のほうに、唄の気配"
-      }
+    "listen": [
+     {
+      "label": "和歌山県文化情報アーカイブ：岩出町：根来の子守唄（音源・歌詞）",
+      "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/06-209.html",
+      "pref": "和歌山県",
+      "source": "和歌山県文化情報アーカイブ",
+      "note": "音源：昭和56・57年 和歌山県民謡緊急調査／歌唱：久嶋道子"
+     }
+    ],
+    "title": "根来の子守唄",
+    "source": "和歌山県文化情報アーカイブ / オープンミンヨウ"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.207681,
+     34.112987
+    ]
+   },
+   "properties": {
+    "id": "wakayama-okubo-jitsuki",
+    "song": "大窪の地搗唄",
+    "place": "和歌山県海南市下津町大窪",
+    "adr": "和歌山県海南市下津町大窪（大窪集会場）",
+    "postal": "649-0155",
+    "lat": 34.112987,
+    "lng": 135.207681,
+    "acc": "area",
+    "cat": "労働歌",
+    "theme": "大窪の地搗き",
+    "memory": "ドン、ドンと。地面を固める唄じゃ。土に残る。",
+    "hint": "風の強い山の上から、地搗きの音が聞こえる",
+    "pref": "wakayama",
+    "reading": "おおくぼのぢつきうた",
+    "busStop": {
+     "name": "大窪集会場",
+     "lat": 34.112987,
+     "lng": 135.207681,
+     "route": "海南市コミュニティバス 大窪・沓掛線",
+     "source": "NAVITIME POI 00576296"
     },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          135.15,
-          33.88
-        ]
-      },
-      "properties": {
-        "id": "wakayama-mihama-sanio",
-        "song": "三尾伊勢音頭",
-        "place": "美浜町",
-        "region": "紀中",
-        "category": "民謡",
-        "kaidou": "熊野古道",
-        "coord_accuracy": "area",
-        "note": "美浜町三尾の伊勢音頭。伊勢参りの影響。",
-        "source": "昭和56・57年 和歌山県民謡緊急調査",
-        "nearby": "美浜、御坊",
-        "radius_m": 500,
-        "theme": "民謡",
-        "memory": "美浜町三尾の伊勢音頭。伊勢参りの影響。",
-        "hint": "紀中のほうに、唄の気配"
-      }
-    }
-  ]
+    "facility": {
+     "name": "大窪集会場",
+     "kind": "集会所・バス停",
+     "lat": 34.112987,
+     "lng": 135.207681,
+     "source": "NAVITIME POI 00576296"
+    },
+    "sourcePoint": {
+     "name": "大窪集会場",
+     "kind": "集会所・バス停",
+     "lat": 34.112987,
+     "lng": 135.207681,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/03-301.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地案内は大窪集会場"
+    },
+    "listen": [
+     {
+      "label": "和歌山県文化情報アーカイブ：下津町：大窪の地搗き唄（音源・歌詞）",
+      "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/03-301.html",
+      "pref": "和歌山県",
+      "source": "和歌山県文化情報アーカイブ",
+      "note": "音源：第9回紀州路民謡全国大会（和歌山県民謡連合会）"
+     },
+     {
+      "label": "和歌山県文化情報アーカイブ：地搗き（作業と唄の解説）",
+      "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/matsuri/jituki.html",
+      "pref": "和歌山県",
+      "source": "和歌山県文化情報アーカイブ",
+      "note": "解説ページ"
+     }
+    ],
+    "title": "大窪の地搗唄",
+    "source": "和歌山県文化情報アーカイブ / オープンミンヨウ"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.159121,
+     33.907715
+    ]
+   },
+   "properties": {
+    "id": "wakayama-gobo-jinka",
+    "song": "日高川甚句",
+    "place": "和歌山県御坊市湯川町小松原",
+    "adr": "和歌山県御坊市湯川町小松原414-2（JR御坊駅）",
+    "postal": "644-0012",
+    "lat": 33.907715,
+    "lng": 135.159121,
+    "acc": "area",
+    "cat": "民謡",
+    "theme": "日高川甚句",
+    "memory": "安珍・清姫の恋物語を唄う、御坊の花街の騒ぎ唄じゃ。",
+    "hint": "日高川のほうから、三味線と騒ぎ唄が聞こえる",
+    "pref": "wakayama",
+    "busStop": {
+     "name": "御坊駅前",
+     "lat": 33.907715,
+     "lng": 135.159121,
+     "route": "御坊駅前バス停（和歌山バス）",
+     "source": "OpenStreetMap"
+    },
+    "facility": {
+     "name": "JR御坊駅",
+     "kind": "駅",
+     "lat": 33.907715,
+     "lng": 135.159121,
+     "source": "OpenStreetMap / JR西日本（現住所）"
+    },
+    "sourcePoint": {
+     "name": "JR御坊駅（現地案内）",
+     "kind": "駅・現地案内",
+     "lat": 33.907715,
+     "lng": 135.159121,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/24-205.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地の入口はJR御坊駅"
+    },
+    "listen": [
+     {
+      "label": "和歌山県文化情報アーカイブ：御坊市：日高川甚句（音源・歌詞）",
+      "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/24-205.html",
+      "pref": "和歌山県",
+      "source": "和歌山県文化情報アーカイブ",
+      "note": "音源：第9回紀州路民謡全国大会（和歌山県民謡連合会）"
+     }
+    ],
+    "title": "日高川甚句",
+    "source": "和歌山県文化情報アーカイブ / オープンミンヨウ"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.279296,
+     33.780491
+    ]
+   },
+   "properties": {
+    "id": "wakayama-nanbu-senbon",
+    "song": "岩代の子踊り「千本桜」",
+    "place": "和歌山県日高郡みなべ町西岩代",
+    "adr": "和歌山県日高郡みなべ町西岩代199-2（JR岩代駅）",
+    "postal": "645-0014",
+    "lat": 33.780491,
+    "lng": 135.279296,
+    "acc": "area",
+    "cat": "祭り・芸能",
+    "theme": "岩代の子踊り",
+    "memory": "農村歌舞伎の影響を受けた子どもの踊り。昭和52年に県無形民俗文化財に指定された。",
+    "hint": "山あいの集落から、子どもが踊る音がする",
+    "pref": "wakayama",
+    "busStop": {
+     "name": "岩代",
+     "lat": 33.780491,
+     "lng": 135.279296,
+     "route": "みなべコミバス岩代ルート（火・木・土・前日予約制）",
+     "source": "みなべ町公式 / OpenStreetMap"
+    },
+    "facility": {
+     "name": "JR岩代駅",
+     "kind": "駅",
+     "lat": 33.780491,
+     "lng": 135.279296,
+     "source": "OpenStreetMap / JR西日本（現住所）"
+    },
+    "sourcePoint": {
+     "name": "JR岩代駅（現地案内）",
+     "kind": "駅・現地案内",
+     "lat": 33.780491,
+     "lng": 135.279296,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/33-389.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地の入口はJR岩代駅"
+    },
+    "listen": [
+     {
+      "label": "和歌山県文化情報アーカイブ：南部町：岩代の子踊り「千本桜」（音源・歌詞）",
+      "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/33-389.html",
+      "pref": "和歌山県",
+      "source": "和歌山県文化情報アーカイブ",
+      "note": "音源：昭和56・57年 和歌山県民謡緊急調査"
+     }
+    ],
+    "title": "岩代の子踊り「千本桜」",
+    "source": "和歌山県文化情報アーカイブ / オープンミンヨウ"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.945778,
+     33.601873
+    ]
+   },
+   "properties": {
+    "id": "wakayama-taiji-kujira",
+    "song": "鯨踊り",
+    "place": "和歌山県東牟婁郡太地町太地",
+    "adr": "和歌山県東牟婁郡太地町太地2934-2（太地町立くじらの博物館）",
+    "postal": "649-5171",
+    "lat": 33.601873,
+    "lng": 135.945778,
+    "acc": "area",
+    "cat": "祭り・芸能",
+    "theme": "太地の鯨踊り",
+    "memory": "古式捕鯨の発祥地・太地。鯨を捕る人々の唄と踊りじゃ。",
+    "hint": "海から、太鼓と掛け声が聞こえる",
+    "pref": "wakayama",
+    "busStop": {
+     "name": "くじら館",
+     "lat": 33.601787,
+     "lng": 135.945496,
+     "route": "太地町営じゅんかんバス くじら館前",
+     "source": "OpenStreetMap / 和歌山県公式観光サイト"
+    },
+    "facility": {
+     "name": "太地町立くじらの博物館",
+     "kind": "博物館",
+     "lat": 33.601875,
+     "lng": 135.945807,
+     "source": "OpenStreetMap"
+    },
+    "sourcePoint": {
+     "name": "太地町立くじらの博物館",
+     "kind": "博物館",
+     "lat": 33.601875,
+     "lng": 135.945807,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/45-422.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地資料は太地町立くじらの博物館"
+    },
+    "listen": [
+     {
+      "label": "和歌山県文化情報アーカイブ：太地町：鯨踊り（音源・歌詞）",
+      "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/45-422.html",
+      "pref": "和歌山県",
+      "source": "和歌山県文化情報アーカイブ",
+      "note": "音源：昭和56・57年 和歌山県民謡緊急調査"
+     }
+    ],
+    "title": "鯨踊り",
+    "source": "和歌山県文化情報アーカイブ / オープンミンヨウ"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.781901,
+     33.475436
+    ]
+   },
+   "properties": {
+    "id": "wakayama-kushimoto-bushi",
+    "song": "串本節",
+    "place": "和歌山県東牟婁郡串本町串本",
+    "adr": "和歌山県東牟婁郡串本町串本（JR串本駅）",
+    "postal": "649-3503",
+    "lat": 33.475436,
+    "lng": 135.781901,
+    "acc": "area",
+    "cat": "民謡",
+    "theme": "串本節",
+    "memory": "和歌山民謡の中心曲・串本節。三味線に合わせたお座敷唄じゃ。",
+    "hint": "潮の向こう、大島のほうから三味線が聞こえる",
+    "pref": "wakayama",
+    "busStop": {
+     "name": "串本駅前",
+     "lat": 33.475436,
+     "lng": 135.781901,
+     "route": "串本駅前バス停（熊野御坊南海バス）",
+     "source": "OpenStreetMap"
+    },
+    "facility": {
+     "name": "JR串本駅",
+     "kind": "駅",
+     "lat": 33.475566,
+     "lng": 135.781698,
+     "source": "OpenStreetMap"
+    },
+    "sourcePoint": {
+     "name": "JR串本駅（現地案内）",
+     "kind": "駅・現地案内",
+     "lat": 33.475566,
+     "lng": 135.781698,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/42-407.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地の入口はJR串本駅"
+    },
+    "listen": [
+     {
+      "label": "和歌山県文化情報アーカイブ：串本町：串本節（音源・歌詞）",
+      "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/42-407.html",
+      "pref": "和歌山県",
+      "source": "和歌山県文化情報アーカイブ",
+      "note": "音源：第9回紀州路民謡全国大会（和歌山県民謡連合会）"
+     }
+    ],
+    "title": "串本節",
+    "source": "和歌山県文化情報アーカイブ / オープンミンヨウ"
+   }
+  }
+ ]
 }

@@ -36,6 +36,7 @@ UI について：民謡レーダーのメインはレーダー表示のアプ�
 混同を避けるため、呼称を次のとおり使い分ける。
 
 - **街道民謡（bonsai/kaidou-minyou）**＝場所・スポットデータのプロジェクト（データの正本）
+- **4ツール統合（和歌山版）**: ①レーダー（`src/pwa/app.html`＋quest7和歌山版）②マップ（field-walk index＋`minyo-map`）③ナビ（`bonsai/minyo-navi`）④XR（`src/pwa/field-recorder-xr.html`）
 - **民謡レーダー（bonsai/minyo-radar）**＝レーダーアプリ本体（公式）。メインはレーダー表示のアプリ（`src/pwa/app.html`、ルート`app.html`は互換リダイレクト）。
 - **スカウター（音のみナビ）**＝minyo-radar 内のページ（src/pwa/scouter.html）。本体ロジックは混ぜず、`app.html` からはタブ内 iframe と `data/scouter-nearby.json` の共有だけでつなぐ。
 

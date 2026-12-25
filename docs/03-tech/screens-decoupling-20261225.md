@@ -3,16 +3,19 @@
 > 凍結事項は現時点で存在しない（12/23時点の G1 凍結は解除済み・`demo.html` 最終編集 2026-12-23 12:28）。
 > diffの明記は commit message のタグ `[freeze-safe]` / `[frozen-no-touch]` で継続（使い分けは下表）。
 
-## 5画面の役割分担
+## 4ツール統合（2026-12-25・和歌山版＋全国版）
 
-| 画面 | ファイル | 役割 | データ依存 |
+環境は **レーダー／マップ／ナビ／XR の4つ** に統合する。クエストは **和歌山版（既定）と全国版（デモ）** の2バージョンを用意する。
+
+| ツール | ファイル | 役割 | データ依存 |
 |---|---|---|---|
-| **ミンヨウマップ** | `src/cloudflare/field-walk/public/index.html`（GSIオープン地図） | 石碑・河川・公開地図レイヤー。全国展開の「地平」を見せる | `waterways.geojson`・GSIタイル（外部） |
-| **レーダー** | `src/pwa/app.html`（内蔵）・`pinpoint.html` | 8里圏の気配・近傍3件フォーカス。発見の入口 | spot JSON（`wakayama-mvp`等） |
-| **スゴロク（LAND内蔵）** | `src/pwa/sugoroku/`（→`dist-sugoroku/`にビルド） | 旅の記録を遊びに変換。**LAND（`src/pwa/dist-sugoroku/` 配下）に閉じ込め**、他画面から参照しない | 独立（`source.json`） |
-| **スカウター** | `src/pwa/scouter.html` | 音のみ・視線不要。歩く体験の本体 | spot JSON（音源はリンクのみ） |
-| **民謡ナビ（新設・独立repo）** | `bonsai/minyo-navi`（本repo `src/pwa/navi.html` から派生・2026-12-25） | 協力者・一般参加者向けの対話ナビ。7道具（レーダー/地図/カメラ/音声/ナビ=対話/XR/コンパス）。https://bonsai.github.io/minyo-navi/ | Worker `/notes` `/sessions` `/spots`（認証必須・#70-73対応済み） |
-| （民謡ナビのワークスペース） | minyo-navi 内 `?view=dev` | 開発/テスト/体験の3ワークスペース | 同上 |
+| **レーダー** | `src/pwa/app.html`（本体）／`src/pwa/scouter.html`（音のみ）／`src/cloudflare/field-walk/public/quest7.html`（ミンヨウクエスト和歌山版） | 8里圏の気配・近傍フォーカスで発見。歩く体験（quest7: 7曲・ヴァーチャルツアー・置き手紙・sim-gps・ムービー） | spot JSON（`quest7-wakayama7.json` を正本、`wakayama-gochi-7.geojson`） |
+| **マップ** | `src/cloudflare/field-walk/public/index.html`（GSIオープン地図）＋ `bonsai/minyo-map`（レイヤー配信） | 石碑・公開地図レイヤー。`wakayama-gochi-7`（7曲＋情報源地点）を既定表示 | レイヤーGeoJSON（`minyo-db`）・GSIタイル |
+| **ナビ** | `bonsai/minyo-navi`（本repo `src/pwa/navi.html` から派生・2026-12-25） | 協力者・一般参加者向けの対話ナビ。7道具（レーダー/地図/カメラ/音声/ナビ=対話/XR/コンパス） | Worker `/notes` `/sessions` `/spots`（認証必須・#70-73対応済み） |
+| **XR** | `src/pwa/field-recorder-xr.html`（現地記録） | 現地での写真・映像・音声・ノート記録（実地検証ログ） | 端末ローカル（GPS・写真・動画・ノート） |
+
+- スゴロク（`src/pwa/sugoroku/`→`dist-sugoroku/`）・旧`demo.html`・`pinpoint.html`は4ツールの外側にある参考・内部実装として維持（提出の主役にしない）。
+- クエストは `?`（和歌山版7曲・既定）と `?data=quest7`（全国版デモ）の2バージョン。和歌山版のみヴァーチャルツアー対応。
 
 ## diff明記（凍結境界）
 
