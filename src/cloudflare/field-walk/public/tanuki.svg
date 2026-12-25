@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="狸の案内役">
+  <defs><clipPath id="tail"><path d="M78 80Q96 46 110 63Q127 86 94 102L77 98Z"/></clipPath></defs>
+  <path d="M78 80Q96 46 110 63Q127 86 94 102L77 98Z" fill="#98623b" stroke="#493225" stroke-width="3"/>
+  <g clip-path="url(#tail)" fill="none" stroke="#543b2b" stroke-width="8"><path d="M89 56Q91 82 110 94"/><path d="M104 53Q105 70 124 81"/></g>
+  <ellipse cx="58" cy="90" rx="29" ry="23" fill="#a97044" stroke="#493225" stroke-width="3"/>
+  <ellipse cx="57" cy="91" rx="17" ry="16" fill="#e4bb83"/>
+  <g fill="#644331" stroke="#493225" stroke-width="2"><ellipse cx="38" cy="108" rx="13" ry="6"/><ellipse cx="76" cy="108" rx="13" ry="6"/></g>
+  <path d="M24 42Q11 9 29 12L43 26Q58 20 75 26L90 12Q105 12 93 44Q102 58 90 72Q76 86 58 86Q37 85 22 70Q13 56 24 42Z" fill="#b78150" stroke="#493225" stroke-width="3"/>
+  <path d="M24 31Q19 17 28 18L36 28Z M79 28L89 18Q96 17 92 32Z" fill="#78513c"/>
+  <path d="M21 48Q31 35 47 42L57 51L67 42Q83 34 95 48Q92 62 78 65L59 59L41 65Q26 63 21 48Z" fill="#513a2e"/>
+  <g fill="#fff1d3"><ellipse cx="39" cy="49" rx="7" ry="8"/><ellipse cx="76" cy="49" rx="7" ry="8"/></g>
+  <g fill="#261d18"><circle cx="40" cy="49" r="4"/><circle cx="75" cy="49" r="4"/></g>
+  <ellipse cx="58" cy="66" rx="16" ry="12" fill="#e8c895"/>
+  <path d="M51 60Q58 56 65 60L61 65Q58 68 55 65Z" fill="#33241e"/>
+  <path d="M50 70Q58 77 66 70" fill="none" stroke="#52372a" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

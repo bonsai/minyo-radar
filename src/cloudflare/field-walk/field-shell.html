@@ -1,0 +1,108 @@
+<section id="fieldPanel" aria-label="現地案内と記録">
+  <p id="targetInfo"></p>
+  <div class="legend" aria-label="地図の凡例">
+    <span><b class="selfMark">人</b> 青丸＝自分</span>
+    <span><b class="goalMark">■</b> オレンジ四角＝目的地</span>
+  </div>
+  <div id="guideText" role="status">位置情報を待っています</div>
+  <div id="positionControls">
+    <button id="positionBtn">現在位置を取得</button>
+    <span id="positionStatus" role="status">GPS 未取得</span>
+    <details><summary>現在座標を表示</summary><output id="positionCoords">未取得</output></details>
+  </div>
+  <div id="walkCompanion">
+    <img id="tanuki" src="tanuki.svg" alt="狸の案内役" width="72" height="72">
+    <div id="walkBubble" role="status" aria-live="polite">歩き始めると、ここで声をかけます。</div>
+  </div>
+  <div id="tanukiTrail" hidden aria-label="目的地への近さ"><img id="tanukiPaw" src="tanuki.svg" alt="" aria-hidden="true"></div>
+  <div id="cluePanel" hidden>
+    <h2>狸の手掛かり</h2>
+    <p id="clueSun"></p><p id="clueSea"></p><p id="clueLandmark"></p>
+    <button id="listenClue">声でもう一度聞く</button>
+    <small>方位は直線の目安です。目印が見えない場合もあります。道路や橋を確認してください。</small>
+    <details><summary>目印の出典</summary>
+      <a href="https://eki.jr-odekake.net/premises?id=0622086" target="_blank" rel="noopener">加茂郷駅</a> /
+      <a href="https://eki.jr-odekake.net/top?id=0622085" target="_blank" rel="noopener">下津駅</a> /
+      <a href="https://www.pref.wakayama.lg.jp/prefg/080500/kowan/washimo/06wakaura.html" target="_blank" rel="noopener">和歌山県の港湾情報</a>
+    </details>
+  </div>
+  <button id="safetyMap" hidden>安全のため地図を開く</button>
+  <div id="sunText"></div>
+  <svg id="sunCompass" viewBox="0 0 180 180" aria-label="北を上にした太陽と目的地の方位">
+    <circle cx="90" cy="90" r="65" fill="#173328" stroke="#789487"/>
+    <text x="90" y="15" text-anchor="middle" fill="white">北</text>
+    <text x="90" y="174" text-anchor="middle" fill="white">南</text>
+    <text x="10" y="95" fill="white">西</text><text x="157" y="95" fill="white">東</text>
+    <g id="sunNeedle"><path d="M90 90 L90 32" stroke="#ffc54e" stroke-width="5"/><circle cx="90" cy="32" r="8" fill="#ffc54e"/></g>
+    <g id="goalNeedle"><path d="M90 90 L90 43" stroke="#ff8726" stroke-width="4"/><rect x="83" y="36" width="14" height="14" fill="#ff8726"/></g>
+    <circle cx="90" cy="90" r="6" fill="#3785ff"/>
+  </svg>
+  <div class="guideActions">
+    <button id="voiceBtn" aria-pressed="false">音声案内を有効にする</button>
+    <button id="autoBtn" aria-pressed="true" aria-label="距離による自動切替">AUTO ON</button>
+  </div>
+  <div class="toolCaption">ツール</div>
+  <div id="guideTabs" role="tablist" aria-label="案内ツール">
+    <button role="tab" data-stage="map" aria-selected="true">地図</button>
+    <button role="tab" data-stage="radar" aria-selected="false">レーダー</button>
+    <button role="tab" data-stage="range" aria-selected="false">圏内マップ</button>
+    <button role="tab" data-stage="xr" aria-selected="false">XR</button>
+  </div>
+  <div id="mapPanel">
+    <h2>スポットマップ</h2>
+    <div class="layers">
+      <label>背景 <select id="baseLayer"><option value="std">標準地図</option><option value="pale">淡色地図</option></select></label>
+      <label><input type="checkbox" id="riverLayer" checked> 河川</label>
+      <label><input type="checkbox" id="trailLayer" checked> 歩いた軌跡</label>
+      <label><input type="checkbox" id="sunLayer" checked> 太陽方位</label>
+    </div>
+    <canvas id="guideMap" width="800" height="600" aria-label="現在地と目的地の地図"></canvas>
+    <div class="mapActions"><button id="zoomOut">縮小</button><button id="zoomIn">拡大</button><button id="recenter">全体表示</button></div>
+    <small><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">背景地図：国土地理院</a> ／
+    <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-W05.html" target="_blank" rel="noopener">河川：国土数値情報 W05（2009年・和歌山県）</a>を加工。現況を確認してください。</small>
+  </div>
+  <div id="radarPanel" hidden></div>
+  <div id="rangePanel" hidden>
+    <h2>圏内スポットマップ</h2>
+    <p>自分と目的地を示す簡易図です。必要なレイヤーだけ表示できます。</p>
+    <div class="layers" id="rangeLayers">
+      <label><input id="rangeRadius" type="checkbox" checked> 圏内円</label>
+      <label><input id="rangeTrail" type="checkbox"> 軌跡</label>
+      <label><input id="rangeSun" type="checkbox" checked> 太陽</label>
+      <label><input id="rangeLandmarks" type="checkbox"> 目印・海側</label>
+    </div>
+    <canvas id="rangeMap" width="800" height="600" aria-label="目的地の圏内マップ"></canvas>
+    <div id="rangeStatus"></div>
+  </div>
+  <div id="xrPanel" hidden>
+    <p>カメラ映像に方位を重ねます。目印と安全を確認し、歩行中の画面操作は避けてください。</p>
+    <button id="xrStart">カメラ表示を開始</button><button id="xrStop" disabled>カメラ表示を停止</button>
+    <div class="xrView"><video id="fieldPreview" autoplay muted playsinline></video>
+      <div id="xrGoal" class="cameraMark" hidden>■ 目的地</div>
+      <div id="xrSun" class="cameraMark" hidden>☀ 太陽</div>
+      <div id="xrOverlay">方位を取得中</div></div>
+    <small>方位センサーによる概略表示です。太陽を直接見たり、カメラを太陽に向けたりしないでください。</small>
+  </div>
+  <p class="caution">目的地は概略座標です。案内は直線方位です。川を渡る場所や私有地を指示しません。道路・橋・現地標識を確認してください。</p>
+  <details id="recordControls" open>
+    <summary>現地テストとクラウド記録</summary>
+    <label>記録モード <select id="fieldMode"><option value="field">海南・現地 GPS</option><option value="test">仮想テスト</option></select></label>
+    <label id="testAreaLabel" hidden>テスト対象 <select id="testArea"><option value="kainan">海南・大窪</option><option value="arida">有田みかん摘み唄</option></select></label>
+    <label><input type="checkbox" id="fieldCamera"> 圏内で写真3枚・約90秒の動画を自動撮影</label>
+<label>カメラ <select id="cameraFacing"><option value="user">インカメラ</option><option value="environment">外カメラ</option></select></label>
+<label><input type="checkbox" id="walkVideo"> 歩行中も動画をクラウド記録</label>
+<small>動画はマイクを使用しません。画面を開いたままにしてください。</small>
+<div id="walkPreview" hidden><small>歩行動画を記録中</small><video id="walkPreviewVideo" autoplay muted playsinline></video></div>
+    <small>撮影時は石碑にカメラを向けてください。動画形式は端末に依存します。GPS・写真・動画・操作・フィードバックは認証付きのクラウド JSON に送信します。</small>
+    <button id="fieldStart">案内と記録を開始</button><button id="fieldEnd" disabled>終了してクラウドに保存</button>
+    <button id="retryUpload" hidden>送信を再試行</button>
+    <div id="fieldState" role="status">開始前</div><div id="fieldMetrics"></div>
+    <details id="feedbackPanel"><summary>体験の記録・フィードバック</summary>
+      <div id="fieldEvents"><button data-kind="発見">発見</button><button data-kind="移動">移動</button><button data-kind="反応">反応</button><button data-kind="体験">体験</button></div>
+      <label>そのときの一言<textarea id="fieldNote"></textarea></label>
+      <label>このアプリがなかったら立ち寄りましたか<textarea id="fieldJudge"></textarea></label>
+      <label>問題・改善点<textarea id="fieldIssue"></textarea></label>
+      <button id="fieldFeedback">フィードバックを送信</button><div id="feedbackState" role="status"></div>
+    </details>
+  </details>
+</section>
