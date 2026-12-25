@@ -1,7 +1,7 @@
 {
  "type": "FeatureCollection",
  "name": "wakayama-gochi-7",
- "description": "和歌山県御当地ソング7曲（現地に行けなくても学べるヴァーチャルツアー対応・代表地点は公民館/バス停/資料館）",
+ "description": "和歌山県御当地ソング7曲＋情報源地点（現地に行けなくても学べるヴァーチャルツアー対応・代表地点は公民館/バス停/資料館）",
  "features": [
   {
    "type": "Feature",
@@ -46,6 +46,14 @@
      "lng": 135.580183,
      "source": "OpenStreetMap"
     },
+    "source_point": {
+     "name": "高野山根本大塔（現地案内）",
+     "kind": "寺院・現地案内",
+     "lat": 34.213269,
+     "lng": 135.580183,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/16-344.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地案内は根本大塔周辺"
+    },
     "listen": [
      {
       "label": "和歌山県文化情報アーカイブ：高野町：高野馬子唄（音源・歌詞）",
@@ -54,7 +62,31 @@
       "source": "和歌山県文化情報アーカイブ",
       "note": "音源：第9回紀州路民謡全国大会（和歌山県民謡連合会）"
      }
+    ],
+    "point_type": "song"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.580183,
+     34.213269
     ]
+   },
+   "properties": {
+    "id": "wakayama-koya-usha-info",
+    "point_type": "info_source",
+    "song_id": "wakayama-koya-usha",
+    "title": "【情報源】高野山根本大塔（現地案内）",
+    "kind": "寺院・現地案内",
+    "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地案内は根本大塔周辺",
+    "source": "和歌山県文化情報アーカイブ / 現地案内拠点",
+    "source_url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/16-344.html",
+    "coord_accuracy": "area",
+    "address": "和歌山県伊都郡高野町高野山（高野山根本大塔）",
+    "postal": "648-0211"
    }
   },
   {
@@ -107,6 +139,14 @@
       "source": "OpenStreetMap"
      }
     ],
+    "source_point": {
+     "name": "岩出市民俗資料館",
+     "kind": "資料館",
+     "lat": 34.285814,
+     "lng": 135.317764,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/06-209.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地の民俗資料は岩出市民俗資料館"
+    },
     "listen": [
      {
       "label": "和歌山県文化情報アーカイブ：岩出町：根来の子守唄（音源・歌詞）",
@@ -115,7 +155,31 @@
       "source": "和歌山県文化情報アーカイブ",
       "note": "音源：昭和56・57年 和歌山県民謡緊急調査／歌唱：久嶋道子"
      }
+    ],
+    "point_type": "song"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.317764,
+     34.285814
     ]
+   },
+   "properties": {
+    "id": "wakayama-iwade-kokonoe-info",
+    "point_type": "info_source",
+    "song_id": "wakayama-iwade-kokonoe",
+    "title": "【情報源】岩出市民俗資料館",
+    "kind": "資料館",
+    "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地の民俗資料は岩出市民俗資料館",
+    "source": "和歌山県文化情報アーカイブ / 現地案内拠点",
+    "source_url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/06-209.html",
+    "coord_accuracy": "area",
+    "address": "和歌山県岩出市根来2286（根来寺）",
+    "postal": "649-6202"
    }
   },
   {
@@ -161,6 +225,14 @@
      "lng": 135.207681,
      "source": "NAVITIME POI 00576296"
     },
+    "source_point": {
+     "name": "大窪集会場",
+     "kind": "集会所・バス停",
+     "lat": 34.112987,
+     "lng": 135.207681,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/03-301.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地案内は大窪集会場"
+    },
     "listen": [
      {
       "label": "和歌山県文化情報アーカイブ：下津町：大窪の地搗き唄（音源・歌詞）",
@@ -176,7 +248,31 @@
       "source": "和歌山県文化情報アーカイブ",
       "note": "解説ページ"
      }
+    ],
+    "point_type": "song"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.207681,
+     34.112987
     ]
+   },
+   "properties": {
+    "id": "wakayama-okubo-jitsuki-info",
+    "point_type": "info_source",
+    "song_id": "wakayama-okubo-jitsuki",
+    "title": "【情報源】大窪集会場",
+    "kind": "集会所・バス停",
+    "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地案内は大窪集会場",
+    "source": "和歌山県文化情報アーカイブ / 現地案内拠点",
+    "source_url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/03-301.html",
+    "coord_accuracy": "area",
+    "address": "和歌山県海南市下津町大窪（大窪集会場）",
+    "postal": "649-0155"
    }
   },
   {
@@ -222,6 +318,14 @@
      "lng": 135.159121,
      "source": "OpenStreetMap / JR西日本（現住所）"
     },
+    "source_point": {
+     "name": "JR御坊駅（現地案内）",
+     "kind": "駅・現地案内",
+     "lat": 33.907715,
+     "lng": 135.159121,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/24-205.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地の入口はJR御坊駅"
+    },
     "listen": [
      {
       "label": "和歌山県文化情報アーカイブ：御坊市：日高川甚句（音源・歌詞）",
@@ -230,7 +334,31 @@
       "source": "和歌山県文化情報アーカイブ",
       "note": "音源：第9回紀州路民謡全国大会（和歌山県民謡連合会）"
      }
+    ],
+    "point_type": "song"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.159121,
+     33.907715
     ]
+   },
+   "properties": {
+    "id": "wakayama-gobo-jinka-info",
+    "point_type": "info_source",
+    "song_id": "wakayama-gobo-jinka",
+    "title": "【情報源】JR御坊駅（現地案内）",
+    "kind": "駅・現地案内",
+    "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地の入口はJR御坊駅",
+    "source": "和歌山県文化情報アーカイブ / 現地案内拠点",
+    "source_url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/24-205.html",
+    "coord_accuracy": "area",
+    "address": "和歌山県御坊市湯川町小松原414-2（JR御坊駅）",
+    "postal": "644-0012"
    }
   },
   {
@@ -276,6 +404,14 @@
      "lng": 135.279296,
      "source": "OpenStreetMap / JR西日本（現住所）"
     },
+    "source_point": {
+     "name": "JR岩代駅（現地案内）",
+     "kind": "駅・現地案内",
+     "lat": 33.780491,
+     "lng": 135.279296,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/33-389.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地の入口はJR岩代駅"
+    },
     "listen": [
      {
       "label": "和歌山県文化情報アーカイブ：南部町：岩代の子踊り「千本桜」（音源・歌詞）",
@@ -284,7 +420,31 @@
       "source": "和歌山県文化情報アーカイブ",
       "note": "音源：昭和56・57年 和歌山県民謡緊急調査"
      }
+    ],
+    "point_type": "song"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.279296,
+     33.780491
     ]
+   },
+   "properties": {
+    "id": "wakayama-nanbu-senbon-info",
+    "point_type": "info_source",
+    "song_id": "wakayama-nanbu-senbon",
+    "title": "【情報源】JR岩代駅（現地案内）",
+    "kind": "駅・現地案内",
+    "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地の入口はJR岩代駅",
+    "source": "和歌山県文化情報アーカイブ / 現地案内拠点",
+    "source_url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/33-389.html",
+    "coord_accuracy": "area",
+    "address": "和歌山県日高郡みなべ町西岩代199-2（JR岩代駅）",
+    "postal": "645-0014"
    }
   },
   {
@@ -330,6 +490,14 @@
      "lng": 135.945807,
      "source": "OpenStreetMap"
     },
+    "source_point": {
+     "name": "太地町立くじらの博物館",
+     "kind": "博物館",
+     "lat": 33.601875,
+     "lng": 135.945807,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/45-422.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地資料は太地町立くじらの博物館"
+    },
     "listen": [
      {
       "label": "和歌山県文化情報アーカイブ：太地町：鯨踊り（音源・歌詞）",
@@ -338,7 +506,31 @@
       "source": "和歌山県文化情報アーカイブ",
       "note": "音源：昭和56・57年 和歌山県民謡緊急調査"
      }
+    ],
+    "point_type": "song"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.945807,
+     33.601875
     ]
+   },
+   "properties": {
+    "id": "wakayama-taiji-kujira-info",
+    "point_type": "info_source",
+    "song_id": "wakayama-taiji-kujira",
+    "title": "【情報源】太地町立くじらの博物館",
+    "kind": "博物館",
+    "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地資料は太地町立くじらの博物館",
+    "source": "和歌山県文化情報アーカイブ / 現地案内拠点",
+    "source_url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/45-422.html",
+    "coord_accuracy": "area",
+    "address": "和歌山県東牟婁郡太地町太地2934-2（太地町立くじらの博物館）",
+    "postal": "649-5171"
    }
   },
   {
@@ -384,6 +576,14 @@
      "lng": 135.781698,
      "source": "OpenStreetMap"
     },
+    "source_point": {
+     "name": "JR串本駅（現地案内）",
+     "kind": "駅・現地案内",
+     "lat": 33.475566,
+     "lng": 135.781698,
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/42-407.html",
+     "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地の入口はJR串本駅"
+    },
     "listen": [
      {
       "label": "和歌山県文化情報アーカイブ：串本町：串本節（音源・歌詞）",
@@ -392,7 +592,31 @@
       "source": "和歌山県文化情報アーカイブ",
       "note": "音源：第9回紀州路民謡全国大会（和歌山県民謡連合会）"
      }
+    ],
+    "point_type": "song"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.781698,
+     33.475566
     ]
+   },
+   "properties": {
+    "id": "wakayama-kushimoto-bushi-info",
+    "point_type": "info_source",
+    "song_id": "wakayama-kushimoto-bushi",
+    "title": "【情報源】JR串本駅（現地案内）",
+    "kind": "駅・現地案内",
+    "note": "音源・歌詞は和歌山県文化情報アーカイブ、現地の入口はJR串本駅",
+    "source": "和歌山県文化情報アーカイブ / 現地案内拠点",
+    "source_url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/42-407.html",
+    "coord_accuracy": "area",
+    "address": "和歌山県東牟婁郡串本町串本（JR串本駅）",
+    "postal": "649-3503"
    }
   }
  ]

@@ -380,7 +380,7 @@ async function loadSpots(){
       pref: s.pref || s.id.split("-")[0],
       dialogue: s.dialogue || null, knowledge: s.knowledge || null,
       adr: s.adr || "", postal: s.postal || "", busStop: s.busStop || null,
-      facility: s.facility || null, listen: s.listen || [],
+      facility: s.facility || null, sourcePoint: s.sourcePoint || null, listen: s.listen || [],
       audioUrl: s.audioUrl || s.audio_url || ""
     }));
     localStorage.setItem("minyo-spots-cache-" + SPOTS_URL_KEY, JSON.stringify(SPOTS));
@@ -505,6 +505,7 @@ function enterRange(s){
   if(s.busStop) placeLines.push("バス停: " + s.busStop.name + (s.busStop.route ? "（" + s.busStop.route + "）" : ""));
   const facs = Array.isArray(s.facility) ? s.facility : (s.facility ? [s.facility] : []);
   for(const f of facs) placeLines.push("施設: " + f.name + (f.kind ? "（" + f.kind + "）" : ""));
+  if(s.sourcePoint) placeLines.push("情報源地点: " + s.sourcePoint.name + (s.sourcePoint.kind ? "（" + s.sourcePoint.kind + "）" : ""));
   document.getElementById("cardPlace").textContent = placeLines.join("\n");
   document.getElementById("cardPlace").style.whiteSpace = "pre-line";
   document.getElementById("cardTheme").textContent = "メダルのモチーフ：" + s.theme;
@@ -823,6 +824,7 @@ function vtRenderDetail(){
   if(s.busStop) add("div", "vdPlace", "バス停: " + s.busStop.name + (s.busStop.route ? "（" + s.busStop.route + "）" : ""));
   const facs = Array.isArray(s.facility) ? s.facility : (s.facility ? [s.facility] : []);
   for(const f of facs) add("div", "vdPlace", "施設: " + f.name + (f.kind ? "（" + f.kind + "）" : ""));
+  if(s.sourcePoint) add("div", "vdPlace", "情報源地点: " + s.sourcePoint.name + (s.sourcePoint.kind ? "（" + s.sourcePoint.kind + "）" : ""));
   const sec = (title, text, cls) => { if(!text) return; const w = document.createElement("section"); const h = document.createElement("h5"); h.textContent = title; const p = document.createElement("p"); if(cls) p.className = cls; p.textContent = text; w.append(h, p); el.appendChild(w); };
   sec("土地を知る", st.land);
   sec("暮らしを知る", st.life);
