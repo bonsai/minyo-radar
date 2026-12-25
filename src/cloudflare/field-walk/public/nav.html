@@ -423,8 +423,9 @@ async function loadNotes(){
     const j = await res.json();
     const list = $('noteList');
     if (!j.notes?.length){ list.innerHTML = '<span class="muted">まだ note はありません。最初の一枚を残しませんか</span>'; return; }
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     list.innerHTML = j.notes.slice(0,20).map(n =>
-      `<div class="noteItem"><b>${n.name}</b> ＠${n.spotId} <span class="muted">${new Date(n.ts).toLocaleString('ja-JP')}</span><br>${n.text.replace(/</g,'&lt;')}</div>`).join('');
+      `<div class="noteItem"><b>${esc(n.name)}</b> ＠${esc(n.spotId)} <span class="muted">${new Date(n.ts).toLocaleString('ja-JP')}</span><br>${esc(n.text)}</div>`).join('');
   }catch(e){ $('noteList').innerHTML = '<span class="muted">note を読めませんでした</span>'; }
 }
 $('notePost')?.addEventListener('click', postNote);

@@ -124,13 +124,15 @@ export default {
         const text = String(body.text || '').slice(0, 500);
         const name = String(body.name || '匿名').slice(0, 40);
         if (!spotId || !text.trim()) return Response.json({error: 'spotId and text required'}, {status: 400});
-        const note = {spotId, text, name, ts: new Date().toISOString(), lat: Number(body.lat) || null, lng: Number(body.lng) || null};
+        // 投稿者のGPS座標は保存しない（地域データとしての場所は spotId に紐づく・#70/#73）
+        const note = {spotId, text, name, ts: new Date().toISOString()};
         const key = `notes/${spotId}/${Date.now()}_${crypto.randomUUID().slice(0, 8)}.json`;
         await env.EVIDENCE.put(key, JSON.stringify(note), {httpMetadata: {contentType: 'application/json'}});
         return Response.json({ok: true, key, note}, {headers: {'Cache-Control': 'no-store'}});
       }
       if (request.method === 'GET') {
-        // 一覧: spotId 指定でその地点のnote・未指定は全体（最大200件）
+        // 一覧（要認証）: spotId 指定でその地点のnote・未指定は全体（最大200件）
+        if (!await authorized(request, env.UPLOAD_TOKEN)) return new Response('Forbidden', {status: 403});
         const spotId = url.searchParams.get('spotId');
         const prefix = spotId ? `notes/${spotId}/` : 'notes/';
         const limit = Math.min(Number(url.searchParams.get('limit')) || 200, 200);
