@@ -1,23 +1,28 @@
-# 画面構成と疎結合 — diff明記版（2026-12-25）
+# 画面構成と疎結合 — 2026-12-25（凍結解除後の正本）
 
-## 4画面＋地図の役割分担
+> 凍結事項は現時点で存在しない（12/23時点の G1 凍結は解除済み・`demo.html` 最終編集 2026-12-23 12:28）。
+> diffの明記は commit message のタグ `[freeze-safe]` / `[frozen-no-touch]` で継続（使い分けは下表）。
+
+## 5画面の役割分担
 
 | 画面 | ファイル | 役割 | データ依存 |
 |---|---|---|---|
 | **ミンヨウマップ** | `src/cloudflare/field-walk/public/index.html`（GSIオープン地図） | 石碑・河川・公開地図レイヤー。全国展開の「地平」を見せる | `waterways.geojson`・GSIタイル（外部） |
 | **レーダー** | `src/pwa/app.html`（内蔵）・`pinpoint.html` | 8里圏の気配・近傍3件フォーカス。発見の入口 | spot JSON（`wakayama-mvp`等） |
-| **スゴロク** | `src/pwa/sugoroku/`（→`dist-sugoroku/`にビルド） | 旅の記録を遊びに変換。到達の記憶を積む | 独立（`source.json`） |
+| **スゴロク（LAND内蔵）** | `src/pwa/sugoroku/`（→`dist-sugoroku/`にビルド） | 旅の記録を遊びに変換。**LAND（`src/pwa/dist-sugoroku/` 配下）に閉じ込め**、他画面から参照しない | 独立（`source.json`） |
 | **スカウター** | `src/pwa/scouter.html` | 音のみ・視線不要。歩く体験の本体 | spot JSON（音源はリンクのみ） |
-| **navi** | `src/pwa/navi.html` | テスター用対話ナビ・7道具 | Worker `/notes` `/sessions` `/spots` |
+| **民謡ナビ（新設）** | `src/pwa/navi.html` を改名・一般開放 | 協力者・一般参加者向けの対話ナビ。7道具（レーダー/地図/カメラ/音声/ナビ=対話/XR/コンパス） | Worker `/notes` `/sessions` `/spots`（認証必須・#70-73対応済み） |
+| （旧naviのテスター機能） | 民謡ナビ内 `?view=dev` | 開発/テスト/体験の3ワークスペース | 同上 |
 
 ## diff明記（凍結境界）
 
-| ファイル | 12/27提出 | 2月展開 |
-|---|---|---|
-| `demo.html` + openminyo-udc2026.pages.dev | **凍結**（回帰修正のみ・G1） | 凍結解除後も公開正本として維持 |
-| `app.html` / `scouter.html` / `index.html` | 改善可（証拠化・S3/S4安定化） | 5地域地図・レイヤー拡張 |
-| `sugoroku/` | 見せない（フィルタ判定済み） | 体験拡張の柱 |
-| `navi.html` + field-walk Worker | テスター限定・認証必須（#70-73修正済み） | 協力者入口（note・芳名帳） |
+| ファイル | 12/27提出 | 2月展開 | タグ |
+|---|---|---|---|
+| `demo.html` + openminyo-udc2026.pages.dev | 公開正本・回帰修正可（凍結解除済み） | 維持 | `[frozen-no-touch]` は不要に（履歴の証跡として残す） |
+| `app.html`（レーダー） | **軽量化**：setInterval 2本（walkTimer・mockWalkTimer）と描画を統合し、49.7KB→分割 | 近傍3件フォーカスのまま | `[freeze-safe]` |
+| `scouter.html` | 音のみのまま・軽量維持（29KB） | 唄印・4モード拡張 | `[freeze-safe]` |
+| `sugoroku/`（LAND内蔵） | LAND配下に閉じ込め・提出表に出さない | 体験拡張の柱 | LANDごとデプロイ |
+| `navi.html` → **民謡ナビ** | 一般開放・認証必須（#70-73修正済み） | 協力者入口（note・芳名帳） | `[freeze-safe]` |
 
 ## 疎結合の設計
 
@@ -26,7 +31,7 @@ flowchart TD
   SPOT["spot JSON<br/>(minyo-db 正本 122件)"] --> MAP[ミンヨウマップ]
   SPOT --> RADAR[レーダー]
   SPOT --> SCOUTER[スカウター]
-  SPOT --> NAVI[navi]
+  SPOT --> NAVI[民謡ナビ（新設・一般開放）]
   SUGO[スゴロク] -.独立.-> SPOT
   Worker["field-walk Worker<br/>(R2・認証付き)"] --> NAVI
   Worker -.未使用.-> RADAR
@@ -34,9 +39,17 @@ flowchart TD
 ```
 
 - **spot JSON が唯一の正本**：4画面はすべて読むだけ。画面側で座標を書き換えない（大窪4.3kmズレ修正は正本側で実施済み・#73参照）。
-- **Worker は navi だけが使う**：レーダー・スカウターはオフライン成立（G3の単一障害点を避ける）。
-- **スゴロクは完全独立**：`source.json` だけで動く。提出スコープ外だが2月の体験拡張の受け皿。
+- **Worker は民謡ナビだけが使う**：レーダー・スカウターはオフライン成立（G3の単一障害点を避ける）。
+- **レーダーは重くしない**：`app.html` の `walkTimer`/`mockWalkTimer`（setInterval 2本）は mock のみで実走時は停止。描画は近傍3件フォーカス・それ以外減衰（#52）で固定。スゴロク（534KB）をLANDに閉じ込めたのはこのため。民謡ナビの7道具も遅延読み込みとし、開いた道具だけスクリプトを評価する。
+- **スゴロクはLANDに閉じ込める**：`source.json` だけで動き、index/app/demo からはリンク・iframe・import しない。提出スコープ外（フィルタ判定済み）だが、2月はLAND内の体験拡張の受け皿。外に出す場合はLANDごとデプロイし、疎結合を保つ。
 - **diffの明記ルール**：凍結境界をまたぐ変更は commit message に `[freeze-safe]` / `[frozen-no-touch]` を明記する。
+
+## 民謡ナビの新設（2026-12-25 決定）
+
+- `navi.html` のタイトル・UI文言を「navi — 現地テスター」から「**民謡ナビ**」へ改め、テスター専用ではなく一般参加者の入口とする。
+- 開発/テスト/体験の3ワークスペース（`?view=dev|test|ux`）はそのまま残し、一般ユーザーは既定 `ux`。
+- 認証は #70-73 修正（`/notes` `/sessions` GET 認証必須）により安全化済み。トークン付きリンクを協力者に配る形（「記録には認証付きの専用リンクが必要です」の案内を維持）。
+- minyou-projects の企画（kikakusho「入口の負担の階段」）と接続：紹介 → 名義後援 → アンケート → 資料提供 → **民謡ナビで歩く**、の一段目を担う。
 
 ## 提出への接続
 
