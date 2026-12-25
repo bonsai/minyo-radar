@@ -2,20 +2,5 @@ name = "minyo-radar-api"
 main = "index.js"
 compatibility_date = "2026-12-23"
 
-# New Relic APM（@newrelic/cloudflare-workers）
-# ライセンスキーは wrangler secret で設定:
-#   wrangler secret put NEW_RELIC_LICENSE_KEY
-
 [vars]
 ENVIRONMENT = "production"
-API_VERSION = "v1"
-
-# KV: スポットデータキャッシュ（オプション）
-# [[kv_namespaces]]
-# binding = "SPOTS_KV"
-# id = "..."
-
-# R2: 構造化JSON格納（オプション）
-# [[r2_buckets]]
-# binding = "DATA_BUCKET"
-# bucket_name = "minyo-radar-data"
