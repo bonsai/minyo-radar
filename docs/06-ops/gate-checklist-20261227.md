@@ -13,6 +13,17 @@
 | G4 | 幹: 現地性×出会い×遡及がデモで成立 | ☐ | 実GPSで1スポット到達＋カード表示＋記憶テキスト |
 | G5 | 証拠: 実地検証ログ（GPS実データ）が1件以上ある | ☐ | navi.html JSONL・field-evidence ページ |
 
+### G3 デモURL（2026-12-25 確認・curl 200）
+
+| URL | 内容 | 状態 |
+|---|---|---|
+| `https://okubo-field-walk-20261224.vonsai-apps.workers.dev/quest7` | ミンヨウクエスト7曲デモ（全国版・4段階対話セリフ・ジャパンサーチ出典リンク） | 200 |
+| 同上 `?data=quest7-wakayama` | 和歌山版50地点（実地テスト用・大窪の対話セリフ） | 200 |
+| 同上 `/` | 既存 field-walk index.html（G5検証ログ・無傷） | 200 |
+
+- 対話セリフ正本: `minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md`（far/mid/near/in）
+- 出典リンク: ジャパンサーチ（国立国会図書館）API・NDLラボ チュートリアル https://lab.ndl.go.jp/data_set/tutorial/app_tutorial/ 準拠。音源配信なし（G2）
+
 ## ファネル（見せ方・順序）
 
 ```
