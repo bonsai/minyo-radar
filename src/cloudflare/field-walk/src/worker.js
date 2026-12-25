@@ -30,9 +30,27 @@ async function authorized(request, secret) {
   return diff === 0;
 }
 
+// CORS: minyo-navi（独立repo・GitHub Pages）からのクロスオリジン利用を許可する
+// 認証付きエンドポイントはBearer必須のまま・ originは許可リスト制
+const CORS_ORIGINS = [
+  'https://bonsai.github.io',
+  'http://127.0.0.1:8891', 'http://localhost:8891'
+];
+function corsHeaders(request) {
+  const origin = request.headers.get('Origin') || '';
+  if (!CORS_ORIGINS.includes(origin)) return {};
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Session-Id, X-Session-Mode',
+    'Access-Control-Max-Age': '86400'
+  };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: corsHeaders(request)});
     if (url.pathname === '/map-grid' && request.method === 'GET') {
       const area = url.searchParams.get('area') === 'arida' ? 'arida' : 'kainan';
       return Response.json({z:MAP_ZOOM, ...MAP_AREAS[area]});
@@ -115,9 +133,10 @@ export default {
       return Response.json({sessions}, {headers: {'Cache-Control': 'no-store'}});
     }
     // ライトなSNS: 地点にnoteを残す。R2に notes/<spotId>/<ts>_<rand>.json で保存・GETで一覧
-    if (url.pathname === '/notes') {
+      if (url.pathname === '/notes') {
+      const ch = corsHeaders(request);
       if (request.method === 'POST') {
-        if (!await authorized(request, env.UPLOAD_TOKEN)) return new Response('Forbidden', {status: 403});
+        if (!await authorized(request, env.UPLOAD_TOKEN)) return new Response('Forbidden', {status: 403, headers: ch});
         let body;
         try { body = await request.json(); } catch { return new Response('Bad JSON', {status: 400}); }
         const spotId = String(body.spotId || '').slice(0, 80);
@@ -128,11 +147,11 @@ export default {
         const note = {spotId, text, name, ts: new Date().toISOString()};
         const key = `notes/${spotId}/${Date.now()}_${crypto.randomUUID().slice(0, 8)}.json`;
         await env.EVIDENCE.put(key, JSON.stringify(note), {httpMetadata: {contentType: 'application/json'}});
-        return Response.json({ok: true, key, note}, {headers: {'Cache-Control': 'no-store'}});
+        return Response.json({ok: true, key, note}, {headers: {'Cache-Control': 'no-store', ...ch}});
       }
       if (request.method === 'GET') {
         // 一覧（要認証）: spotId 指定でその地点のnote・未指定は全体（最大200件）
-        if (!await authorized(request, env.UPLOAD_TOKEN)) return new Response('Forbidden', {status: 403});
+        if (!await authorized(request, env.UPLOAD_TOKEN)) return new Response('Forbidden', {status: 403, headers: ch});
         const spotId = url.searchParams.get('spotId');
         const prefix = spotId ? `notes/${spotId}/` : 'notes/';
         const limit = Math.min(Number(url.searchParams.get('limit')) || 200, 200);
@@ -140,7 +159,7 @@ export default {
         const notes = (await Promise.all(list.objects.map(o =>
           env.EVIDENCE.get(o.key).then(r => r ? r.json() : null).catch(() => null)
         ))).filter(Boolean).sort((a, b) => b.ts.localeCompare(a.ts));
-        return Response.json({notes}, {headers: {'Cache-Control': 'no-store'}});
+        return Response.json({notes}, {headers: {'Cache-Control': 'no-store', ...ch}});
       }
       return new Response('Method not allowed', {status: 405});
     }
@@ -198,9 +217,10 @@ export default {
       }
       return Response.json({error: 'Overpass unavailable', status: lastErr}, {status: 502});
     }
-    if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', {status: 405});
+    if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', {status: 405, headers: corsHeaders(request)});
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
+    Object.entries(corsHeaders(request)).forEach(([k, v]) => headers.set(k, v));
     headers.set('Permissions-Policy', 'geolocation=(self), camera=(self), microphone=()');
     headers.set('Referrer-Policy', 'no-referrer');
     headers.set('X-Content-Type-Options', 'nosniff');
