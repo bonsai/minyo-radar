@@ -1,7 +1,21 @@
 const MAX_BYTES = 100 * 1024 * 1024;
 const MAX_JSON_BYTES = 8 * 1024 * 1024; // 1リクエストのJSON上限（base64添付込み）
 const MAP_ZOOM = 15;
-const boardRate = new Map(); // 掲示板の簡易連投抑止（同一isolate内のみ）
+const boardRate = new Map(); // 置き手紙の簡易連投抑止（同一isolate内のみ）
+function havM(lat1, lng1, lat2, lng2) {
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const dLat = r(lat2 - lat1), dLng = r(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+async function questSpots(env, url) {
+  try {
+    const r = await env.ASSETS.fetch(new Request(new URL('/data/quest7-wakayama7.json', url).toString()));
+    if (!r.ok) return [];
+    const j = await r.json();
+    return j.spots || [];
+  } catch { return []; }
+}
 function tileAt(lat, lng) {
   const n = 2 ** MAP_ZOOM;
   return [Math.floor((lng + 180) / 360 * n),
@@ -218,41 +232,55 @@ export default {
       }
       return Response.json({error: 'Overpass unavailable', status: lastErr}, {status: 502});
     }
-    // ミンヨウデジタル掲示板（公開・認証不要）: 民謡スポットごとの感想・気づきを貼る
-    // 個人のGPS座標は保存しない。XSSはクライアント側でtextContent描画・文字数上限400・連投抑止つき。
-    if (url.pathname === '/board') {
-      const boardCors = {'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store'};
+    // 置き手紙（公開・認証不要）: 地点につぶやきを残し、その地点の近くにいる人だけが読める
+    // 読み書きとも lat/lng 必須（サーバ側で半径判定）。GPS座標は保存せず、sim-gps等の仮想位置も同じ判定を通る。
+    if (url.pathname === '/letters') {
+      const letterCors = {'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store'};
+      const spots = await questSpots(env, url);
       if (request.method === 'GET') {
-        const spotId = (url.searchParams.get('spotId') || '').replace(/[^a-z0-9-]/gi, '').slice(0, 80);
-        const prefix = spotId ? `board/${spotId}/` : 'board/';
-        const limit = Math.min(Number(url.searchParams.get('limit')) || 100, 100);
-        try {
-          const list = await env.EVIDENCE.list({prefix, limit});
-          const notes = (await Promise.all(list.objects.map(o =>
-            env.EVIDENCE.get(o.key).then(r => r ? r.json() : null).catch(() => null)
-          ))).filter(Boolean).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
-          return Response.json({notes}, {headers: boardCors});
-        } catch { return Response.json({notes: []}, {headers: boardCors}); }
+        const latQ = url.searchParams.get('lat'), lngQ = url.searchParams.get('lng');
+        const lat = Number(latQ), lng = Number(lngQ);
+        if (latQ === null || lngQ === null || latQ === '' || lngQ === '' || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180)
+          return Response.json({error: 'lat と lng が必要です（近くにいる位置で読みます）'}, {status: 400, headers: letterCors});
+        const nearby = spots.map(s => ({s, d: havM(lat, lng, s.lat, s.lng)})).filter(x => x.d <= (x.s.radius_m || 500));
+        if (!nearby.length) return Response.json({nearby: [], notes: []}, {headers: letterCors});
+        const all = [];
+        for (const {s, d} of nearby) {
+          try {
+            const list = await env.EVIDENCE.list({prefix: `letters/${s.id}/`, limit: 100});
+            const rows = await Promise.all(list.objects.map(o => env.EVIDENCE.get(o.key).then(r => r ? r.json() : null).catch(() => null)));
+            for (const n of rows) if (n) all.push(n);
+          } catch { /* 個別失敗は無視 */ }
+        }
+        const notes = all.sort((a, b) => String(b.ts).localeCompare(String(a.ts))).slice(0, 100);
+        const near = nearby.map(({s, d}) => ({id: s.id, song: s.song, place: s.place, lat: s.lat, lng: s.lng, radius_m: s.radius_m || 500, distance_m: Math.round(d)}));
+        return Response.json({nearby: near, notes}, {headers: letterCors});
       }
       if (request.method === 'POST') {
         const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
         const last = boardRate.get(ip) || 0;
-        if (Date.now() - last < 15000) return Response.json({error: '少し待ってから投稿してください'}, {status: 429, headers: boardCors});
+        if (Date.now() - last < 15000) return Response.json({error: '少し待ってから置いてください'}, {status: 429, headers: letterCors});
         let body;
-        try { body = await request.json(); } catch { return Response.json({error: 'Bad JSON'}, {status: 400, headers: boardCors}); }
+        try { body = await request.json(); } catch { return Response.json({error: 'Bad JSON'}, {status: 400, headers: letterCors}); }
         const spotId = String(body.spotId || '').replace(/[^a-z0-9-]/gi, '').slice(0, 80);
+        const lat = Number(body.lat), lng = Number(body.lng);
         const text = String(body.text || '').trim().slice(0, 400);
         const name = (String(body.name || '').trim().slice(0, 30)) || '匿名';
-        if (!spotId || !text) return Response.json({error: 'spotId と本文を入力してください'}, {status: 400, headers: boardCors});
+        if (!spotId || !text) return Response.json({error: 'spotId と本文を入力してください'}, {status: 400, headers: letterCors});
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return Response.json({error: '近くにいる位置が必要です'}, {status: 400, headers: letterCors});
+        const spot = spots.find(s => s.id === spotId);
+        if (!spot) return Response.json({error: 'その地点はありません'}, {status: 404, headers: letterCors});
+        if (havM(lat, lng, spot.lat, spot.lng) > (spot.radius_m || 500))
+          return Response.json({error: 'その地点の近くにいるときだけ置けます'}, {status: 403, headers: letterCors});
         const note = {id: crypto.randomUUID().slice(0, 8), spotId, name, text, ts: new Date().toISOString()};
         try {
-          await env.EVIDENCE.put(`board/${spotId}/${Date.now()}_${note.id}.json`, JSON.stringify(note), {httpMetadata: {contentType: 'application/json'}});
-        } catch { return Response.json({error: '保存できませんでした'}, {status: 502, headers: boardCors}); }
+          await env.EVIDENCE.put(`letters/${spotId}/${Date.now()}_${note.id}.json`, JSON.stringify(note), {httpMetadata: {contentType: 'application/json'}});
+        } catch { return Response.json({error: '保存できませんでした'}, {status: 502, headers: letterCors}); }
         boardRate.set(ip, Date.now());
         if (boardRate.size > 2000) boardRate.clear();
-        return Response.json({ok: true, note}, {status: 201, headers: boardCors});
+        return Response.json({ok: true, note}, {status: 201, headers: letterCors});
       }
-      return Response.json({error: 'Method not allowed'}, {status: 405, headers: boardCors});
+      return Response.json({error: 'Method not allowed'}, {status: 405, headers: letterCors});
     }
     // 公開API（一般観光客・小学生親子向け）: 郵便番号 → フル住所・緯度経度をJSONで返す
     // 住所: zipcloud（日本郵便データ）／座標: OpenStreetMap Nominatim、失敗時は国土地理院 住所検索

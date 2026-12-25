@@ -89,6 +89,8 @@ body.demoMode #prefName::after{ content:" 全国版（デモ）"; font-weight:40
 .boardNote{ padding:10px 12px; border-radius:12px; background:var(--bg-grouped); border:1px solid var(--separator); font-size:13px; line-height:1.6; }
 .boardNote .bnHead{ display:flex; justify-content:space-between; gap:8px; color:var(--label-2); font-size:11px; margin-bottom:3px; }
 .boardNote .bnSong{ color:var(--accent); font-weight:600; }
+#cardLetters{ margin-top:6px; font-size:12px; color:var(--label-2); white-space:pre-line; }
+body.simgps #simBtn, body.simgps #walkBtn{ pointer-events:none; opacity:.4; }
 </style>
 </head>
 <body>
@@ -177,19 +179,23 @@ body.demoMode #prefName::after{ content:" 全国版（デモ）"; font-weight:40
     </div>
   </section>
 
-  <!-- タブ: ミンヨウデジタル掲示板 -->
+  <!-- タブ: 置き手紙（地点のつぶやき） -->
   <section class="view" id="view-board">
     <div class="group">
-      <h3>ミンヨウデジタル掲示板</h3>
-      <p style="margin:0 0 10px; font-size:12px; color:var(--label-2); line-height:1.6;">場所にメモを残す。同じミンヨウを探す人のメモを読んで、つながる。GPS・個人連絡先は保存しません。名前は匿名可。</p>
-      <select id="boardSpotSel" aria-label="掲示板のスポット"></select>
+      <h3>置き手紙（地点のつぶやき）</h3>
+      <p style="margin:0 0 10px; font-size:12px; color:var(--label-2); line-height:1.6;">地点に置いたつぶやきは、その場所の近く（約500m以内）に来た人だけが読める。現地がいちばん。行けないときは sim-gps（仮想GPS・自動移動・10倍速）で近づける。GPS・個人連絡先は保存しません。名前は匿名可。</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin:8px 0;">
+        <button type="button" id="letterSimBtn" class="sub" style="margin:0;">🛰 sim-gps（自動・10倍速）</button>
+      </div>
+      <div id="letterNear" style="font-size:12px; color:var(--label-2);"></div>
       <div id="boardList"></div>
     </div>
-    <div class="group">
-      <h3>この場所にメモを残す</h3>
+    <div class="group" id="letterFormWrap">
+      <h3>この地点に置き手紙を残す</h3>
+      <div id="letterTarget" style="font-size:12px; color:var(--label-2); margin-bottom:6px;"></div>
       <input id="boardName" maxlength="30" placeholder="名前（未入力なら匿名）">
-      <textarea id="boardText" maxlength="400" rows="3" placeholder="この唄・土地の気づきを一言（400字まで）"></textarea>
-      <button class="sub" id="boardPost" style="margin-top:8px;">掲示板に貼る</button>
+      <textarea id="boardText" maxlength="400" rows="3" placeholder="この場所の気づきを一言（400字まで・近くにいるときだけ置けます）"></textarea>
+      <button class="sub" id="boardPost" style="margin-top:8px;">置き手紙を置く</button>
       <div id="boardState" style="margin-top:8px; font-size:12px; color:var(--label-2);"></div>
     </div>
   </section>
@@ -249,6 +255,7 @@ body.demoMode #prefName::after{ content:" 全国版（デモ）"; font-weight:40
   <div class="grab"></div>
   <h2 id="cardSong"></h2>
   <div class="place" id="cardPlace"></div>
+  <div id="cardLetters"></div>
   <div class="theme" id="cardTheme"></div>
   <div id="cardDialogue"></div>
   <p id="cardMemory"></p>
@@ -270,9 +277,9 @@ body.demoMode #prefName::after{ content:" 全国版（デモ）"; font-weight:40
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>
     コレクション
   </button>
-  <button class="tab" data-view="board" aria-label="掲示板">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>
-    掲示板
+  <button class="tab" data-view="board" aria-label="置き手紙">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v11H8l-4 3V6z"/><path d="M8 10h8M8 13h5"/></svg>
+    置き手紙
   </button>
   <button class="tab" data-view="tools" aria-label="ツール">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.6 5.6L4 17l3 3 4.9-4.9a4 4 0 0 0 5.6-5.6l-2.8 2.8-2.1-2.1 2.9-2.7z"/></svg>
@@ -419,7 +426,7 @@ async function loadSpots(){
   }
   buildPrefFilter();
   buildJpsSelect();
-  buildBoardSelect();
+  initLetters();
   renderMedals();
   if(myPos) render();
   if(INIT_TEST && !testTourTimer) startTestTour();
@@ -537,6 +544,7 @@ function enterRange(s){
   if(s.sourcePoint) placeLines.push("情報源地点: " + s.sourcePoint.name + (s.sourcePoint.kind ? "（" + s.sourcePoint.kind + "）" : ""));
   document.getElementById("cardPlace").textContent = placeLines.join("\n");
   document.getElementById("cardPlace").style.whiteSpace = "pre-line";
+  loadCardLetters(s);
   document.getElementById("cardTheme").textContent = "メダルのモチーフ：" + s.theme;
   // 到着セリフ（dialogue.in・クエストの「出会い」の中核）
   const dlg = document.getElementById("cardDialogue");
@@ -758,74 +766,146 @@ document.getElementById("walkBtn").addEventListener("click", (e)=>{
 function switchTab(name){
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
-  if(name === "board" && typeof loadBoard === "function") loadBoard();
+  if(name === "board" && typeof loadLetters === "function") loadLetters();
 }
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.view)));
 
-// ===== ミンヨウデジタル掲示板（公開 /board API）
-let boardInitialized = false;
+// ===== 置き手紙（地点のつぶやき・近くにいる人だけ読める /letters API）
+let lettersInitialized = false, letterNear = null;
 function boardSpotLabel(id){ const s = SPOTS.find(x => x.id === id); return s ? s.song : id; }
-function boardPlaceLabel(id){ const s = SPOTS.find(x => x.id === id); return s ? (s.place || "") : ""; }
-function buildBoardSelect(){
-  const sel = document.getElementById("boardSpotSel");
-  if(!sel) return;
-  const prev = sel.value;
-  sel.innerHTML = "";
-  const all = document.createElement("option"); all.value = ""; all.textContent = "🌏 みんなのメモ（全場所・同じミンヨウを探す人）";
-  sel.appendChild(all);
-  for(const s of SPOTS){
-    const o = document.createElement("option"); o.value = s.id; o.textContent = s.song + "（" + (s.place || "") + "）";
-    sel.appendChild(o);
-  }
-  if(prev && SPOTS.some(s => s.id === prev)) sel.value = prev;
-  else if(SPOTS[0]) sel.value = SPOTS[0].id;
-  if(!boardInitialized){
-    boardInitialized = true;
-    sel.addEventListener("change", loadBoard);
-    document.getElementById("boardPost").addEventListener("click", postBoard);
-  }
-  loadBoard();
+function initLetters(){
+  if(lettersInitialized) return;
+  lettersInitialized = true;
+  const postBtn = document.getElementById("boardPost");
+  if(postBtn) postBtn.addEventListener("click", postBoard);
+  const simBtn = document.getElementById("letterSimBtn");
+  if(simBtn) simBtn.addEventListener("click", () => { if(simGpsOn) stopSimGps(); else startSimGps(); });
 }
-async function loadBoard(){
-  const sel = document.getElementById("boardSpotSel");
-  const list = document.getElementById("boardList");
-  if(!sel || !list) return;
-  const spotId = sel.value;
-  list.textContent = "読み込み中…";
+function renderLetterNotes(listEl, notes, emptyText){
+  listEl.innerHTML = "";
+  if(!notes.length){ const p = document.createElement("div"); p.className = "boardNote"; p.textContent = emptyText; listEl.appendChild(p); return; }
+  for(const n of notes){
+    const d = document.createElement("div"); d.className = "boardNote";
+    const h = document.createElement("div"); h.className = "bnHead";
+    const who = document.createElement("span"); who.textContent = n.name || "匿名";
+    const when = document.createElement("span"); when.textContent = new Date(n.ts).toLocaleString("ja-JP");
+    h.append(who, when);
+    const song = document.createElement("div"); song.className = "bnSong"; song.textContent = "📍" + boardSpotLabel(n.spotId);
+    const t = document.createElement("div"); t.textContent = n.text;
+    d.append(h, song, t); listEl.appendChild(d);
+  }
+}
+async function loadLetters(){
+  const list = document.getElementById("boardList"), nearEl = document.getElementById("letterNear"), targetEl = document.getElementById("letterTarget");
+  if(!list) return;
+  if(!myPos){
+    nearEl.textContent = "位置情報を待っています…";
+    list.innerHTML = ""; letterNear = null;
+    if(targetEl) targetEl.textContent = "近くにいるときだけ置けます";
+    return;
+  }
+  nearEl.textContent = "近くの地点を確認中…";
   try{
-    const res = await fetch("/board" + (spotId ? "?spotId=" + encodeURIComponent(spotId) : ""));
+    const res = await fetch("/letters?lat=" + encodeURIComponent(myPos.lat) + "&lng=" + encodeURIComponent(myPos.lng));
     const j = await res.json();
-    const notes = j.notes || [];
-    list.innerHTML = "";
-    if(!notes.length){ const p = document.createElement("div"); p.className = "boardNote"; p.textContent = "まだ手紙はありません。最初の一枚を貼りませんか。"; list.appendChild(p); return; }
-    for(const n of notes){
-      const d = document.createElement("div"); d.className = "boardNote";
-      const h = document.createElement("div"); h.className = "bnHead";
-      const who = document.createElement("span"); who.textContent = n.name || "匿名";
-      const when = document.createElement("span"); when.textContent = new Date(n.ts).toLocaleString("ja-JP");
-      h.append(who, when);
-      const song = document.createElement("div"); song.className = "bnSong"; song.textContent = "📍" + boardSpotLabel(n.spotId) + (boardPlaceLabel(n.spotId) ? " ／ " + boardPlaceLabel(n.spotId).replace(/^和歌山県/, "") : "");
-      const t = document.createElement("div"); t.textContent = n.text;
-      d.append(h, song, t); list.appendChild(d);
+    const nearby = j.nearby || [], notes = j.notes || [];
+    letterNear = nearby[0] || null;
+    if(!letterNear){
+      nearEl.textContent = "近くに地点がありません（半径500m以内）。現地に行くか、sim-gpsで自動移動（10倍速）してください。";
+      renderLetterNotes(list, [], "近くに来ると置き手紙が読めます。");
+      if(targetEl) targetEl.textContent = "近くにいるときだけ置けます";
+    } else {
+      nearEl.textContent = "近くの地点: " + letterNear.song + "（" + letterNear.place + "）／ 約" + (letterNear.distance_m >= 1000 ? (letterNear.distance_m/1000).toFixed(1) + "km" : letterNear.distance_m + "m");
+      renderLetterNotes(list, notes, "この地点にはまだ置き手紙がありません。最初の一枚を置きませんか。");
+      if(targetEl) targetEl.textContent = "置く場所: " + letterNear.song + "（" + letterNear.place + "）";
     }
-  }catch(e){ list.innerHTML = ""; const p = document.createElement("div"); p.className = "boardNote"; p.textContent = "掲示板を読めませんでした（通信環境を確認してください）"; list.appendChild(p); }
+  }catch(e){
+    nearEl.textContent = "置き手紙を読めませんでした（通信環境を確認してください）";
+    list.innerHTML = "";
+  }
 }
 async function postBoard(){
-  const spotId = document.getElementById("boardSpotSel").value;
   const text = document.getElementById("boardText").value.trim();
   const name = document.getElementById("boardName").value.trim();
   const state = document.getElementById("boardState");
-  if(!spotId){ state.textContent = "メモを残す場所を選んでください"; return; }
+  if(!letterNear){ state.textContent = "近くに地点がいるときだけ置けます（sim-gpsで移動できます）"; return; }
   if(!text){ state.textContent = "本文を入力してください"; return; }
+  if(!myPos){ state.textContent = "位置情報が必要です"; return; }
   state.textContent = "送信中…";
   try{
-    const res = await fetch("/board", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({spotId, text, name})});
+    const res = await fetch("/letters", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({spotId: letterNear.id, text, name, lat: myPos.lat, lng: myPos.lng})});
     const j = await res.json();
     if(!res.ok) throw new Error(j.error || ("HTTP " + res.status));
     document.getElementById("boardText").value = "";
-    state.textContent = "貼りました";
-    loadBoard();
+    state.textContent = "置きました";
+    loadLetters();
   }catch(e){ state.textContent = "失敗: " + e.message; }
+}
+async function loadCardLetters(s){
+  const el = document.getElementById("cardLetters");
+  if(!el) return;
+  el.textContent = "置き手紙を読んでいます…";
+  try{
+    const p = myPos || {lat: s.lat, lng: s.lng};
+    const res = await fetch("/letters?lat=" + encodeURIComponent(p.lat) + "&lng=" + encodeURIComponent(p.lng));
+    const j = await res.json();
+    const notes = j.notes || [];
+    if(!notes.length){ el.textContent = "この地点の置き手紙: まだありません"; return; }
+    el.textContent = notes.slice(0,3).map(n => "📝 " + (n.name || "匿名") + "「" + n.text + "」").join("\n");
+  }catch(e){ el.textContent = "この地点の置き手紙: 読めませんでした"; }
+}
+// ===== sim-gps（仮想GPS・自動移動のみ・10倍速 = 40km/h） =====
+let simGpsOn = false, simGpsTimer = null, simGpsCount = 0;
+function simGpsTarget(){
+  if(!SPOTS.length || !myPos) return null;
+  let pool = SPOTS.filter(s => !got.has(s.id));
+  if(!pool.length) pool = SPOTS;
+  let best = null;
+  for(const s of pool){ const d = haversineKm(myPos.lat, myPos.lng, s.lat, s.lng); if(!best || d < best.d) best = {s, d}; }
+  return best ? best.s : null;
+}
+function startSimGps(){
+  if(simGpsOn) return;
+  if(testTourTimer) stopTestTour();
+  if(!myPos) myPos = { lat: DEMO_HOME.lat, lng: DEMO_HOME.lng };
+  // 最寄りスポットから5km以上離れている場合は、そのスポットの手前（半径の少し外）から自動スタート
+  const startBest = simGpsTarget();
+  if(startBest && haversineKm(myPos.lat, myPos.lng, startBest.lat, startBest.lng) > 5){
+    myPos = { lat: startBest.lat - 0.00495, lng: startBest.lng }; // 約550m南（半径500mの少し外）
+  }
+  simGpsOn = true; simMode = true; simGpsCount = 0;
+  document.body.classList.add("simmode", "simgps");
+  const btn = document.getElementById("letterSimBtn"); if(btn) btn.textContent = "⏹ sim-gps 停止";
+  document.getElementById("simBadge").textContent = "sim-gps：仮想GPS・自動移動・10倍速（現地がいちばん）";
+  FieldLog.logEvent("sim_gps_start", { speed_kmh: 40, auto_only: true, virtual: true }, true);
+  simGpsTimer = setInterval(simGpsStep, 200);
+  render();
+}
+function stopSimGps(){
+  if(simGpsTimer){ clearInterval(simGpsTimer); simGpsTimer = null; }
+  simGpsOn = false; simMode = false;
+  document.body.classList.remove("simgps");
+  const btn = document.getElementById("letterSimBtn"); if(btn) btn.textContent = "🛰 sim-gps（自動・10倍速）";
+  const badge = document.getElementById("simBadge"); if(badge) badge.textContent = "仮想位置でデモ中";
+  FieldLog.logEvent("sim_gps_stop", {}, true);
+}
+function simGpsStep(){
+  if(!simGpsOn || !myPos) return;
+  const t = simGpsTarget();
+  if(!t){ stopSimGps(); FieldLog.logEvent("sim_gps_done", {}, true); return; }
+  const dKm = haversineKm(myPos.lat, myPos.lng, t.lat, t.lng);
+  if(dKm * 1000 <= t.radius_m){
+    if(!got.has(t.id)) collectMedal(t, true);
+    if(got.size >= SPOTS.length){ stopSimGps(); FieldLog.logEvent("sim_gps_done", { got: got.size }, true); return; }
+    return;
+  }
+  const stepM = (40 * 1000 / 3600) * 0.2; // 40km/h = 10倍速（徒歩4km/h×10）・200msごと
+  const frac = Math.min(1, stepM / (dKm * 1000));
+  myPos = { lat: myPos.lat + (t.lat - myPos.lat) * frac, lng: myPos.lng + (t.lng - myPos.lng) * frac };
+  simGpsCount++;
+  render();
+  if(simGpsCount % 5 === 0 && document.getElementById("view-board").classList.contains("active")) loadLetters();
+  FieldLog.logEvent("sim_gps_move", { lat: myPos.lat, lng: myPos.lng, target: t.id, speed_kmh: 40 }, false);
 }
 // ===== ジャパンサーチ検索UI（ツールタブ）
 function buildJpsSelect(){
