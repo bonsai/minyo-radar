@@ -1,6 +1,7 @@
 const MAX_BYTES = 100 * 1024 * 1024;
 const MAX_JSON_BYTES = 8 * 1024 * 1024; // 1リクエストのJSON上限（base64添付込み）
 const MAP_ZOOM = 15;
+const boardRate = new Map(); // 掲示板の簡易連投抑止（同一isolate内のみ）
 function tileAt(lat, lng) {
   const n = 2 ** MAP_ZOOM;
   return [Math.floor((lng + 180) / 360 * n),
@@ -216,6 +217,42 @@ export default {
         return Response.json(staleCache.data, {headers: {'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600', 'X-Cache': 'stale'}});
       }
       return Response.json({error: 'Overpass unavailable', status: lastErr}, {status: 502});
+    }
+    // ミンヨウデジタル掲示板（公開・認証不要）: 民謡スポットごとの感想・気づきを貼る
+    // 個人のGPS座標は保存しない。XSSはクライアント側でtextContent描画・文字数上限400・連投抑止つき。
+    if (url.pathname === '/board') {
+      const boardCors = {'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store'};
+      if (request.method === 'GET') {
+        const spotId = (url.searchParams.get('spotId') || '').replace(/[^a-z0-9-]/gi, '').slice(0, 80);
+        const prefix = spotId ? `board/${spotId}/` : 'board/';
+        const limit = Math.min(Number(url.searchParams.get('limit')) || 100, 100);
+        try {
+          const list = await env.EVIDENCE.list({prefix, limit});
+          const notes = (await Promise.all(list.objects.map(o =>
+            env.EVIDENCE.get(o.key).then(r => r ? r.json() : null).catch(() => null)
+          ))).filter(Boolean).sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+          return Response.json({notes}, {headers: boardCors});
+        } catch { return Response.json({notes: []}, {headers: boardCors}); }
+      }
+      if (request.method === 'POST') {
+        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+        const last = boardRate.get(ip) || 0;
+        if (Date.now() - last < 15000) return Response.json({error: '少し待ってから投稿してください'}, {status: 429, headers: boardCors});
+        let body;
+        try { body = await request.json(); } catch { return Response.json({error: 'Bad JSON'}, {status: 400, headers: boardCors}); }
+        const spotId = String(body.spotId || '').replace(/[^a-z0-9-]/gi, '').slice(0, 80);
+        const text = String(body.text || '').trim().slice(0, 400);
+        const name = (String(body.name || '').trim().slice(0, 30)) || '匿名';
+        if (!spotId || !text) return Response.json({error: 'spotId と本文を入力してください'}, {status: 400, headers: boardCors});
+        const note = {id: crypto.randomUUID().slice(0, 8), spotId, name, text, ts: new Date().toISOString()};
+        try {
+          await env.EVIDENCE.put(`board/${spotId}/${Date.now()}_${note.id}.json`, JSON.stringify(note), {httpMetadata: {contentType: 'application/json'}});
+        } catch { return Response.json({error: '保存できませんでした'}, {status: 502, headers: boardCors}); }
+        boardRate.set(ip, Date.now());
+        if (boardRate.size > 2000) boardRate.clear();
+        return Response.json({ok: true, note}, {status: 201, headers: boardCors});
+      }
+      return Response.json({error: 'Method not allowed'}, {status: 405, headers: boardCors});
     }
     // 公開API（一般観光客・小学生親子向け）: 郵便番号 → フル住所・緯度経度をJSONで返す
     // 住所: zipcloud（日本郵便データ）／座標: OpenStreetMap Nominatim、失敗時は国土地理院 住所検索
