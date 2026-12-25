@@ -17,7 +17,7 @@
 
 | URL | 内容 | 状態 |
 |---|---|---|
-| `https://okubo-field-walk-20261224.vonsai-apps.workers.dev/quest7` | ミンヨウクエスト和歌山版（7曲・ヴァーチャルツアー・対話セリフ・県アーカイブリンク） | 200 |
+| `https://minyo-quest-wakayama.vonsai-apps.workers.dev/quest7` | ミンヨウクエスト和歌山版（7曲・ヴァーチャルツアー・対話セリフ・県アーカイブリンク） | 200 |
 | 同上 `?data=quest7` | 全国版（デモ）— ヘッダー隣のタブから切替（ヴァーチャルツアーは和歌山版のみ） | 200 |
 | 同上 `?data=quest7-wakayama7` | 和歌山版7曲（明示指定） | 200 |
 | 同上 `?data=quest7-wakayama` | 和歌山版50地点（実地テスト用・大窪の対話セリフ） | 200 |
@@ -27,6 +27,7 @@
 | 同上 `/` | 既存 field-walk index.html（G5検証ログ・無傷） | 200 |
 | minyo-map `layers/registry.json` | 新レイヤー `wakayama-gochi-7`（和歌山県御当地ソング7曲＋情報源地点・既定表示） | raw 200 |
 
+- 複数ツールでミンヨウを知る: ミンヨウクエスト和歌山版（7曲・ヴァーチャルツアー・掲示板）／ミンヨウレーダー和歌山版（50地点）／ミンヨウナビ（対話ナビ・現地記録）／民謡・民踊マップ（`wakayama-gochi-7` レイヤー）／公開JSON API（`/api/spots`・`/api/geo`・`/board`）。入口が違ってもデータと出典は共通
 - 対話セリフ正本: `minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md`（far/mid/near/in）
 - 出典リンク: ジャパンサーチ（国立国会図書館）API・NDLラボ チュートリアル https://lab.ndl.go.jp/data_set/tutorial/app_tutorial/ 準拠。音源配信なし（G2）
 

@@ -76,6 +76,6 @@ ZIP には GPS JSON、GeoJSON、レーダー操作とフィードバックの JS
 
 ## Cloudflare
 
-`wrangler.toml` は Worker `okubo-field-walk-20261224` と非公開 R2 バケット `okubo-field-evidence-20261224` を使用します。`UPLOAD_TOKEN` は Worker secret として設定済みです。秘密付き URL は共有しないでください。秘密値を Git に入れないでください。
+`wrangler.toml` は Worker `minyo-quest-wakayama` と非公開 R2 バケット `okubo-field-evidence-20261224` を使用します。`UPLOAD_TOKEN` は Worker secret として設定済みです。秘密付き URL は共有しないでください。秘密値を Git に入れないでください。
 
 `python build-radar.py` で元のレーダーから HTML とデータを再生成します。`wrangler deploy` で既存 Worker を更新します。デプロイ先とアカウントを確認して実行してください。記録 ZIP は Cloudflare R2 の管理画面から取得できます。
