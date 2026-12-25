@@ -179,7 +179,17 @@
 <script>
 "use strict";
 
-/* ===== スポットデータ（kaidou-minyou 現行36件・scouter.html から転載） ===== */
+/* ===== スポットデータ =====
+   ?data=minyo-providers で情報提供機関レイヤー（minyo-db・minyo-map registry と共有）に切替。
+   既定は kaidou-minyou 現行36件（scouter.html から転載）。 */
+var _naviDataKey = new URLSearchParams(location.search).get("data") || "";
+var NAVIDATA = {
+  "minyo-providers": "https://raw.githubusercontent.com/bonsai/minyo-db/main/data/sources/providers/minyo-providers-geojson.geojson"
+};
+var PROVIDER_FALLBACK = [
+  {song:"国立国会図書館", place:"国立（0番地）", muni:"千代田区", pref:"国立（0番地）", lat:35.6792, lng:139.7574, acc:"area", cat:"library"},
+  {song:"佐賀県立図書館", place:"佐賀県", muni:"佐賀市", pref:"佐賀県", lat:33.2494, lng:130.2998, acc:"area", cat:"library"}
+];
 var SPOTS = [
   {song:"御田植歌", place:"春日大社", muni:"奈良市", pref:"奈良県", lat:34.6813, lng:135.8485, acc:"area", cat:"神事歌"},
   {song:"麻布晒し唄", place:"柳生", muni:"奈良市柳生町", pref:"奈良県", lat:34.7319, lng:135.9028, acc:"area", cat:"労働歌"},
@@ -218,6 +228,32 @@ var SPOTS = [
   {song:"かんこ踊り（羯鼓踊）", place:"池山（野登寺）", muni:"亀山市", pref:"三重県", lat:34.8800, lng:136.4000, acc:"area", cat:"祭り・芸能"},
   {song:"安乗の人形芝居", place:"安乗", muni:"志摩市", pref:"三重県", lat:34.3570, lng:136.9050, acc:"area", cat:"芝居・芸能"}
 ];
+
+/* ===== 情報提供機関レイヤー (?data=minyo-providers) ===== */
+function applyProviders(spots){
+  SPOTS = spots.map(function(s){
+    return { song: s.name || s.song, place: s.pref || s.place || "", muni: s.pref || "",
+      pref: s.pref || "", lat: s.lat, lng: s.lng, acc: s.acc || "area", cat: s.provider_type || s.cat || "" };
+  });
+}
+function loadProviders(){
+  var url = NAVIDATA[_naviDataKey];
+  if (!url) return;
+  fetch(url).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .then(function(data){
+    if (!data.features) throw new Error("bad format");
+    applyProviders(data.features.map(function(f){
+      return { name: f.properties.name, pref: f.properties.pref,
+        provider_type: f.properties.provider_type,
+        lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] };
+    }));
+    render();
+  })
+  .catch(function(e){
+    applyProviders(PROVIDER_FALLBACK.map(function(p){ return { name: p.song, pref: p.pref, lat: p.lat, lng: p.lng }; }));
+    console.warn("providers fetch failed, fallback", e);
+  });
+}
 
 var DIRS16 = ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
 
@@ -745,6 +781,7 @@ function startWatch(){
 
 FieldLog.log("session_start", { screen: { w: screen.width, h: screen.height } }, true);
 FieldLog._refresh();
+if (NAVIDATA[_naviDataKey]) loadProviders();
 document.getElementById("statusText").innerHTML = "<strong>現在地を取得中…（実GPS専用）</strong>";
 var _simQ = new URLSearchParams(location.search).get('sim');
 requestLocation();
