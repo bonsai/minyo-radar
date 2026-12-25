@@ -205,6 +205,7 @@ const DATASETS = {
   "wakayama-1": "data/wakayama-poc.geojson",
   "wakayama-7": "data/wakayama-mvp.geojson",
   "pinpoint-bon-odori": "data/pinpoint-bon-odori.geojson",  // ピンポイント民謡体験（6曲）
+  "wakayama-gochi-7": "data/wakayama-gochi-7.geojson",  // 和歌山県御当地ソング7曲（ヴァーチャルツアー対応・郵便番号/バス停/施設付き）
   "minyo-providers": "https://raw.githubusercontent.com/bonsai/minyo-db/main/data/sources/providers/minyo-providers-geojson.geojson",  // 情報提供機関レイヤー（minyo-map registry と共有）
   "scouter-nearby": "data/scouter-nearby.json"  // スカウター36件（奈良・和歌山・大阪・徳島・三重）＋近隣リスト
 };
@@ -237,6 +238,9 @@ async function loadSpots(){
         pref: f.properties.region === "紀北" || f.properties.region === "紀中" || f.properties.region === "紀南" ? "wakayama" : f.properties.region,
         category: f.properties.category, nearby: f.properties.nearby,
         note: f.properties.note, source: f.properties.source,
+        adr: f.properties.adr || "", postal: f.properties.postal || "",
+        busStop: f.properties.bus_stop || f.properties.busStop || null,
+        facility: f.properties.facility || null, listen: f.properties.listen || [],
         audioUrl: f.properties.audioUrl || f.properties.audio_url || "" // #29: 任意。権利確認済み音源のみ設定
       }));
     } else if(data.spots && Array.isArray(data.spots)){
@@ -248,6 +252,7 @@ async function loadSpots(){
         hint: s.hint || "近くに唄の気配",
         pref: s.pref ? (PREF_ROMA[s.pref] || s.pref) : undefined,
         category: s.category || s.cat, nearby: s.nearby, // scouter-nearby.json: 50km以内の近隣リスト
+        adr: s.adr || "", postal: s.postal || "", busStop: s.busStop || null, facility: s.facility || null, listen: s.listen || [],
         audioUrl: s.audioUrl || s.audio_url || "" // #29: 任意
       }));
     } else {

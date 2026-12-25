@@ -166,10 +166,21 @@ body.testmode #testBar{ display:flex; }
     <div class="group">
       <h3>この画面について</h3>
       <div class="cell" style="flex-direction:column; align-items:stretch;">
-        <p style="margin:0; font-size:13px; line-height:1.7;">ミンヨウクエスト ― 「全国に散らばる7つの民謡・民踊を、歩いて集める」。<br>
+        <p style="margin:0; font-size:13px; line-height:1.7;">ミンヨウクエスト ― 「和歌山県の7つの民謡・民踊を、歩いて集める」。<br>
         対話ナビ（土地の声）が距離に応じて4段階のセリフで出迎える: <b>遠い → 近づく → すぐそこ → 到着</b>。<br>
         到着（圏内）でその曲を「収得」する。<br>
         <span style="color:var(--label-2); font-size:12px;">セリフ正本: minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md ／ 対話ナビ実装: minyo-navi plugin-dialog.js（YOKAI 形式）</span></p>
+      </div>
+    </div>
+    <div class="group">
+      <h3>郵便番号から住所・緯度経度（一般公開API）</h3>
+      <div class="cell" style="flex-direction:column; align-items:stretch; gap:8px;">
+        <p style="margin:0; font-size:12px; color:var(--label-2); line-height:1.6;">郵便番号7桁を入力すると、フル住所と緯度経度をJSONで取得します（<code>/api/geo?zip=</code>）。住所はzipcloud（日本郵便データ）、座標はOpenStreetMap／国土地理院。小学生の親子で「この郵便番号の場所はどこ？」を地図で確かめる用途にも使えます。</p>
+        <div style="display:flex; gap:8px;">
+          <input id="zipInput" inputmode="numeric" maxlength="8" placeholder="例: 6490155" style="flex:1; padding:8px; border-radius:8px; background:var(--bg-grouped); color:var(--label); border:.5px solid var(--separator);">
+          <button class="sub" id="zipBtn" style="margin:0;">調べる</button>
+        </div>
+        <div id="zipOut" style="font-size:12px; line-height:1.8; white-space:pre-line;"></div>
       </div>
     </div>
     <div class="group">
@@ -354,6 +365,8 @@ async function loadSpots(){
       theme: s.theme || "", memory: s.memory || "", hint: s.hint || "",
       pref: s.pref || s.id.split("-")[0],
       dialogue: s.dialogue || null, knowledge: s.knowledge || null,
+      adr: s.adr || "", postal: s.postal || "", busStop: s.busStop || null,
+      facility: s.facility || null, listen: s.listen || [],
       audioUrl: s.audioUrl || s.audio_url || ""
     }));
     localStorage.setItem("minyo-spots-cache-" + SPOTS_URL_KEY, JSON.stringify(SPOTS));
@@ -472,7 +485,14 @@ function enterRange(s){
   beep();
   FieldLog.logEvent("enter_range", { spotId: s.id, spotName: s.song, radius_m: s.radius_m, dist_m: Math.round((s._dist||0)*1000) }, true);
   document.getElementById("cardSong").textContent = s.song;
-  document.getElementById("cardPlace").textContent = s.place;
+  const placeLines = [];
+  if(s.postal) placeLines.push("〒" + s.postal);
+  placeLines.push(s.adr || s.place);
+  if(s.busStop) placeLines.push("バス停: " + s.busStop.name + (s.busStop.route ? "（" + s.busStop.route + "）" : ""));
+  const facs = Array.isArray(s.facility) ? s.facility : (s.facility ? [s.facility] : []);
+  for(const f of facs) placeLines.push("施設: " + f.name + (f.kind ? "（" + f.kind + "）" : ""));
+  document.getElementById("cardPlace").textContent = placeLines.join("\n");
+  document.getElementById("cardPlace").style.whiteSpace = "pre-line";
   document.getElementById("cardTheme").textContent = "メダルのモチーフ：" + s.theme;
   // 到着セリフ（dialogue.in・クエストの「出会い」の中核）
   const dlg = document.getElementById("cardDialogue");
@@ -489,9 +509,10 @@ function enterRange(s){
   document.getElementById("audioStatus").textContent = "音源は配信せず、リンクのみ（G2権利対応）";
   // 出典リンク（ジャパンサーチ経由・G2準拠: 音源ではなく資料参照）
   const refLink = document.getElementById("refLink");
-  const ref = s.knowledge && s.knowledge.reference;
-  if(ref && ref.url){
-    refLink.href = ref.url; refLink.textContent = "🔗 " + (ref.label || "出典資料");
+  const ref = (s.knowledge && s.knowledge.reference) || (s.listen && s.listen[0]) || null;
+  const refUrl = ref && (ref.url || ref.link) || "";
+  if(refUrl){
+    refLink.href = refUrl; refLink.textContent = "🔗 " + (ref.label || "出典資料（県アーカイブで聴く・読む）");
     refLink.style.display = "inline-block";
   } else { refLink.style.display = "none"; }
   document.getElementById("card").style.display = "block";
@@ -784,7 +805,10 @@ function vtRenderDetail(){
   const add = (tag, cls, text) => { const n = document.createElement(tag); if(cls) n.className = cls; n.textContent = text; el.appendChild(n); return n; };
   add("div", "vdKicker", "STOP " + (vtIndex + 1) + " / " + VT.spots.length + " ・ 和歌山県");
   add("h4", "", s.song);
-  add("div", "vdPlace", s.adr || s.place || "");
+  add("div", "vdPlace", (s.postal ? "〒" + s.postal + " " : "") + (s.adr || s.place || ""));
+  if(s.busStop) add("div", "vdPlace", "バス停: " + s.busStop.name + (s.busStop.route ? "（" + s.busStop.route + "）" : ""));
+  const facs = Array.isArray(s.facility) ? s.facility : (s.facility ? [s.facility] : []);
+  for(const f of facs) add("div", "vdPlace", "施設: " + f.name + (f.kind ? "（" + f.kind + "）" : ""));
   const sec = (title, text, cls) => { if(!text) return; const w = document.createElement("section"); const h = document.createElement("h5"); h.textContent = title; const p = document.createElement("p"); if(cls) p.className = cls; p.textContent = text; w.append(h, p); el.appendChild(w); };
   sec("土地を知る", st.land);
   sec("暮らしを知る", st.life);
@@ -891,6 +915,24 @@ async function loadVtour(){
   vtRenderList();
   vtRenderDetail();
   document.getElementById("vtStartBtn").addEventListener("click", () => { if(vtPlaying) vtPause(); else vtPlay(); });
+}
+const zipBtn = document.getElementById("zipBtn");
+if(zipBtn){
+  const lookup = async () => {
+    const out = document.getElementById("zipOut");
+    const zip = (document.getElementById("zipInput").value || "").replace(/[^0-9]/g, "");
+    if(!/^[0-9]{7}$/.test(zip)){ out.textContent = "郵便番号は7桁の数字で入力してください（例: 6490155）"; return; }
+    out.textContent = "検索中…";
+    try{
+      const res = await fetch("/api/geo?zip=" + zip);
+      const j = await res.json();
+      if(!res.ok || j.error){ out.textContent = j.error || ("HTTP " + res.status); return; }
+      const coord = (j.lat != null && j.lng != null) ? "緯度 " + Number(j.lat).toFixed(5) + " ／ 経度 " + Number(j.lng).toFixed(5) : "座標は取得できませんでした";
+      out.textContent = "〒" + j.zip + " " + j.fullAddress + "\n" + coord + "\n出典: " + ((j.sources && j.sources.address) || "") + " / " + ((j.sources && j.sources.coordinates) || "");
+    }catch(e){ out.textContent = "取得に失敗しました（通信環境を確認してください）"; }
+  };
+  zipBtn.addEventListener("click", lookup);
+  document.getElementById("zipInput").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); lookup(); } });
 }
 renderMedals();
 loadSpots();

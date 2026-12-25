@@ -217,6 +217,59 @@ export default {
       }
       return Response.json({error: 'Overpass unavailable', status: lastErr}, {status: 502});
     }
+    // 公開API（一般観光客・小学生親子向け）: 郵便番号 → フル住所・緯度経度をJSONで返す
+    // 住所: zipcloud（日本郵便データ）／座標: OpenStreetMap Nominatim、失敗時は国土地理院 住所検索
+    if (url.pathname === '/api/geo' && request.method === 'GET') {
+      const publicCors = {'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=86400'};
+      const rawZip = (url.searchParams.get('zip') || '').replace(/[^0-9]/g, '');
+      if (!/^[0-9]{7}$/.test(rawZip)) return Response.json({error: 'zip must be 7 digits', example: '/api/geo?zip=6490155'}, {status: 400, headers: publicCors});
+      let addr = null;
+      try {
+        const r = await fetch('https://zipcloud.ibsnet.co.jp/api/search?zipcode=' + rawZip, {signal: AbortSignal.timeout(8000)});
+        const j = await r.json();
+        addr = (j.results || [])[0] || null;
+      } catch { /* 住所API失敗 */ }
+      if (!addr) return Response.json({error: 'postal code not found', zip: rawZip}, {status: 404, headers: publicCors});
+      const fullAddress = (addr.address1 || '') + (addr.address2 || '') + (addr.address3 || '');
+      let lat = null, lng = null, geoSrc = null;
+      try {
+        const q = new URLSearchParams({q: fullAddress, format: 'json', limit: '1', countrycodes: 'jp'});
+        const r = await fetch('https://nominatim.openstreetmap.org/search?' + q, {
+          headers: {'User-Agent': 'minyo-quest-api/1.0 (https://github.com/bonsai/minyo-radar)'},
+          signal: AbortSignal.timeout(9000)
+        });
+        const j = await r.json();
+        if (Array.isArray(j) && j[0]) { lat = Number(j[0].lat); lng = Number(j[0].lon); geoSrc = 'OpenStreetMap Nominatim'; }
+      } catch { /* Nominatim失敗 */ }
+      if (lat === null || lng === null) {
+        try {
+          const r = await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q=' + encodeURIComponent(fullAddress), {signal: AbortSignal.timeout(9000)});
+          const j = await r.json();
+          if (Array.isArray(j) && j[0]?.geometry?.coordinates) { lng = j[0].geometry.coordinates[0]; lat = j[0].geometry.coordinates[1]; geoSrc = '国土地理院 住所検索'; }
+        } catch { /* GSI失敗 */ }
+      }
+      return Response.json({
+        zip: rawZip,
+        prefecture: addr.address1 || '',
+        city: addr.address2 || '',
+        town: addr.address3 || '',
+        fullAddress,
+        lat, lng,
+        sources: {address: 'zipcloud（日本郵便データ）', coordinates: geoSrc || 'unavailable'}
+      }, {headers: publicCors});
+    }
+    // 公開API: 和歌山県御当地ソング7曲（郵便番号・住所・バス停・施設・公式リンク付き）
+    if (url.pathname === '/api/spots' && request.method === 'GET') {
+      const publicCors = {'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=3600'};
+      try {
+        const asset = await env.ASSETS.fetch(new Request(new URL('/data/quest7-wakayama7.json', url).toString()));
+        if (!asset.ok) return Response.json({error: 'spots unavailable'}, {status: 502, headers: publicCors});
+        const j = await asset.json();
+        return Response.json({prefecture: '和歌山県', count: (j.spots || []).length, spots: j.spots || []}, {headers: publicCors});
+      } catch (e) {
+        return Response.json({error: 'spots unavailable'}, {status: 502, headers: publicCors});
+      }
+    }
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', {status: 405, headers: corsHeaders(request)});
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
