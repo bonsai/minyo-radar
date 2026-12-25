@@ -113,6 +113,7 @@
                     メダル(歌テーマ)      (README 4作用)      openMinyo hub/registry
                     7つ=県バッジ           たどり着く(ナビ)     zenkoku-seiha(曲/動き)
                     ウタ配達(feat)         記録する(UGC/ボーン) min-yoh-abc / sugoroku
+                                                              （sugoroku はLAND内蔵・提出表には出さない）
                     ※4km以上レッグ        復活する(3Dアバター) 自治体・祭り・観光
                     ※同時提示最大3        流通する(データ)     kaidou-minyou(データ正本)
                           \                   ｜                   /
