@@ -22,9 +22,9 @@
 
 UI について：民謡レーダーのメインはレーダー表示のアプリとする（2026-12-03 本人確定）。
 
-## kaidou-minyou からの分離（2026-12-01）
+## データ正本の統合（2026-12-25）
 
-もとは bonsai/kaidou-minyou に同居していましたが、役割を分けて管理するため分離しました。
+スポット・街道データの正本は `bonsai/minyo-navi` に完全統合しました（旧街道民謡 repo は廃止）。
 
 - **この repo（minyo-radar）**：レーダーアプリ本体（`src/pwa/`：`app.html`/`index.html`/`scouter.html`/`cm.html`/`demo.html`/`pinpoint.html`＋`css/`）、PWA（`manifest.webmanifest`/`sw.js`）、APK化（`src/pwa/android`、GitHub Actions）、UX/UI設計（`docs/`）、データ（`src/pwa/data/`）
 - **スカウター（音のみナビ）（src/pwa/scouter.html）**：全36スポットをレーダー＋近い順リストで表示し、「音のみナビ」（距離でピング間隔・音程が変わり、方角をステレオパンで示す）モードを持つ。もとは bonsai/kaidou-minyou 側のモックとして作られたものを 2026-12-03 に移植した。スポットデータは `src/pwa/data/scouter-nearby.json`（36件＋近隣リスト：直線50km以内・近い順・最大5件）から読み込み、取得失敗時のみ最小フォールバックで動く。`app.html` のボトムタブ「スカウター」はこのページを iframe（`scouter.html?embed=1`）で埋め込み、初回表示時に遅延読み込みする。`app.html?data=scouter-nearby` で同じ36件をレーダー本体にも表示できる。
@@ -35,14 +35,14 @@ UI について：民謡レーダーのメインはレーダー表示のアプ�
 
 混同を避けるため、呼称を次のとおり使い分ける。
 
-- **街道民謡（bonsai/kaidou-minyou）**＝場所・スポットデータのプロジェクト（データの正本）
+- **ボイスナビ（bonsai/minyo-navi）**＝場所・スポットデータの正本＋対話・音声ナビ（旧街道民謡を完全統合）
 - **4ツール統合（和歌山版）**: ①レーダー（`src/pwa/app.html`＋quest7和歌山版）②マップ（field-walk index＋`minyo-map`）③ナビ（`bonsai/minyo-navi`）④XR（`src/pwa/field-recorder-xr.html`）
 - **民謡レーダー（bonsai/minyo-radar）**＝レーダーアプリ本体（公式）。メインはレーダー表示のアプリ（`src/pwa/app.html`、ルート`app.html`は互換リダイレクト）。
 - **スカウター（音のみナビ）**＝minyo-radar 内のページ（src/pwa/scouter.html）。本体ロジックは混ぜず、`app.html` からはタブ内 iframe と `data/scouter-nearby.json` の共有だけでつなぐ。
 
 ## 疎結合の契約
 
-- スポットデータは複製しません。この repo のアプリは、kaidou-minyou の `data/*.json`（GitHub Pages 公開URL）を参照します。
+- スポットデータは複製しません。この repo のアプリは、minyo-navi の `data/*.json`（GitHub Pages 公開URL）を参照します。
 - 連携の登録簿と共有契約の正本は、全体のハブである bonsai/openMinyo の `docs/registry/repo-map.json` です（2026-12-01 に bonsai/neo-minyo-land から移転）。街道民謡・民謡レーダー・全国制覇・サイケ民謡などはすべてオープン民謡の配下です。
 - 都道府県キーは JIS 都道府県コード、相互参照は `<repo名>:<IDまたはパス>` 形式です。
 
