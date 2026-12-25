@@ -1,0 +1,160 @@
+{
+ "type": "FeatureCollection",
+ "name": "minyou-quest-7",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.6,
+     34.56
+    ]
+   },
+   "properties": {
+    "id": "osaka-kawachi-ondo",
+    "title": "河内音頭",
+    "song": "河内音頭",
+    "place": "大阪府羽曳野市・藤井寺市周辺",
+    "category": "盆踊り唄",
+    "note": "古墳のあるほうに、盆踊りの音が聞こえる。",
+    "source": "要調査：大阪府文化財・羽曳野市・藤井寺市",
+    "coord_accuracy": "area",
+    "quest": true,
+    "dialog": "ここで生まれた歌なんだ。出会った人に話を聞いて、地図に置き手紙を残そう。"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     130.69,
+     32.8
+    ]
+   },
+   "properties": {
+    "id": "kumamoto-otemoyan",
+    "title": "おてもやん",
+    "song": "おてもやん",
+    "place": "熊本県熊本市周辺",
+    "category": "盆踊り唄",
+    "note": "熊本のほうから、掛け声が聞こえる。",
+    "source": "要調査：熊本市・山鹿市・熊本県文化財",
+    "coord_accuracy": "area",
+    "quest": true,
+    "dialog": "ここで生まれた歌なんだ。出会った人に話を聞いて、地図に置き手紙を残そう。"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     133.25,
+     35.43
+    ]
+   },
+   "properties": {
+    "id": "shimane-yasugi-bushi",
+    "title": "安来節",
+    "song": "安来節",
+    "place": "島根県安来市",
+    "category": "盆踊り唄",
+    "note": "出雲の地に、踊りのリズムが響く。",
+    "source": "要調査：安来市・安来節保存会",
+    "coord_accuracy": "area",
+    "quest": true,
+    "dialog": "ここで生まれた歌なんだ。出会った人に話を聞いて、地図に置き手紙を残そう。"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     136.26,
+     35.27
+    ]
+   },
+   "properties": {
+    "id": "shiga-goshu-ondo",
+    "title": "江州音頭",
+    "song": "江州音頭",
+    "place": "滋賀県彦根市・東近江市周辺",
+    "category": "盆踊り唄",
+    "note": "琵琶湖のほとりから、輪踊りの音が聞こえる。",
+    "source": "要調査：滋賀県・彦根市・東近江市",
+    "coord_accuracy": "area",
+    "quest": true,
+    "dialog": "ここで生まれた歌なんだ。出会った人に話を聞いて、地図に置き手紙を残そう。"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.17,
+     34.13
+    ]
+   },
+   "properties": {
+    "id": "wakayama-okubo-jitsuki",
+    "title": "大窪の地搗唄",
+    "song": "大窪の地搗唄",
+    "place": "和歌山県海南市下津町大窪",
+    "category": "労働歌",
+    "note": "ドン、ドンと。地面を固める唄じゃ。土に残る。",
+    "source": "minyou-quest-7songs-20261225",
+    "coord_accuracy": "area",
+    "quest": true,
+    "dialog": "ここで生まれた歌なんだ。出会った人に話を聞いて、地図に置き手紙を残そう。"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     138.383,
+     34.977
+    ]
+   },
+   "properties": {
+    "id": "shizuoka-chakkiri-bushi",
+    "title": "ちゃっきり節",
+    "song": "ちゃっきり節",
+    "place": "静岡県静岡市周辺",
+    "category": "民謡",
+    "note": "ちゃっきり、ちゃっきり。昭和のはじめの速度じゃ。",
+    "source": "minyou-quest-7songs-20261225",
+    "coord_accuracy": "area",
+    "quest": true,
+    "dialog": "ここで生まれた歌なんだ。出会った人に話を聞いて、地図に置き手紙を残そう。"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     138.31,
+     38.04
+    ]
+   },
+   "properties": {
+    "id": "niigata-sado-okesa",
+    "title": "佐渡おけさ",
+    "song": "佐渡おけさ",
+    "place": "新潟県佐渡市（相川周辺）",
+    "category": "民謡",
+    "note": "海を渡った先に、ハンヤ節の気配。おけさは島を巡る。",
+    "source": "minyou-quest-7songs-20261225",
+    "coord_accuracy": "area",
+    "quest": true,
+    "dialog": "ここで生まれた歌なんだ。出会った人に話を聞いて、地図に置き手紙を残そう。"
+   }
+  }
+ ]
+}
