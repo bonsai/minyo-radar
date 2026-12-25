@@ -9,11 +9,13 @@
 
 | ツール | ファイル | 役割 | データ依存 |
 |---|---|---|---|
-| **レーダー** | `src/pwa/app.html`（本体）／`src/pwa/scouter.html`（音のみ）／`src/cloudflare/field-walk/public/quest7.html`（ミンヨウクエスト和歌山版） | 8里圏の気配・近傍フォーカスで発見。歩く体験（quest7: 7曲・ヴァーチャルツアー・置き手紙・sim-gps・ムービー） | spot JSON（`quest7-wakayama7.json` を正本、`wakayama-gochi-7.geojson`） |
-| **マップ** | `src/cloudflare/field-walk/public/index.html`（GSIオープン地図）＋ `bonsai/minyo-map`（レイヤー配信） | 石碑・公開地図レイヤー。`wakayama-gochi-7`（7曲＋情報源地点）を既定表示 | レイヤーGeoJSON（`minyo-db`）・GSIタイル |
-| **ボイスナビ** | `bonsai/minyo-navi`（本repo `src/pwa/navi.html` から派生・2026-12-25） | 声で聴く対話ナビ。7道具（レーダー/地図/カメラ/音声/ナビ=対話/XR/コンパス） | Worker `/letters` `/notes` `/sessions` `/spots` |
-| **XR** | `src/pwa/field-recorder-xr.html`（現地記録） | 現地での写真・映像・音声・ノート記録（実地検証ログ） | 端末ローカル（GPS・写真・動画・ノート） |
+| **レーダー** | **スカウター基準**: `src/pwa/scouter.html`（音・距離・方角）を基準に `src/pwa/app.html`／`minyo-quest` の quest7 へ展開 | 聞こえる・近づく・方角で誘導。quest7は和歌山 近代ミンヨウ版（既定・7曲）／現代御当地ソング版（50曲）／全国版（デモ） | spot JSON（`quest7-wakayama7.json` 等） |
+| **マップ** | **フィールドテストのときの採用**: `src/cloudflare/field-walk/public/index.html`＋`field-map.js`＋`bonsai/minyo-map` | 国土地理院タイル・河川・現地案内（フィールドテストで採用した地図）。`wakayama-kindai-minyo-7`／`wakayama-gendai-gochi-50` レイヤー＋情報源地点 | レイヤーGeoJSON（`minyo-db`）・GSIタイル |
+| **ボイスナビ** | `bonsai/minyo-navi`（本repo `src/pwa/navi.html` から派生・2026-12-25） | **狸のきざなセリフで誘導**（plugin-dialog）。声で聴く対話ナビ＋現地記録＋置き手紙 | Worker `/letters` `/notes` `/sessions` `/spots` |
+| **XR** | `src/pwa/field-recorder-xr.html`（現地記録） | **カメラで地点を認識**させる現地XR。写真・映像・音声・ノートを実地検証ログとして残す | 端末ローカル（カメラ・GPS・写真・動画・ノート） |
 
+- **4点の合わせ技**: レーダー（スカウター基準で気配）→ マップ（フィールドテスト採用の地図）→ ボイスナビ（狸のきざなセリフで誘導）→ XR（カメラで地点認識）。同じデータ・出典で照合する。
+- **5個目: ストーリーオンボーディング（予告）** — 小説風の文章とコマンド選択で物語を進める導入体験。4ツールを使う動機づけとしてクエストの入口に置く。
 - スゴロク（`src/pwa/sugoroku/`→`dist-sugoroku/`）・旧`demo.html`・`pinpoint.html`は4ツールの外側にある参考・内部実装として維持（提出の主役にしない）。
 - クエストは `?`（和歌山版7曲・既定）と `?data=quest7`（全国版デモ）の2バージョン。和歌山版のみヴァーチャルツアー対応。
 
