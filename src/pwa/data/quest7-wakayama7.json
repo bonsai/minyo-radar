@@ -41,7 +41,13 @@
     "source": "OpenStreetMap"
    },
    "cat": "労働歌",
-   "tags": ["馬子唄", "追分", "高野山", "和歌山", "ミンヨウクエスト7"],
+   "tags": [
+    "馬子唄",
+    "追分",
+    "高野山",
+    "和歌山",
+    "ミンヨウクエスト7"
+   ],
    "audioUrl": "",
    "theme": "高野山参詣の馬子唄",
    "hint": "山の上から、鈴と尺八の音が聞こえる",
@@ -75,6 +81,13 @@
     "life": "昔は馬の背に乗って参拝する人もいた。馬子が客を待ち、山道を越えた。",
     "source": "和歌山県文化情報アーカイブ／minyou-quest-7songs-20261225",
     "memory": "高野山は古くから真言密教の中心地。馬の背に乗って参拝した人々の唄じゃ。"
+   },
+   "reportCard": {
+    "municipality": "高野町",
+    "department": "教育委員会社会教育係",
+    "hearing_status": "未送信",
+    "source_url": "https://www.town.koya.wakayama.jp/town/section/582.html",
+    "source": "民謡通信簿 minyo-report-card-db/report-card.jsonl"
    }
   },
   {
@@ -102,11 +115,29 @@
     "source": "岩出市公式（令和8年4月1日改正）"
    },
    "facility": [
-    {"name": "根来寺", "kind": "寺院・文化財", "lat": 34.287223, "lng": 135.316579, "source": "OpenStreetMap"},
-    {"name": "岩出市民俗資料館", "kind": "資料館", "lat": 34.285814, "lng": 135.317764, "source": "OpenStreetMap"}
+    {
+     "name": "根来寺",
+     "kind": "寺院・文化財",
+     "lat": 34.287223,
+     "lng": 135.316579,
+     "source": "OpenStreetMap"
+    },
+    {
+     "name": "岩出市民俗資料館",
+     "kind": "資料館",
+     "lat": 34.285814,
+     "lng": 135.317764,
+     "source": "OpenStreetMap"
+    }
    ],
    "cat": "子守唄",
-   "tags": ["子守唄", "根来寺", "紀の川", "和歌山", "ミンヨウクエスト7"],
+   "tags": [
+    "子守唄",
+    "根来寺",
+    "紀の川",
+    "和歌山",
+    "ミンヨウクエスト7"
+   ],
    "audioUrl": "",
    "theme": "根来寺の子守唄",
    "hint": "根来寺の鐘の音が、一里先まで聞こえる",
@@ -140,6 +171,13 @@
     "life": "根来の坊さん・行者の文化、紀の川を越えて根来へ通う暮らし。",
     "source": "和歌山県文化情報アーカイブ／minyou-quest-7songs-20261225",
     "memory": "ねんねん根来の よう鳴る鐘は 一里聞えて 二里ひびく。根来寺を中心に広まった子守唄じゃ。"
+   },
+   "reportCard": {
+    "municipality": "岩出市",
+    "department": "教育委員会生涯学習課文化財係",
+    "hearing_status": "未送信",
+    "source_url": "https://www.city.iwade.lg.jp/soshiki/20/",
+    "source": "民謡通信簿 minyo-report-card-db/report-card.jsonl"
    }
   },
   {
@@ -177,7 +215,13 @@
     "source": "NAVITIME POI 00576296"
    },
    "cat": "労働歌",
-   "tags": ["地搗唄", "労働歌", "大窪", "和歌山", "ミンヨウクエスト7"],
+   "tags": [
+    "地搗唄",
+    "労働歌",
+    "大窪",
+    "和歌山",
+    "ミンヨウクエスト7"
+   ],
    "audioUrl": "",
    "theme": "大窪の地搗き",
    "hint": "風の強い山の上から、地搗きの音が聞こえる",
@@ -218,6 +262,13 @@
     "life": "風が強く、家を建てる時には地搗が特に念入りに行われた。",
     "source": "和歌山県文化情報アーカイブ／minyou-quest-7songs-20261225",
     "memory": "ドン、ドンと。地面を固める唄じゃ。土に残る。"
+   },
+   "reportCard": {
+    "municipality": "海南市",
+    "department": "教育委員会生涯学習課文化振興班",
+    "hearing_status": "未送信",
+    "source_url": "https://www.city.kainan.lg.jp/kakubusho/kyoikuiinkai/shogaigakusyuka/index.html",
+    "source": "民謡通信簿 minyo-report-card-db/report-card.jsonl"
    }
   },
   {
@@ -254,7 +305,14 @@
     "source": "OpenStreetMap / JR西日本（現住所）"
    },
    "cat": "民謡",
-   "tags": ["甚句", "安珍清姫", "日高川", "御坊", "和歌山", "ミンヨウクエスト7"],
+   "tags": [
+    "甚句",
+    "安珍清姫",
+    "日高川",
+    "御坊",
+    "和歌山",
+    "ミンヨウクエスト7"
+   ],
    "audioUrl": "",
    "theme": "日高川甚句",
    "hint": "日高川のほうから、三味線と騒ぎ唄が聞こえる",
@@ -288,6 +346,13 @@
     "life": "江戸時代から御坊の花街を中心として唄われてきた。",
     "source": "和歌山県文化情報アーカイブ／minyou-quest-7songs-20261225",
     "memory": "安珍・清姫の恋物語を唄う、御坊の花街の騒ぎ唄じゃ。"
+   },
+   "reportCard": {
+    "municipality": "御坊市",
+    "department": "教育委員会教育課",
+    "hearing_status": "未送信",
+    "source_url": "https://www.city.gobo.lg.jp/sosiki/kyoikuiin/kyoiku/tanto/bunnkazai/museum/kinen/1383706830674.html",
+    "source": "民謡通信簿 minyo-report-card-db/report-card.jsonl"
    }
   },
   {
@@ -324,7 +389,14 @@
     "source": "OpenStreetMap / JR西日本（現住所）"
    },
    "cat": "祭り・芸能",
-   "tags": ["子踊り", "千本桜", "農村歌舞伎", "みなべ町", "和歌山", "ミンヨウクエスト7"],
+   "tags": [
+    "子踊り",
+    "千本桜",
+    "農村歌舞伎",
+    "みなべ町",
+    "和歌山",
+    "ミンヨウクエスト7"
+   ],
    "audioUrl": "",
    "theme": "岩代の子踊り",
    "hint": "山あいの集落から、子どもが踊る音がする",
@@ -358,6 +430,13 @@
     "life": "昭和52年(1977)に県無形民俗文化財に指定。",
     "source": "和歌山県文化情報アーカイブ／minyou-quest-7songs-20261225",
     "memory": "農村歌舞伎の影響を受けた子どもの踊り。昭和52年に県無形民俗文化財に指定された。"
+   },
+   "reportCard": {
+    "municipality": "みなべ町",
+    "department": "教育委員会教育学習課",
+    "hearing_status": "未送信",
+    "source_url": "https://www.town.minabe.lg.jp/kosodate/08/2013092000016.html",
+    "source": "民謡通信簿 minyo-report-card-db/report-card.jsonl"
    }
   },
   {
@@ -394,7 +473,13 @@
     "source": "OpenStreetMap"
    },
    "cat": "祭り・芸能",
-   "tags": ["鯨踊り", "古式捕鯨", "太地", "和歌山", "ミンヨウクエスト7"],
+   "tags": [
+    "鯨踊り",
+    "古式捕鯨",
+    "太地",
+    "和歌山",
+    "ミンヨウクエスト7"
+   ],
    "audioUrl": "",
    "theme": "太地の鯨踊り",
    "hint": "海から、太鼓と掛け声が聞こえる",
@@ -428,6 +513,13 @@
     "life": "網方・梶取り・お背美など、捕鯨の仕事と習俗を唄う。",
     "source": "和歌山県文化情報アーカイブ／minyou-quest-7songs-20261225",
     "memory": "古式捕鯨の発祥地・太地。鯨を捕る人々の唄と踊りじゃ。"
+   },
+   "reportCard": {
+    "municipality": "太地町",
+    "department": "教育委員会社会教育係",
+    "hearing_status": "未送信",
+    "source_url": "https://www.town.taiji.wakayama.jp/tyousei/taiji-town/yakuba.html",
+    "source": "民謡通信簿 minyo-report-card-db/report-card.jsonl"
    }
   },
   {
@@ -464,7 +556,14 @@
     "source": "OpenStreetMap"
    },
    "cat": "民謡",
-   "tags": ["串本節", "お座敷唄", "大島", "串本", "和歌山", "ミンヨウクエスト7"],
+   "tags": [
+    "串本節",
+    "お座敷唄",
+    "大島",
+    "串本",
+    "和歌山",
+    "ミンヨウクエスト7"
+   ],
    "audioUrl": "",
    "theme": "串本節",
    "hint": "潮の向こう、大島のほうから三味線が聞こえる",
@@ -498,6 +597,13 @@
     "life": "幕末頃門付芸人・獅子舞が伝えたとも言われる。",
     "source": "和歌山県文化情報アーカイブ／minyou-quest-7songs-20261225",
     "memory": "和歌山民謡の中心曲・串本節。三味線に合わせたお座敷唄じゃ。"
+   },
+   "reportCard": {
+    "municipality": "串本町",
+    "department": "教育委員会教育課",
+    "hearing_status": "未送信",
+    "source_url": "https://www.town.kushimoto.wakayama.jp/gyosei/website/contact.html",
+    "source": "民謡通信簿 minyo-report-card-db/report-card.jsonl"
    }
   }
  ]

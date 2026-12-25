@@ -1,0 +1,15 @@
+{
+  "name": "minyo-radar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "民謡レーダー PWA — static-first, Vite for local dev/preview only",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "verify": "node scripts/verify-static.js"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5"
+  }
+}
