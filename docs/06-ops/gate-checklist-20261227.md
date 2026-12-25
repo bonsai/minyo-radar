@@ -27,7 +27,8 @@
 | 同上 `/` | 既存 field-walk index.html（G5検証ログ・無傷） | 200 |
 | minyo-map `layers/registry.json` | 新レイヤー `wakayama-gochi-7`（和歌山県御当地ソング7曲＋情報源地点・既定表示） | raw 200 |
 
-- ミンヨウをあつめるクエスト ― 4ツール照合: レーダー（quest7／app.html／スカウター音のみ）・マップ（field-walk index＋`wakayama-gochi-7` レイヤー）・ボイスナビ（`bonsai/minyo-navi`）・XR（`field-recorder-xr.html`）。曲名・読み・郵便番号・住所・座標・バス停・資料館・情報源地点・置き手紙を照合し、出典は共通。公開APIは `/api/spots`・`/api/geo`・`/letters`
+- ミンヨウクエストの正本repo: `bonsai/minyo-quest`（`public/quest7.html`・`public/data/*.json`・Cloudflare Workers `src/worker.js`＋`wrangler.toml`＝`minyo-quest-wakayama`）／投稿用のURLは `https://minyo-quest-wakayama.vonsai-apps.workers.dev/quest7`
+- ミンヨウをあつめるクエスト ― 4ツール照合: レーダー（minyo-quest quest7／app.html／スカウター音のみ）・マップ（field-walk index＋`wakayama-gochi-7` レイヤー）・ボイスナビ（`bonsai/minyo-navi`）・XR（`field-recorder-xr.html`）。曲名・読み・郵便番号・住所・座標・バス停・資料館・情報源地点・置き手紙を照合し、出典は共通。公開APIは `/api/spots`・`/api/geo`・`/letters`
 - 置き手紙は「地図空間で読む感じる情報」: その場所の近く（半径500m以内）に来た人だけが読める。現地がベターだが、sim-gps（仮想GPS・自動操作のみ・10倍速＝徒歩の10倍）で仮想移動も可能。投稿・閲覧とも lat/lng 必須でサーバ側判定
 - 対話セリフ正本: `minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md`（far/mid/near/in）
 - 出典リンク: ジャパンサーチ（国立国会図書館）API・NDLラボ チュートリアル https://lab.ndl.go.jp/data_set/tutorial/app_tutorial/ 準拠。音源配信なし（G2）
