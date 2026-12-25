@@ -2,7 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const token = new URLSearchParams(location.hash.slice(1)).get('token');
-  const target = {id:'wakayama-okubo-jitsuki', lat:34.13, lng:135.17};
+  const target = {id:'wakayama-okubo-jitsuki', lat:34.112987, lng:135.207681};
   const questions = ['自分から音を再生した','もう一度タップした','歌の背景に興味を持った','誰かに話したくなった','踊ってみたいと思った'];
   // VON-70: 端末の永続保存を使わない。sessionはメモリのみ・Cloudflare R2にJSONで逐次送信する。
   // ナビのデータ掛け合わせ（太陽×歩行）から参照できるよう、セッション参照だけ公開する

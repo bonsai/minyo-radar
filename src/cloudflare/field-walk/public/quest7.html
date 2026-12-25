@@ -27,6 +27,56 @@
 #dialogueBox .dg-tier.in{ background:var(--green-soft); color:#052e16; }
 #cardDialogue{ font-size:15px; line-height:1.6; margin:8px 0; padding:10px 12px;
   background:var(--bg-grouped); border-left:3px solid var(--amber); border-radius:6px; }
+/* テストモード（仮想位置・実GPSではない）: ヘッダーに明示バッジ＋操作バー */
+#testBadge{ display:none; margin-top:8px; font-size:12px; font-weight:700; color:#052e16; background:var(--amber); border-radius:999px; padding:4px 12px; width:fit-content; }
+body.testmode #testBadge{ display:inline-block; }
+body.testmode #simBadge{ display:none; }
+#testModeBtn{ margin-top:8px; padding:6px 12px; font-size:12px; font-weight:600; border-radius:999px; background:var(--bg-grouped); color:var(--label); border:.5px solid var(--separator); display:block; }
+body.testmode #testModeBtn{ background:var(--amber); color:#052e16; border-color:transparent; }
+#testBar{ display:none; margin-top:10px; padding:8px 10px; background:var(--bg-grouped); border:.5px solid var(--separator); border-radius:12px; gap:8px; align-items:center; flex-wrap:wrap; }
+body.testmode #testBar{ display:flex; }
+#testBar button{ margin:0; padding:8px 12px; font-size:13px; }
+#testBar .tbNote{ width:100%; font-size:11px; color:var(--label-2); line-height:1.5; }
+/* ヴァーチャルツアー（現地に行けなくても学べる） */
+#vtour{ margin:14px auto 0; max-width:560px; padding:14px; background:var(--card); border:1px solid var(--separator); border-radius:16px; }
+#vtour .vtKicker{ font-size:10px; letter-spacing:.12em; color:var(--label-2); font-weight:700; }
+#vtour h3{ margin:2px 0 2px; font-size:18px; }
+#vtour .vtSub{ font-size:12px; color:var(--label-2); }
+#vtour .vtHead{ display:flex; gap:10px; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; }
+#vtour .vtBtns{ display:flex; gap:8px; flex-wrap:wrap; }
+#vtour .vtBtns button{ margin:0; padding:8px 12px; font-size:13px; }
+#vtStage{ position:relative; margin:12px auto 0; max-width:360px; width:100%; }
+#vtMap{ display:block; width:100%; height:auto; background:var(--bg-grouped); border-radius:12px; }
+#vtMap .vtLand{ fill:rgba(125,255,158,.16); stroke:rgba(125,255,158,.55); stroke-width:1; }
+#vtMap #vtRoute{ fill:none; stroke:rgba(255,255,255,.35); stroke-width:1.6; stroke-dasharray:4 4; }
+#vtMap .vtStop{ cursor:pointer; outline:none; }
+#vtMap .vtStop .vtHit{ fill:transparent; }
+#vtMap .vtStop .vtDot{ fill:var(--card); stroke:var(--accent); stroke-width:2; }
+#vtMap .vtStop.active .vtDot{ fill:var(--accent); stroke:#fff; }
+#vtMap .vtStop.seen .vtDot{ fill:var(--accent); }
+#vtMap .vtStop text{ font-size:9.5px; fill:var(--label); paint-order:stroke; stroke:var(--card); stroke-width:2px; }
+#vtMap .vtStop .vtNum{ font-size:8px; font-weight:700; fill:#052e16; stroke:none; text-anchor:middle; dominant-baseline:central; }
+#vtWalker .vtWalkHalo{ fill:var(--amber); opacity:.35; }
+#vtWalker .vtWalkDot{ fill:var(--amber); stroke:#fff; stroke-width:1.5; }
+#vtOverlay{ position:absolute; top:8px; left:8px; display:flex; gap:6px; font-size:10px; font-weight:700; color:var(--label-2); pointer-events:none; }
+#vtList{ list-style:none; padding:0; margin:12px 0 0; display:grid; gap:6px; }
+#vtList li button{ width:100%; text-align:left; display:flex; gap:10px; align-items:baseline; padding:9px 10px; border-radius:10px; background:var(--bg-grouped); color:var(--label); border:.5px solid var(--separator); font-size:13px; cursor:pointer; }
+#vtList li button .vtNo{ font-size:11px; color:var(--label-2); font-weight:700; min-width:18px; }
+#vtList li button .vtSong{ font-weight:700; }
+#vtList li button .vtPlace{ font-size:11px; color:var(--label-2); margin-left:auto; text-align:right; }
+#vtList li.active button{ border-color:var(--accent); }
+#vtDetail{ margin-top:12px; padding:12px; border-radius:12px; background:var(--bg-grouped); border:.5px solid var(--separator); font-size:13px; line-height:1.65; }
+#vtDetail h4{ margin:2px 0 2px; font-size:17px; }
+#vtDetail .vdPlace{ font-size:12px; color:var(--label-2); }
+#vtDetail .vdKicker{ font-size:10px; font-weight:700; letter-spacing:.1em; color:var(--accent); }
+#vtDetail section{ margin-top:10px; }
+#vtDetail h5{ margin:0 0 2px; font-size:11px; color:var(--label-2); letter-spacing:.06em; }
+#vtDetail p{ margin:0; }
+#vtDetail .vdLyrics{ white-space:pre-line; font-family:serif; font-size:14px; background:rgba(0,0,0,.18); border-radius:8px; padding:8px 10px; }
+#vtDetail .vdListen{ list-style:none; padding:0; margin:0; display:grid; gap:6px; }
+#vtDetail .vdListen a{ display:block; padding:8px 10px; border-radius:10px; border:1px solid var(--accent); color:var(--accent); text-decoration:none; font-weight:600; font-size:13px; }
+#vtDetail .vdListen small{ display:block; color:var(--label-2); font-weight:400; font-size:11px; }
+#vtDetail .vdNote{ margin-top:8px; font-size:11px; color:var(--label-2); }
 </style>
 </head>
 <body>
@@ -34,6 +84,14 @@
   <div class="pref" id="prefName">ミンヨウクエスト</div>
   <h1 id="pageTitle">ミンヨウクエスト</h1>
   <div id="simBadge">仮想位置でデモ中</div>
+  <div id="testBadge">🧪 テストモード（仮想位置・実GPSではありません）</div>
+  <button id="testModeBtn" type="button" aria-pressed="false">🧪 テストモード</button>
+  <!-- テストモード操作バー（body.testmode のみ表示・ヘッダー内なので到着カードに隠れない） -->
+  <div id="testBar" role="group" aria-label="テストモード操作">
+    <button type="button" id="testTourBtn" class="sub">▶ 自動ツアー</button>
+    <button type="button" id="testNextBtn" class="sub">次のスポットへ</button>
+    <span class="tbNote">仮想位置で未収得スポットを順に歩き、圏内でメダルを自動取得します。実GPS・現地検証の記録には使わない（記録は test_mode:true で区別）。</span>
+  </div>
 </header>
 
 <main>
@@ -67,6 +125,30 @@
       <div class="dg-line" id="dgLine">…</div>
       <div class="dg-sub" id="dgSub"></div>
     </div>
+    <!-- ヴァーチャルツアー（現地に行けなくても学べる）: 和歌山県の輪郭＋7曲の地点 -->
+    <section id="vtour" aria-label="ヴァーチャルツアー">
+      <div class="vtHead">
+        <div>
+          <div class="vtKicker">VIRTUAL TOUR ・ 現地に行けなくても学べる</div>
+          <h3 id="vtTitle">和歌山の民謡と民踊 7曲</h3>
+          <div class="vtSub" id="vtSub">ミンヨウのふるさとを歩いて訪ねる。土地を知り、暮らしを知り、県のアーカイブで聴く。</div>
+        </div>
+        <div class="vtBtns">
+          <button type="button" id="vtStartBtn">▶ バーチャルツアー開始</button>
+        </div>
+      </div>
+      <div id="vtStage">
+        <svg id="vtMap" viewBox="0 0 360 407" role="img" aria-label="和歌山県の地図と7曲の地点">
+          <path class="vtLand" d="M219 14L224 25L223 37L225 37L227 56L229 60L232 60L233 57L242 62L247 77L240 85L228 79L218 81L214 87L217 93L208 101L209 104L197 108L193 122L182 128L183 135L180 138L190 145L194 145L201 155L199 163L209 164L209 168L214 171L214 187L207 186L205 203L201 204L204 208L209 208L210 214L207 219L218 217L223 208L231 206L244 206L256 213L272 209L275 205L288 209L290 211L293 228L292 240L304 247L309 261L313 261L318 266L320 264L321 273L330 278L334 278L333 273L346 278L340 285L339 293L332 299L334 304L338 301L339 303L335 307L333 304L321 309L321 313L326 314L326 319L324 315L321 319L323 320L316 323L319 330L322 325L324 326L323 331L329 329L328 335L322 335L319 338L315 336L315 339L312 338L304 344L316 343L303 351L300 355L297 353L287 361L280 361L278 364L271 367L265 380L271 389L269 388L267 392L261 389L259 394L255 393L256 390L254 387L263 383L263 376L260 378L258 373L250 376L250 372L247 375L241 373L239 375L240 373L237 369L236 371L227 371L212 363L210 366L203 363L202 365L198 364L198 367L191 360L170 357L171 355L162 350L163 347L159 349L158 346L155 348L147 347L147 341L138 339L137 335L134 337L132 332L127 330L126 323L128 324L129 320L127 319L130 314L129 316L127 314L128 311L124 306L111 304L106 300L111 296L111 292L107 289L115 289L116 292L114 294L116 293L116 296L118 293L123 294L121 291L125 291L123 290L125 286L125 290L129 286L130 279L128 281L124 280L118 274L114 277L113 274L115 271L112 268L105 271L103 261L94 261L83 254L72 255L72 248L66 242L62 244L55 240L41 214L30 210L19 213L18 211L10 216L12 210L10 206L16 206L19 203L19 200L16 201L18 198L12 197L13 195L19 194L20 192L18 191L21 188L30 185L25 181L22 185L15 184L20 180L13 177L20 176L22 171L28 172L32 168L43 165L38 160L43 160L43 157L49 157L50 155L46 153L46 149L41 150L41 145L37 142L26 139L21 141L18 138L22 138L23 131L25 132L28 129L30 120L37 124L41 123L35 119L36 114L34 117L33 114L44 112L49 115L54 111L64 108L55 109L57 105L54 105L53 94L50 93L52 98L48 93L42 95L38 92L37 88L39 87L42 90L43 88L39 87L41 83L38 83L41 82L37 81L38 78L27 77L25 74L36 76L31 70L31 72L21 64L11 63L13 58L15 58L13 52L16 44L26 43L23 50L28 60L36 59L42 55L44 59L50 56L55 57L61 53L62 44L69 48L77 42L85 43L89 40L93 49L96 42L106 41L105 38L109 33L126 36L134 31L140 31L142 28L151 29L161 22L162 26L167 29L167 33L169 33L180 24L184 24L194 17L219 14ZM343 164L344 166L341 167L341 169L344 172L346 181L342 185L338 180L334 181L331 196L317 191L318 194L313 195L313 199L316 200L318 198L319 201L315 202L313 200L310 200L310 198L306 197L305 188L317 175L321 176L321 178L323 175L333 173L337 171L339 166L343 164ZM283 388L280 387L280 383L271 382L275 374L276 376L294 379L290 381L290 383L286 384L286 386L282 385L283 388ZM300 204L303 215L305 215L305 210L308 214L306 220L299 219L298 223L300 216L299 214L297 212L293 213L293 206L296 202L295 199L300 201L300 204Z"/>
+          <path id="vtRoute" d=""/>
+          <g id="vtStops"></g>
+          <g id="vtWalker"><circle class="vtWalkHalo" r="10"/><circle class="vtWalkDot" r="4.5"/></g>
+        </svg>
+        <div id="vtOverlay"><span>和歌山県</span><span>・ 7曲</span></div>
+      </div>
+      <ol id="vtList"></ol>
+      <div id="vtDetail" hidden></div>
+    </section>
   </section>
 
   <!-- タブ: コレクション -->
@@ -152,18 +234,21 @@
 
 <script>
 // ===== ミンヨウクエスト 7曲 demo（Worker配信・quest7.html）
-// データ: data/quest7.json（全国7曲） / data/quest7-wakayama.json（和歌山50件+大窪クエスト）
-// ?data=quest7 （既定・全国版） / ?data=quest7-wakayama （和歌山版）
+// データ: data/quest7-wakayama7.json（既定・和歌山7曲＋ヴァーチャルツアー） / data/quest7-wakayama.json（和歌山50件） / data/quest7.json（全国7曲）
+// ?data=quest7-wakayama7（既定） / ?data=quest7-wakayama / ?data=quest7
 // app.html の radar+card+medal 構成に 対話セリフ（far/mid/near/in）UI を追加。
 // 静的サイト: Worker API に依存しない（レーダー軽量化方針・setInterval 2本のみ）。
 const DATASETS = {
-  "": "data/quest7.json",
+  "": "data/quest7-wakayama7.json",
+  "quest7-wakayama7": "data/quest7-wakayama7.json",
   "quest7": "data/quest7.json",
   "quest7-wakayama": "data/quest7-wakayama.json"
 };
-const DATA_KEY = new URLSearchParams(location.search).get("data") || "";
+const INIT_QS = new URLSearchParams(location.search);
+const INIT_TEST = INIT_QS.get("test") === "1";
+const DATA_KEY = INIT_QS.get("data") || "";
 const SPOTS_PATH = DATASETS[DATA_KEY] || DATASETS[""];
-const IS_WAKAYAMA = SPOTS_PATH.endsWith("quest7-wakayama.json");
+const IS_WAKAYAMA = SPOTS_PATH.includes("quest7-wakayama");
 
 // セリフ正本（minyo-navi plugin-dialog.js QUEST_LINES と同一。face/name も踏襲）
 const QUEST_LINES = {
@@ -281,6 +366,7 @@ async function loadSpots(){
   buildJpsSelect();
   renderMedals();
   if(myPos) render();
+  if(INIT_TEST && !testTourTimer) startTestTour();
 }
 const SPOTS_URL_KEY = SPOTS_PATH;
 
@@ -382,7 +468,7 @@ function enterRange(s){
   inRangeSpot = s; document.body.classList.add("inrange");
   if(typeof switchTab === "function") switchTab("discover");
   document.getElementById("status").textContent = "圏内だよ。何かある";
-  if(navigator.vibrate) navigator.vibrate([120,60,120,60,240]);
+  if(navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate([120,60,120,60,240]);
   beep();
   FieldLog.logEvent("enter_range", { spotId: s.id, spotName: s.song, radius_m: s.radius_m, dist_m: Math.round((s._dist||0)*1000) }, true);
   document.getElementById("cardSong").textContent = s.song;
@@ -418,15 +504,19 @@ function exitRange(){
   document.getElementById("card").style.display = "none";
 }
 document.getElementById("cardClose").addEventListener("click", ()=>{ document.getElementById("card").style.display = "none"; });
+function collectMedal(s, auto = false){
+  if(!s) return;
+  const wasNew = !got.has(s.id);
+  got.add(s.id);
+  localStorage.setItem("minyo-medals", JSON.stringify([...got]));
+  FieldLog.logEvent("medal_get", { spotId: s.id, spotName: s.song, wasNew, auto, test_mode: testMode }, true);
+  if(navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(200);
+  render();
+}
 document.getElementById("medalBtn").addEventListener("click", ()=>{
   if(!inRangeSpot) return;
-  const wasNew = !got.has(inRangeSpot.id);
-  got.add(inRangeSpot.id);
-  localStorage.setItem("minyo-medals", JSON.stringify([...got]));
+  collectMedal(inRangeSpot, false);
   document.getElementById("medalBtn").textContent = "獲得済みのメダル";
-  FieldLog.logEvent("medal_get", { spotId: inRangeSpot.id, spotName: inRangeSpot.song, wasNew }, true);
-  if(navigator.vibrate) navigator.vibrate(200);
-  render();
 });
 let medalfFilter = "";
 function renderMedals(){
@@ -447,7 +537,7 @@ function renderMedals(){
     gotInPref >= total && total > 0 ? prefName + "のバッジ完成！ 曲を集めきった" : "収得 " + gotInPref + " / " + total + " ― そろうと" + prefName + "バッジ";
 }
 // デモ用の基準点。全国版は大窪付近、和歌山版は和歌山県庁付近から。
-const DEMO_HOME = IS_WAKAYAMA ? { lat: 34.2305, lng: 135.1708 } : { lat: 34.13, lng: 135.17 };
+const DEMO_HOME = IS_WAKAYAMA ? { lat: 34.2305, lng: 135.1708 } : { lat: 34.112987, lng: 135.207681 };
 let simMode = false;
 function enterDemoMode(reason){
   if(simMode) return;
@@ -465,15 +555,99 @@ function nearestSpot(){
   return best;
 }
 let simCycle = 0;
-document.getElementById("simBtn").addEventListener("click", ()=>{
+function jumpToNextSpot(){
   if(!myPos){ enterDemoMode("GPSなしデモ：仮想位置で開始"); }
+  if(!SPOTS.length) return null;
   // 未取得のスポットを順に巡回（全取得後は全スポット巡回）。審査・実地テスト用。
   const pool = SPOTS.filter(s => !got.has(s.id));
   const target = (pool.length ? pool : SPOTS)[simCycle++ % (pool.length || SPOTS.length)];
   myPos = { lat: target.lat, lng: target.lng };
-  FieldLog.logEvent("sim_jump", { spotId: target.id, spotName: target.song }, true);
+  FieldLog.logEvent("sim_jump", { spotId: target.id, spotName: target.song, test_mode: testMode }, true);
   render();
+  return target;
+}
+document.getElementById("simBtn").addEventListener("click", ()=>{
+  const target = jumpToNextSpot();
+  if(!target) return;
   document.getElementById("simBtn").textContent = "テスト中：" + target.song + " の圏内（再読込で解除）";
+});
+/* ───────── テストモード（仮想位置・実GPSではない） ─────────
+   ヘッダーの🧪ボタン / ?test=1 で開始。
+   - 位置は仮想（DEMO_HOME から自動ツアーで各スポットへ）
+   - 圏内に入ると到着カードが開き、自動ツアーはメダルを自動取得
+   - FieldLog には test_mode:true を付けて現地記録と区別する */
+let testMode = false, testTourTimer = null, testTourTarget = null;
+function setTestMode(on, opts = {}){
+  const btn = document.getElementById("testModeBtn");
+  if(!on){
+    stopTestTour();
+    testMode = false; simMode = false;
+    document.body.classList.remove("testmode", "simmode");
+    myPos = null; inRangeSpot = null;
+    document.getElementById("card").style.display = "none";
+    if(btn){ btn.textContent = "🧪 テストモード"; btn.setAttribute("aria-pressed", "false"); }
+    document.getElementById("simBadge").textContent = "仮想位置でデモ中";
+    if(!opts.noHistory){
+      const u = new URL(location.href); u.searchParams.delete("test");
+      history.replaceState(null, "", u.toString());
+    }
+    FieldLog.logEvent("test_mode_stop", {}, true);
+    startGeo();
+    return;
+  }
+  testMode = true;
+  document.body.classList.add("testmode");
+  if(btn){ btn.textContent = "🧪 テストモード 終了"; btn.setAttribute("aria-pressed", "true"); }
+  if(!opts.noHistory){
+    const u = new URL(location.href); u.searchParams.set("test", "1");
+    history.replaceState(null, "", u.toString());
+  }
+  enterDemoMode("テストモード：仮想位置で開始（実GPSではありません）");
+  FieldLog.logEvent("test_mode_start", { spots: SPOTS.length }, true);
+  switchTab("discover");
+}
+function stopTestTour(){
+  if(testTourTimer){ clearInterval(testTourTimer); testTourTimer = null; }
+  testTourTarget = null;
+  const b = document.getElementById("testTourBtn");
+  if(b) b.textContent = "▶ 自動ツアー";
+}
+function startTestTour(){
+  if(testTourTimer){ stopTestTour(); return; }
+  if(!SPOTS.length) return;
+  if(!testMode) setTestMode(true);
+  myPos = { lat: DEMO_HOME.lat, lng: DEMO_HOME.lng };
+  testTourTarget = null;
+  document.getElementById("testTourBtn").textContent = "■ 自動ツアー停止";
+  FieldLog.logEvent("test_tour_start", { remaining: SPOTS.filter(s => !got.has(s.id)).length }, true);
+  render();
+  testTourTimer = setInterval(testTourStep, 200);
+}
+function testTourStep(){
+  if(!testMode){ stopTestTour(); return; }
+  if(!testTourTarget || got.has(testTourTarget.id)){
+    const pool = SPOTS.filter(s => !got.has(s.id));
+    if(!pool.length){
+      stopTestTour();
+      FieldLog.logEvent("test_tour_done", { got: got.size }, true);
+      return;
+    }
+    testTourTarget = pool[0];
+  }
+  const t = testTourTarget;
+  // 現在地から対象へ1割ずつ近づく（距離に依らず一定時間で着く）
+  myPos = { lat: myPos.lat + (t.lat - myPos.lat) * 0.15, lng: myPos.lng + (t.lng - myPos.lng) * 0.15 };
+  render();
+  if(haversineKm(myPos.lat, myPos.lng, t.lat, t.lng) * 1000 <= t.radius_m){
+    if(!got.has(t.id)) collectMedal(t, true);
+    testTourTarget = null;
+  }
+}
+document.getElementById("testModeBtn").addEventListener("click", () => setTestMode(!testMode));
+document.getElementById("testTourBtn").addEventListener("click", () => startTestTour());
+document.getElementById("testNextBtn").addEventListener("click", () => {
+  if(!testMode) setTestMode(true);
+  jumpToNextSpot();
 });
 async function startGeo(){
   FieldLog.logEvent("geo_start", {}, true);
@@ -554,10 +728,177 @@ document.getElementById("jpsBtn").addEventListener("click", async ()=>{
   }
 });
 
+// ===== ヴァーチャルツアー（現地に行けなくても学べる） =====
+// 和歌山県の7曲は data/quest7-wakayama7.json（加点採点で選抜・県アーカイブの公式リンク付き）。
+// 地図は国勢調査町丁字境界（e-Stat）由来の和歌山県輪郭をSVGに静的埋め込み。外部通信なし。
+const VT_GEO = { lon0: 135.03, lon1: 136.05, lat0: 33.40, lat1: 34.42, W: 360, H: 407 };
+const VT_SEEN_KEY = "minyo-vtour-seen";
+let VT = null, vtIndex = -1, vtPlaying = false, vtTimer = null, vtRaf = null;
+function vtProject(s){ return { x: (s.lng - VT_GEO.lon0) / (VT_GEO.lon1 - VT_GEO.lon0) * VT_GEO.W, y: (VT_GEO.lat1 - s.lat) / (VT_GEO.lat1 - VT_GEO.lat0) * VT_GEO.H }; }
+function vtSeen(){ try { return new Set(JSON.parse(localStorage.getItem(VT_SEEN_KEY) || "[]")); } catch(e){ return new Set(); } }
+function vtMoveWalker(p){ document.getElementById("vtWalker").setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + p.y.toFixed(1) + ")"); }
+function vtAnimate(from, to, dur, done){
+  if(vtRaf){ cancelAnimationFrame(vtRaf); vtRaf = null; }
+  const t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / Math.max(1, dur));
+    const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    vtMoveWalker({ x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e });
+    if(p < 1){ vtRaf = requestAnimationFrame(step); }
+    else { vtRaf = null; if(done) done(); }
+  };
+  vtRaf = requestAnimationFrame(step);
+}
+function vtRenderList(){
+  const ol = document.getElementById("vtList");
+  ol.innerHTML = "";
+  const seen = vtSeen();
+  VT.spots.forEach((s, i) => {
+    const li = document.createElement("li");
+    li.className = i === vtIndex ? "active" : "";
+    const b = document.createElement("button");
+    b.type = "button";
+    const no = document.createElement("span"); no.className = "vtNo"; no.textContent = seen.has(s.id) ? "✓" : String(i + 1).padStart(2, "0");
+    const song = document.createElement("span"); song.className = "vtSong"; song.textContent = s.song;
+    const place = document.createElement("span"); place.className = "vtPlace"; place.textContent = (s.place || "").replace(/^和歌山県/, "");
+    b.append(no, song, place);
+    b.addEventListener("click", () => { vtPause(); vtGo(i); });
+    li.appendChild(b);
+    ol.appendChild(li);
+  });
+  document.querySelectorAll("#vtStops .vtStop").forEach(g => {
+    const i = Number(g.dataset.i);
+    g.classList.toggle("active", i === vtIndex);
+    g.classList.toggle("seen", seen.has(VT.spots[i].id));
+  });
+}
+function vtRenderDetail(){
+  const el = document.getElementById("vtDetail");
+  el.hidden = false;
+  if(!VT || vtIndex < 0 || !VT.spots[vtIndex]){
+    el.innerHTML = '<p class="vdNote">地図の点か一覧から曲を選ぶと、土地・暮らし・歌詞の解説と、県の公式アーカイブで聴けるリンクが開きます。</p>';
+    return;
+  }
+  const s = VT.spots[vtIndex], st = s.study || {};
+  el.innerHTML = "";
+  const add = (tag, cls, text) => { const n = document.createElement(tag); if(cls) n.className = cls; n.textContent = text; el.appendChild(n); return n; };
+  add("div", "vdKicker", "STOP " + (vtIndex + 1) + " / " + VT.spots.length + " ・ 和歌山県");
+  add("h4", "", s.song);
+  add("div", "vdPlace", s.adr || s.place || "");
+  const sec = (title, text, cls) => { if(!text) return; const w = document.createElement("section"); const h = document.createElement("h5"); h.textContent = title; const p = document.createElement("p"); if(cls) p.className = cls; p.textContent = text; w.append(h, p); el.appendChild(w); };
+  sec("土地を知る", st.land);
+  sec("暮らしを知る", st.life);
+  sec("歌詞（抜粋）", st.lyrics, "vdLyrics");
+  sec("唄の解説", st.explanation);
+  if((s.listen || []).length){
+    const w = document.createElement("section");
+    const h = document.createElement("h5"); h.textContent = "聴く・読む（公式リンク）";
+    const ul = document.createElement("ul"); ul.className = "vdListen";
+    for(const l of s.listen){
+      const li = document.createElement("li");
+      const a = document.createElement("a"); a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = "🔗 " + l.label;
+      const sm = document.createElement("small"); sm.textContent = l.source + (l.note ? " ／ " + l.note : "");
+      a.appendChild(sm); li.appendChild(a); ul.appendChild(li);
+    }
+    w.append(h, ul); el.appendChild(w);
+  }
+  add("p", "vdNote", "出典: " + (st.source || "") + " ／ 音源は当サイトでは配信しません（G2権利対応）。リンク先の公式ページでお聴きください。");
+}
+function vtPause(){
+  vtPlaying = false;
+  if(vtTimer){ clearTimeout(vtTimer); vtTimer = null; }
+  const b = document.getElementById("vtStartBtn");
+  if(b) b.textContent = "▶ バーチャルツアー開始";
+}
+function vtGo(i, opts = {}){
+  if(!VT || !VT.spots.length) return;
+  if(vtTimer){ clearTimeout(vtTimer); vtTimer = null; }
+  const n = VT.spots.length;
+  const from = vtIndex >= 0 ? vtProject(VT.spots[vtIndex]) : vtProject(VT.spots[0]);
+  vtIndex = ((i % n) + n) % n;
+  const s = VT.spots[vtIndex], to = vtProject(s);
+  vtRenderList();
+  vtRenderDetail();
+  const arrive = () => {
+    const seen = vtSeen(); seen.add(s.id);
+    localStorage.setItem(VT_SEEN_KEY, JSON.stringify([...seen]));
+    FieldLog.logEvent("vtour_visit", { spotId: s.id, spotName: s.song, virtual: true }, true);
+    vtRenderList();
+    if(vtPlaying){
+      if(vtIndex === n - 1){
+        vtPlaying = false;
+        document.getElementById("vtStartBtn").textContent = "▶ もう一度ツアー";
+        FieldLog.logEvent("vtour_done", { visits: n }, true);
+      } else {
+        vtTimer = setTimeout(() => vtGo(vtIndex + 1), 4200);
+      }
+    }
+  };
+  if(opts.instant){ vtMoveWalker(to); arrive(); }
+  else vtAnimate(from, to, 1000, arrive);
+}
+function vtPlay(){
+  if(!VT) return;
+  vtPlaying = true;
+  document.getElementById("vtStartBtn").textContent = "⏸ 一時停止";
+  FieldLog.logEvent("vtour_start", { spots: VT.spots.length }, true);
+  if(vtIndex < 0){ vtGo(0, { instant: true }); }
+  else { vtGo(vtIndex + 1); }
+}
+function vtBuildMap(){
+  const stops = document.getElementById("vtStops");
+  stops.innerHTML = "";
+  let rp = "";
+  VT.spots.forEach((s, i) => {
+    const p = vtProject(s);
+    rp += (i ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1);
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", "vtStop");
+    g.setAttribute("data-i", i);
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "button");
+    g.setAttribute("aria-label", (i + 1) + "曲目 " + s.song + "（" + (s.place || "") + "）");
+    g.setAttribute("transform", "translate(" + p.x.toFixed(1) + " " + p.y.toFixed(1) + ")");
+    const hit = document.createElementNS("http://www.w3.org/2000/svg", "circle"); hit.setAttribute("class", "vtHit"); hit.setAttribute("r", "13");
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle"); dot.setAttribute("class", "vtDot"); dot.setAttribute("r", "5.5");
+    const num = document.createElementNS("http://www.w3.org/2000/svg", "text"); num.setAttribute("class", "vtNum"); num.textContent = String(i + 1);
+    const lab = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    const right = p.x > 250;
+    lab.setAttribute("x", right ? "-10" : "10"); lab.setAttribute("y", "-8");
+    if(right) lab.setAttribute("text-anchor", "end");
+    lab.textContent = s.song.replace(/^岩代の子踊り.*/, "岩代の子踊り");
+    g.append(hit, dot, num, lab);
+    const act = () => { vtPause(); vtGo(i); };
+    g.addEventListener("click", act);
+    g.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); act(); } });
+    stops.appendChild(g);
+  });
+  document.getElementById("vtRoute").setAttribute("d", rp);
+  vtMoveWalker(vtProject(VT.spots[0]));
+}
+async function loadVtour(){
+  const box = document.getElementById("vtour");
+  if(!IS_WAKAYAMA){ box.style.display = "none"; return; }
+  try{
+    const res = await fetch("data/quest7-wakayama7.json");
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    VT = await res.json();
+  }catch(e){ console.warn("vtour fetch failed", e); box.style.display = "none"; return; }
+  if(VT.title) document.getElementById("vtTitle").textContent = VT.title.replace(/ ―.*$/, "");
+  vtBuildMap();
+  vtIndex = -1;
+  vtRenderList();
+  vtRenderDetail();
+  document.getElementById("vtStartBtn").addEventListener("click", () => { if(vtPlaying) vtPause(); else vtPlay(); });
+}
 renderMedals();
 loadSpots();
+loadVtour();
+// テストモード: ?test=1 で仮想位置＋全スポット自動ツアー（実GPS・現地記録と区別）
 // 審査・屋内リハーサル: ?mock=home で仮想位置から開始（実GPSと区別）
-if(new URLSearchParams(location.search).get("mock") === "home"){ enterDemoMode("仮想位置でデモ中（?mock=home・再読込で解除）"); }
+if(INIT_TEST){ setTestMode(true, { noHistory: true }); }
+else if(INIT_QS.get("mock") === "home"){ enterDemoMode("仮想位置でデモ中（?mock=home・再読込で解除）"); }
 else startGeo();
 setInterval(() => { if(myPos) render(); }, 2000); // GPSwatch のみだと圏内判定が停まるため最小限の再描画
 </script>

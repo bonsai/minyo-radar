@@ -132,7 +132,7 @@
   const DATASETS = {"":"data/minyo-3pref.geojson","wakayama-poc":"data/wakayama-poc.geojson","wakayama-mvp":"data/wakayama-mvp.geojson","wakayama-max":"data/wakayama-50.geojson","wakayama-50":"data/wakayama-50.geojson","wakayama-1":"data/wakayama-poc.geojson","wakayama-7":"data/wakayama-mvp.geojson"};
   const DATA_KEY = new URLSearchParams(location.search).get("data") || "";
   const SPOTS_PATH = DATASETS[DATA_KEY] || DATASETS[""];
-  const FALLBACK = [{id:"wakayama-okubo-jitsuki",name:"大窪の地搗唄",place:"海南市下津町大窪",lat:34.13,lng:135.17,region:"和歌山県",radius_m:500,category:"労作",audioUrl:""},{id:"wakayama-kushimoto",name:"串本節",place:"東牟婁郡串本町",lat:33.4858,lng:135.7869,region:"和歌山県",radius_m:500,category:"漁唄",audioUrl:""}];
+  const FALLBACK = [{id:"wakayama-okubo-jitsuki",name:"大窪の地搗唄",place:"海南市下津町大窪",adr:"和歌山県海南市下津町大窪（大窪集会場）",lat:34.112987,lng:135.207681,region:"和歌山県",radius_m:500,category:"労作",audioUrl:""},{id:"wakayama-kushimoto",name:"串本節",place:"東牟婁郡串本町",lat:33.4858,lng:135.7869,region:"和歌山県",radius_m:500,category:"漁唄",audioUrl:""}];
   const LOG_KEY="minyo-field-tester-v1", IMP_KEY="minyo-field-tester-impression-v1";
   const SESSION_ID=(crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(16).slice(2));
   const state={pos:null,watchId:null,spots:[],selectedId:null,rangeKm:32,autoRange:true,ttsOn:false,navActive:false,lastTier:"",lastSpokenAt:0,lastNearestId:"",inRangeId:null,gpsCount:0,moveM:0,lastGpsPt:null};

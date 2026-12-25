@@ -62,7 +62,7 @@
 
 <section id="fieldPanel" aria-label="現地記録">
 <div class="field-heading">現地テストと記録</div>
-<p>大窪の地搗唄を対象に、レーダーの操作と GPS を記録します。判定中心 34.13, 135.17 は現地手順の概略値です。元データの地域座標は 34.1098, 135.2098 です。</p>
+<p>大窪の地搗唄を対象に、レーダーの操作と GPS を記録します。判定中心は大窪集会場（34.112987, 135.207681・集会所/バス停）です。</p>
 <label>記録モード <select id="fieldMode"><option value="field">現地 GPS</option><option value="test">仮想テスト</option></select></label>
 <label><input type="checkbox" id="fieldCamera"> 到達時に写真と動画を撮影</label>
 <small>カメラを選ぶと開始時に許可を求めます。画面を表示し、スポットにカメラを向けてください。</small>
@@ -323,7 +323,7 @@ const SPOTS_FALLBACK = [
  {id:"wakayama-mikan",song:"みかん摘み唄",place:"有田市",lat:34.0831,lng:135.1276,radius_m:500,theme:"みかん籠",memory:"有田みかんの摘み唄。県のアーカイブに歌詞が残る。",hint:"畑のほうから、手仕事の唄"},
  {id:"wakayama-nachi-dengaku",song:"那智の田楽",place:"東牟婁郡那智勝浦町",lat:33.6259,lng:135.9411,radius_m:500,theme:"扇と田楽",memory:"那智の田楽。扇祭りで知られる那智大社の芸能。",hint:"祭りの音が近づいてくる"},
  {id:"wakayama-kouchi",song:"河内祭の御舟行事",place:"東牟婁郡古座川町",lat:33.5317,lng:135.8146,radius_m:500,theme:"御舟",memory:"河内祭の御舟行事。熊野の海の祭り。",hint:"海の祭りの気配"},
- {id:"wakayama-okubo-jitsuki",song:"大窪の地搗唄",place:"海南市下津町大窪",lat:34.13,lng:135.17,radius_m:500,theme:"地搗き",memory:"地搗き（地固め）の労働の唄。和歌山県文化情報アーカイブに音源と歌詞全文。地搗きはイベントで実演もされる。",hint:"足元から、土を搗く音のリズム"},
+ {id:"wakayama-okubo-jitsuki",song:"大窪の地搗唄",place:"海南市下津町大窪",adr:"和歌山県海南市下津町大窪（大窪集会場）",lat:34.112987,lng:135.207681,radius_m:500,theme:"地搗き",memory:"地搗き（地固め）の労働の唄。和歌山県文化情報アーカイブに音源と歌詞全文。地搗きはイベントで実演もされる。",hint:"足元から、土を搗く音のリズム"},
  {id:"wakayama-kumanogawa-ikada",song:"熊野川筏節",place:"新宮市熊野川町",lat:33.83,lng:135.97,radius_m:500,theme:"筏流し",memory:"熊野川の筏流しの唄。山の木を川で運んだ労働の記録。",hint:"川のほうから、木の流れる気配"}
 ];
 let SPOTS = SPOTS_FALLBACK;
@@ -1207,7 +1207,7 @@ render = function(){ _navRender(); try { navUpdate(); } catch(e){} };
   function sunWalkSummary(){
     const pts = window.__fieldSessionRef?.points || [];
     if (pts.length < 2) return null;
-    const kx = 111320*Math.cos((myPos?.lat || 34.13)*Math.PI/180), ky = 110540;
+    const kx = 111320*Math.cos((myPos?.lat || 34.112987)*Math.PI/180), ky = 110540;
     const bins = new Array(12).fill(0);
     for (let i=1;i<pts.length;i++){
       const dx=(pts[i].lng-pts[i-1].lng)*kx, dy=(pts[i].lat-pts[i-1].lat)*ky;

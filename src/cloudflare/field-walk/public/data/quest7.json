@@ -9,10 +9,18 @@
    "song": "大窪の地搗唄",
    "song_en": "Okubo no Jitsuki Uta",
    "place": "和歌山県海南市下津町大窪",
-   "lat": 34.13,
-   "lng": 135.17,
+   "adr": "和歌山県海南市下津町大窪（大窪集会場）",
+   "lat": 34.112987,
+   "lng": 135.207681,
    "acc": "area",
    "radius_m": 500,
+   "busStop": {
+    "name": "大窪集会場",
+    "lat": 34.112987,
+    "lng": 135.207681,
+    "route": "海南市コミュニティバス 大窪・沓掛線",
+    "source": "NAVITIME POI 00576296"
+   },
    "cat": "労働歌",
    "tags": [
     "地搗唄",
@@ -37,6 +45,22 @@
      }
     }
    },
+   "listen": [
+    {
+     "label": "和歌山県文化情報アーカイブ：下津町：大窪の地搗き唄（音源・歌詞）",
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/minyou/03-301.html",
+     "pref": "和歌山県",
+     "source": "和歌山県文化情報アーカイブ",
+     "note": "音源：第9回紀州路民謡全国大会（和歌山県民謡連合会）"
+    },
+    {
+     "label": "和歌山県文化情報アーカイブ：地搗き（作業と唄の解説）",
+     "url": "https://wave.pref.wakayama.lg.jp/bunka-archive/matsuri/jituki.html",
+     "pref": "和歌山県",
+     "source": "和歌山県文化情報アーカイブ",
+     "note": "解説ページ"
+    }
+   ],
    "audioUrl": "",
    "dialogue": {
     "far": "西のほうから、木槌の音が聞こえる。",
@@ -53,23 +77,26 @@
    "id": "osaka-kawachi-ondo",
    "song": "河内音頭",
    "song_en": "Kawachi Ondo",
-   "place": "大阪府羽曳野市・藤井寺市周辺",
-   "lat": 34.56,
-   "lng": 135.6,
+   "place": "大阪府八尾市久宝寺（常光寺）",
+   "adr": "大阪府八尾市久宝寺（常光寺）",
+   "lat": 34.630158,
+   "lng": 135.598247,
    "acc": "area",
    "radius_m": 500,
    "cat": "盆踊り唄",
    "tags": [
     "盆踊り",
-    "古市古墳群",
+    "常光寺",
+    "八尾",
+    "河内音頭",
     "大阪"
    ],
    "knowledge": {
-    "geography": "大阪府南部、古市古墳群周辺の地誌。古墳が点在する丘陵地帯。",
+    "geography": "大阪府八尾市久宝寺。常光寺は河内音頭発祥の寺として知られ、盆には境内で踊りの輪ができる。",
     "song": "河内音頭の歌詞と由来。盆踊りの輪の中で唄われてきた。",
-    "life": "古墳の地で現代に続く踊りの輪。夏の盆に集う地域コミュニティ。",
-    "source": "要調査：大阪府文化財・羽曳野市・藤井寺市",
-    "memory": "古墳のあるほうに、盆踊りの音が聞こえる。",
+    "life": "常光寺境内の盆踊りに集う地域コミュニティ。",
+    "source": "大阪府「大阪サウンドマップ」／日本民謡協会",
+    "memory": "常光寺の境内に、盆踊りの音が聞こえる。",
     "reference": {
      "label": "河内音頭 ; 盆踊（大阪府）— みんぱく民謡音楽資料",
      "url": "https://htq-fs.minpaku.ac.jp/trackInfo/P30953A01",
@@ -77,17 +104,33 @@
      "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P30953A01"
     }
    },
+   "listen": [
+    {
+     "label": "大阪府「大阪サウンドマップ」：常光寺境内の河内音頭（動画へのリンク）",
+     "url": "https://www.pref.osaka.lg.jp/o120080/jigyoshoshido/osaka_sound_map_top/index.html",
+     "pref": "大阪府",
+     "source": "大阪府環境農林水産部事業所指導課",
+     "note": "八尾市：常光寺 最寄り駅：近鉄八尾駅"
+    },
+    {
+     "label": "YouTube：常光寺境内の河内音頭（大阪サウンドマップリンク先）",
+     "url": "https://www.youtube.com/watch?v=3HXfpOxgS78",
+     "pref": "大阪府",
+     "source": "大阪サウンドマップ（大阪府）",
+     "note": "八尾市 常光寺境内の盆踊り"
+    }
+   ],
    "audioUrl": "",
    "dialogue": {
-    "far": "河内の平野に、太鼓が遠雷のように鳴る。",
-    "mid": "盆の輪が回りだす。唄は止まらん。",
+    "far": "八尾の町に、太鼓が遠雷のように鳴る。",
+    "mid": "常光寺の境内に、盆の輪が回りだす。唄は止まらん。",
     "near": "取っての声が、頭から離れん。",
     "in": "これが河内音頭。夜明けまで踊れるぞ。"
    },
-   "theme": "古市古墳群・盆踊り",
-   "hint": "古墳のあるほうに、盆踊りの音が聞こえる",
+   "theme": "常光寺境内の河内音頭（盆踊り）",
+   "hint": "常光寺の境内から、盆踊りの太鼓が聞こえる",
    "pref": "osaka",
-   "memory": "古墳のあるほうに、盆踊りの音が聞こえる。"
+   "memory": "常光寺の境内に、盆踊りの音が聞こえる。"
   },
   {
    "id": "kumamoto-otemoyan",
@@ -117,6 +160,22 @@
      "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P01272A02"
     }
    },
+   "listen": [
+    {
+     "label": "NHKアーカイブス 回想法ライブラリー：熊本県の民謡 おてもやん（視聴）",
+     "url": "https://www2.nhk.or.jp/archives/kaisou/detail?category=music&das_id=D0009130410_00000&state=minnyou",
+     "pref": "熊本県",
+     "source": "NHKアーカイブス",
+     "note": "回想法ライブラリー（音声・映像）"
+    },
+    {
+     "label": "NHKアーカイブス：おてもやん（熊本の民謡・音源）",
+     "url": "https://www2.nhk.or.jp/archives/movies?id=D0004380088_00000",
+     "pref": "熊本県",
+     "source": "NHKアーカイブス",
+     "note": "NHK熊本放送局が昭和26年までに調査・収録した音源"
+    }
+   ],
    "audioUrl": "",
    "dialogue": {
     "far": "熊本の城下から、賑やかな太鼓が聞こえる。",
@@ -157,6 +216,22 @@
      "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P05179B04"
     }
    },
+   "listen": [
+    {
+     "label": "安来市公式：どじょうすくい（安来節の唄と踊り・動画）",
+     "url": "https://www.city.yasugi.shimane.jp/mobile/dojo",
+     "pref": "島根県",
+     "source": "安来市",
+     "note": "安来市公式サイト／安来市動画チャンネル"
+    },
+    {
+     "label": "島根県公式観光情報サイト：安来節",
+     "url": "https://www.kankou-shimane.com/destination/21447",
+     "pref": "島根県",
+     "source": "しまね観光ナビ（島根県）",
+     "note": "解説"
+    }
+   ],
    "audioUrl": "",
    "dialogue": {
     "far": "安来の街に、三味線の音がすっと流れる。",
@@ -198,6 +273,22 @@
      "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P20504B04"
     }
    },
+   "listen": [
+    {
+     "label": "みんぱく民謡音楽資料：ちゃっきり節（静岡市のお座敷唄）",
+     "url": "https://htq-fs.minpaku.ac.jp/trackInfo/P20504B04",
+     "pref": "静岡県",
+     "source": "国立民族学博物館",
+     "note": "音源資料（ジャパンサーチ経由）"
+    },
+    {
+     "label": "NHKみんなのうた：ちゃっきり節",
+     "url": "https://www.nhk.or.jp/minna/songs/MIN197304_02",
+     "pref": "静岡県",
+     "source": "NHK",
+     "note": "番組ページ"
+    }
+   ],
    "audioUrl": "",
    "dialogue": {
     "far": "鉄道の開通祝いの唄が、遠くで聞こえる。",
@@ -215,14 +306,23 @@
    "song": "佐渡おけさ",
    "song_en": "Sado Okesa",
    "place": "新潟県佐渡市（相川周辺）",
-   "lat": 38.04,
-   "lng": 138.31,
+   "adr": "新潟県佐渡市相川一町目（相川支所）",
+   "lat": 38.032668,
+   "lng": 138.239382,
    "acc": "area",
    "radius_m": 500,
    "cat": "民謡",
+   "busStop": {
+    "name": "相川",
+    "lat": 38.033009,
+    "lng": 138.238780,
+    "route": "佐渡一周線 相川バス停",
+    "source": "OpenStreetMap / Nominatim"
+   },
    "tags": [
     "佐渡おけさ",
     "ハンヤ節",
+    "相川",
     "新潟",
     "ミンヨウクエスト"
    ],
@@ -239,6 +339,22 @@
      "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P26410B03"
     }
    },
+   "listen": [
+    {
+     "label": "NHKアーカイブス 回想法ライブラリー：新潟県の民謡 佐渡おけさ（視聴）",
+     "url": "https://www2.nhk.or.jp/archives/kaisou/detail?category=music&das_id=D0009130384_00000&state=minnyou",
+     "pref": "新潟県",
+     "source": "NHKアーカイブス",
+     "note": "回想法ライブラリー（音声・映像）"
+    },
+    {
+     "label": "NHKアーカイブス：佐渡おけさ・選鉱場おけさ（新潟の民謡）",
+     "url": "https://www2.nhk.or.jp/archives/movies?id=D0004380051_00000",
+     "pref": "新潟県",
+     "source": "NHKアーカイブス",
+     "note": "収録／昭和38年"
+    }
+   ],
    "audioUrl": "",
    "dialogue": {
     "far": "海を渡った先に、ハンヤ節の気配。",
@@ -279,6 +395,22 @@
      "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P30950A33"
     }
    },
+   "listen": [
+    {
+     "label": "滋賀県公式：伝統芸能「江州音頭」（解説）",
+     "url": "https://www.pref.shiga.lg.jp/sa00/6640.html",
+     "pref": "滋賀県",
+     "source": "滋賀県",
+     "note": "郷土芸能の解説ページ"
+    },
+    {
+     "label": "東近江市公式YouTube：江州音頭を踊ろう（実践編1）",
+     "url": "https://www.youtube.com/watch?v=0_3QytxJjQs",
+     "pref": "滋賀県",
+     "source": "東近江市公式YouTubeチャンネル",
+     "note": "音頭・掛け声・踊り"
+    }
+   ],
    "audioUrl": "",
    "dialogue": {
     "far": "琵琶湖のほとりから、音頭の声がする。",

@@ -18,8 +18,8 @@ data = json.loads((public / 'data' / 'minyo-3pref.geojson').read_text(encoding='
 for feature in data['features']:
     if feature['properties'].get('id') == 'wakayama-shimozu-jitsuki':
         feature['properties']['id'] = 'wakayama-okubo-jitsuki'
-        feature['properties']['field_coord_note'] = '現地手順の概略座標。元データは 34.1098, 135.2098（地域）'
-        feature['geometry']['coordinates'] = [135.17, 34.13]
+        feature['properties']['field_coord_note'] = '代表地点は大窪集会場（34.112987, 135.207681・集会所/バス停）。元データの地域座標 34.1098, 135.2098 は誤り'
+        feature['geometry']['coordinates'] = [135.207681, 34.112987]
 (public / 'data' / 'field-okubo.geojson').write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
 page = (source / 'app.html').read_text(encoding='utf-8')
 page = page.replace('"": "data/minyo-3pref.geojson"', '"": "data/field-okubo.geojson"')
@@ -41,7 +41,7 @@ page = page.replace('<script>\nif(\'serviceWorker\' in navigator)', '<script>\ni
 page = page.replace('</head>', '<link rel="stylesheet" href="field-panel.css">\n</head>')
 panel = '''<section id="fieldPanel" aria-label="現地記録">
 <div class="field-heading">現地テストと記録</div>
-<p>大窪の地搗唄を対象に、レーダーの操作と GPS を記録します。判定中心 34.13, 135.17 は現地手順の概略値です。元データの地域座標は 34.1098, 135.2098 です。</p>
+<p>大窪の地搗唄を対象に、レーダーの操作と GPS を記録します。判定中心は大窪集会場（34.112987, 135.207681・集会所/バス停）です。</p>
 <label>記録モード <select id="fieldMode"><option value="field">現地 GPS</option><option value="test">仮想テスト</option></select></label>
 <label><input type="checkbox" id="fieldCamera"> 到達時に写真と動画を撮影</label>
 <small>カメラを選ぶと開始時に許可を求めます。画面を表示し、石碑にカメラを向けてください。</small>
