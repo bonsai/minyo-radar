@@ -1,5 +1,20 @@
 const MAX_BYTES = 100 * 1024 * 1024;
 const MAX_JSON_BYTES = 8 * 1024 * 1024; // 1リクエストのJSON上限（base64添付込み）
+const MAP_ZOOM = 15;
+function tileAt(lat, lng) {
+  const n = 2 ** MAP_ZOOM;
+  return [Math.floor((lng + 180) / 360 * n),
+    Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n)];
+}
+function mapBounds(north, west, south, east) {
+  const [x0,y0] = tileAt(north,west), [x1,y1] = tileAt(south,east);
+  return {x0,y0,x1,y1};
+}
+// 固定範囲の公開タイルのみを配信する。端末の位置は地図提供元へ送らない。
+const MAP_AREAS = {
+  kainan: mapBounds(34.155,135.145,34.09,135.235),
+  arida: mapBounds(34.105,135.105,34.06,135.15)
+};
 
 async function authorized(request, secret) {
   if (!secret) return false;
@@ -18,6 +33,21 @@ async function authorized(request, secret) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/map-grid' && request.method === 'GET') {
+      const area = url.searchParams.get('area') === 'arida' ? 'arida' : 'kainan';
+      return Response.json({z:MAP_ZOOM, ...MAP_AREAS[area]});
+    }
+    const tile = url.pathname.match(/^\/map-tile\/(std|pale)\/(\d+)\/(\d+)\/(\d+)$/);
+    if (tile && request.method === 'GET') {
+      const [,style,zs,xs,ys] = tile, z=Number(zs), x=Number(xs), y=Number(ys);
+      if (z !== MAP_ZOOM || !Object.values(MAP_AREAS).some(b => x>=b.x0 && x<=b.x1 && y>=b.y0 && y<=b.y1))
+        return new Response('Outside map area', {status:404});
+      try {
+        const upstream = await fetch(`https://cyberjapandata.gsi.go.jp/xyz/${style}/${z}/${x}/${y}.png`);
+        if (!upstream.ok) return new Response('Tile unavailable', {status:502});
+        return new Response(upstream.body, {headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'}});
+      } catch { return new Response('Tile unavailable', {status:502}); }
+    }
     // JSON逐次保存: GPS・操作・感想・写真（base64）を1オブジェクトに追記保存する
     // R2キー: sessions/<mode>/<id>.json（ZIPとは別系統・実測/テストの区別はmodeで維持）
     if (url.pathname === '/ingest') {
@@ -57,6 +87,116 @@ export default {
       const key = `walks/${mode}/${id}.zip`;
       await env.EVIDENCE.put(key, request.body, {httpMetadata: {contentType: 'application/zip'}});
       return Response.json({ok: true, key}, {headers: {'Cache-Control': 'no-store'}});
+    }
+    // セッション一覧（要認証）: 現地ログのリアルタイム解析用
+    if (url.pathname === '/sessions' && request.method === 'GET') {
+      if (!await authorized(request, env.UPLOAD_TOKEN)) return new Response('Forbidden', {status: 403});
+      // 個別取得: /sessions/<key> または /sessions?key=<key> でセッションJSONをそのまま返す（解析用）
+      const sub = url.pathname.slice('/sessions/'.length) || url.searchParams.get('key') || '';
+      if (sub && /^[a-zA-Z0-9/_.-]+$/.test(sub)) {
+        const full = sub.startsWith('sessions/') ? sub : 'sessions/' + sub;
+        const r = await env.EVIDENCE.get(full);
+        if (!r) return Response.json({error: 'not found', key: full}, {status: 404});
+        return new Response(r.body, {headers: {'Content-Type': 'application/json', 'Cache-Control': 'no-store'}});
+      }
+      const list = await env.EVIDENCE.list({prefix: 'sessions/', limit: 50}).catch(() => ({objects: []}));
+      const sessions = await Promise.all((list.objects || []).map(async o => {
+        try {
+          const r = await env.EVIDENCE.get(o.key);
+          if (!r || !r.body) return {key: o.key, uploaded: o.uploaded, size: o.size};
+          const j = await r.json();
+          return {key: o.key, uploaded: o.uploaded, size: o.size, rev: j.rev ?? null, savedAt: j.savedAt ?? null,
+            points: Array.isArray(j.points) ? j.points.length : null,
+            events: Array.isArray(j.events) ? j.events.length : null,
+            mode: j.mode ?? null, started: j.started ?? null};
+        } catch { return {key: o.key, uploaded: o.uploaded, size: o.size}; }
+      }));
+      sessions.sort((a,b) => String(b.uploaded ?? '').localeCompare(String(a.uploaded ?? '')));
+      return Response.json({sessions}, {headers: {'Cache-Control': 'no-store'}});
+    }
+    // ライトなSNS: 地点にnoteを残す。R2に notes/<spotId>/<ts>_<rand>.json で保存・GETで一覧
+    if (url.pathname === '/notes') {
+      if (request.method === 'POST') {
+        if (!await authorized(request, env.UPLOAD_TOKEN)) return new Response('Forbidden', {status: 403});
+        let body;
+        try { body = await request.json(); } catch { return new Response('Bad JSON', {status: 400}); }
+        const spotId = String(body.spotId || '').slice(0, 80);
+        const text = String(body.text || '').slice(0, 500);
+        const name = String(body.name || '匿名').slice(0, 40);
+        if (!spotId || !text.trim()) return Response.json({error: 'spotId and text required'}, {status: 400});
+        // 投稿者のGPS座標は保存しない（地域データとしての場所は spotId に紐づく・#70/#73）
+        const note = {spotId, text, name, ts: new Date().toISOString()};
+        const key = `notes/${spotId}/${Date.now()}_${crypto.randomUUID().slice(0, 8)}.json`;
+        await env.EVIDENCE.put(key, JSON.stringify(note), {httpMetadata: {contentType: 'application/json'}});
+        return Response.json({ok: true, key, note}, {headers: {'Cache-Control': 'no-store'}});
+      }
+      if (request.method === 'GET') {
+        // 一覧（要認証）: spotId 指定でその地点のnote・未指定は全体（最大200件）
+        if (!await authorized(request, env.UPLOAD_TOKEN)) return new Response('Forbidden', {status: 403});
+        const spotId = url.searchParams.get('spotId');
+        const prefix = spotId ? `notes/${spotId}/` : 'notes/';
+        const limit = Math.min(Number(url.searchParams.get('limit')) || 200, 200);
+        const list = await env.EVIDENCE.list({prefix, limit});
+        const notes = (await Promise.all(list.objects.map(o =>
+          env.EVIDENCE.get(o.key).then(r => r ? r.json() : null).catch(() => null)
+        ))).filter(Boolean).sort((a, b) => b.ts.localeCompare(a.ts));
+        return Response.json({notes}, {headers: {'Cache-Control': 'no-store'}});
+      }
+      return new Response('Method not allowed', {status: 405});
+    }
+    // オープンデータ（OpenStreetMap Overpass API）のプロキシ: 石碑・記念碑などスポット候補を取得
+    // 公共データ活用・CORSとUA問題はサーバ側で解決。応答はOverpass JSONをそのまま返す
+    if (url.pathname === '/spots') {
+      if (request.method !== 'GET') return new Response('Method not allowed', {status: 405});
+      const lat = Number(url.searchParams.get('lat')), lng = Number(url.searchParams.get('lng'));
+      const radius = Math.min(Number(url.searchParams.get('r')) || 3000, 10000);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180)
+        return Response.json({error: 'Invalid coordinates'}, {status: 400});
+      const query = `[out:json][timeout:15];node(around:${radius},${lat},${lng})["historic"="memorial"];out body;`;
+      // Overpassは頻繁に過負荷になるため、最後の成功応答をR2にキャッシュして過負荷時にも提供する
+      const cacheKey = `spots-cache/${lat.toFixed(2)}_${lng.toFixed(2)}_${radius}.json`;
+      try {
+        const cached = await env.EVIDENCE.get(cacheKey);
+        if (cached) {
+          const j = await cached.json();
+          // 6時間以内のキャッシュはそのまま・それより古いものは過負荷時のフォールバックとして使う
+          const ageH = (Date.now() - new Date(j.fetchedAt).getTime()) / 3600000;
+          if (ageH < 6) return Response.json(j.data, {headers: {'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600', 'X-Cache': 'fresh'}});
+          env.EVIDENCE.get(cacheKey).then(() => {}); // 古いキャッシュは後で利用するため保持
+          var staleCache = j;
+        }
+      } catch (e) { /* キャッシュ読み取り失敗は無視 */ }
+      // 本家は過負荷で521になることが多い → ミラー3系統×2巡を試す（過負荷は数分で解ける）
+      let lastErr = null;
+      const hosts = ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+      outer: for (let round = 0; round < 2; round++) {
+        for (const host of hosts) {
+          if (round > 0) await new Promise(r => setTimeout(r, 3000)); // 2巡目は少し待つ
+          try {
+            const res = await fetch(host, {
+              method: 'POST',
+              headers: {'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'minyo-radar-fieldwalk/1.0'},
+              body: 'data=' + encodeURIComponent(query),
+              signal: AbortSignal.timeout(25000)
+            });
+            if (res.ok) {
+              const text = await res.text();
+              // 成功応答をR2にキャッシュ（次回の過負荷時に使う）
+              try {
+                await env.EVIDENCE.put(cacheKey, JSON.stringify({fetchedAt: new Date().toISOString(), data: JSON.parse(text)}));
+              } catch (e) { /* キャッシュ書き込み失敗は応答に影響させない */ }
+              return new Response(text, {headers: {'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600'}});
+            }
+            lastErr = res.status;
+          } catch (e) { lastErr = null; }
+          if (round === 0 && lastErr !== 504 && lastErr !== 521 && lastErr !== null) break outer; // 過負荷以外なら再試行しない
+        }
+      }
+      // すべて失敗 → 古いキャッシュがあればそれを返す（stalenessを明示）
+      if (typeof staleCache !== 'undefined') {
+        return Response.json(staleCache.data, {headers: {'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600', 'X-Cache': 'stale'}});
+      }
+      return Response.json({error: 'Overpass unavailable', status: lastErr}, {status: 502});
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', {status: 405});
     const response = await env.ASSETS.fetch(request);

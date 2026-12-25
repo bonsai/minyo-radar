@@ -1,0 +1,45 @@
+<section class="view" id="view-navmap">
+    <div class="group" style="padding:12px;">
+      <div id="navStage" style="font-size:13px;font-weight:700;margin:0 0 8px 4px;">GPS取得後に表示します</div>
+      <div id="navTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="sub navMode active" data-mode="map">地図</button>
+        <button class="sub navMode" data-mode="radar">レーダー</button>
+        <button class="sub navMode" data-mode="inner">圏内マップ</button>
+        <button class="sub navMode" data-mode="xr">XR</button>
+      </div>
+      <!-- モード: 地図（スポットマップの大画面） -->
+      <div id="navModeMap">
+        <canvas id="navMapCanvas" width="800" height="800" style="width:100%;height:auto;display:block;border-radius:14px;background:#10251a;"></canvas>
+        <div id="navMapInfo" style="font-size:12px;line-height:1.6;margin:6px 4px 0;">現在地とスポット・方角・距離を表示します</div>
+      </div>
+      <!-- モード: レーダー（発見タブのレーダーへ誘導） -->
+      <div id="navModeRadar" hidden>
+        <p style="font-size:12px;line-height:1.6;margin:0 0 8px 4px;">レーダーは「発見」タブにあります。圏内に近づくと自動でレーダー表示に切り替わります。</p>
+        <button class="sub" onclick="switchTab('discover')" style="margin:0;">発見タブへ</button>
+      </div>
+      <!-- モード: 圏内マップ（500m圏内の拡大表示） -->
+      <div id="navModeInner" hidden>
+        <canvas id="navInnerCanvas" width="800" height="800" style="width:100%;height:auto;display:block;border-radius:14px;background:#10251a;"></canvas>
+        <div id="navInnerInfo" style="font-size:12px;line-height:1.6;margin:6px 4px 0;">圏内に入ると拡大マップに切り替わります</div>
+      </div>
+      <!-- モード: XR（カメラAR） -->
+      <div id="navModeXr" hidden>
+        <p style="font-size:12px;line-height:1.6;margin:0 0 8px 4px;">XR体験は「音のみナビ」または段階開示デモに収録されています。</p>
+        <a class="sub" href="scouter.html" style="display:inline-block;margin:0 0 8px;">音のみナビを開く</a>
+        <br>
+        <a class="sub" href="https://openminyo-udc2026.pages.dev/" target="_blank" rel="noopener" style="display:inline-block;margin:0;">段階開示デモを開く</a>
+      </div>
+      <!-- 太陽コンパス -->
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;">
+        <canvas id="sunCompass" width="240" height="240" style="width:120px;height:120px;border-radius:50%;background:#0d1f15;flex:none;"></canvas>
+        <div style="flex:1;min-width:0;">
+          <div id="sunCompassInfo" style="font-size:12px;line-height:1.6;">太陽の方角とスポットの方角を重ねて表示します</div>
+          <div id="navVoice" style="font-size:12px;line-height:1.6;margin-top:4px;color:#ffb85c;"></div>
+        </div>
+      </div>
+      <label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px;">
+        <input type="checkbox" id="navTtsOn"> 音声案内（接近時に話します）
+      </label>
+      <div class="sub" style="font-size:11px;line-height:1.6;margin-top:6px;">道として通れるか未確認の方向は「道なし注意」を表示します。川・建物は通れません。</div>
+    </div>
+  </section>

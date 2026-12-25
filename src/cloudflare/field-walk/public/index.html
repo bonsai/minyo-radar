@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="css/sheet.css">
 <link rel="stylesheet" href="css/controls.css">
 <link rel="stylesheet" href="field-panel.css">
+<link rel="stylesheet" href="open-map.css">
+
 </head>
 <body>
 <header class="navbar">
@@ -24,6 +26,40 @@
   <h1>民謡レーダー</h1>
   <div id="simBadge">仮想位置でデモ中</div>
 </header>
+<!-- field-workspace-start -->
+<section id="workspaceGuide" aria-label="作業ガイド">
+  <nav aria-label="作業の入口">
+    <button data-workspace="dev">開発</button><button data-workspace="test">テスト</button><button data-workspace="ux">ユーザー体験</button>
+  </nav>
+  <div class="guideCard" aria-live="polite">
+    <strong id="guideNow">現在　ユーザー体験</strong>
+    <p id="guideNext">次　案内と記録を開始します。</p>
+    <button id="guideAction">記録を開始</button>
+  </div>
+  <section id="devGuide" hidden>
+    <h2>開発</h2><p>画面、地図データ、Worker の接続状態を確認します。</p>
+    <button id="guideCheck">環境を診断</button><p id="guideCheckResult" role="status">未診断</p>
+    <button id="guideToTest">テストへ進む</button>
+  </section>
+  <section id="testGuide" hidden>
+    <h2>テスト</h2><p>仮想位置で距離別表示と記録を確認します。実際の GPS は使用しません。</p>
+    <ol><li>仮想テストを開始</li><li>地図とレーダーの切替を確認</li><li>終了後にクラウド保存状態を確認</li></ol>
+    <button id="guideTestStart">仮想テストを開始</button>
+  </section>
+  <section id="mapLayers">
+    <h2>スポットマップのレイヤー</h2>
+    <label>公開地図の範囲 <select id="openArea"><option value="kainan">海南</option><option value="arida">有田</option></select></label>
+    <label>背景 <select id="openStyle"><option value="std">標準地図</option><option value="pale">淡色地図</option></select></label>
+    <label><input id="showBase" type="checkbox" checked> 地理院地図</label>
+    <label><input id="showRivers" type="checkbox" checked> 河川</label>
+    <p id="openMapStatus" role="status">公開地図を読み込みます。</p><span id="riverStatus" role="status"></span>
+    <button id="reloadOpenMap">地図を再読込</button>
+    <small><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">背景　国土地理院</a> /
+    <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-W05.html" target="_blank" rel="noopener">河川　国土数値情報 W05（2009年）</a>を加工</small>
+  </section>
+</section>
+<!-- field-workspace-end -->
+
 <section id="fieldPanel" aria-label="現地記録">
 <div class="field-heading">現地テストと記録</div>
 <p>大窪の地搗唄を対象に、レーダーの操作と GPS を記録します。判定中心 34.13, 135.17 は現地手順の概略値です。元データの地域座標は 34.1098, 135.2098 です。</p>
@@ -90,6 +126,13 @@
         <input type="checkbox" id="navTtsOn"> 音声案内（接近時に話します）
       </label>
       <div class="sub" style="font-size:11px;line-height:1.6;margin-top:6px;">道として通れるか未確認の方向は「道なし注意」を表示します。川・建物は通れません。</div>
+      <!-- データ×データの掛け合わせ: 民謡×OSM石碑・GPS軌跡×太陽方位 -->
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button id="btnOpenStone" class="sub" style="margin:0;">周辺の石碑を読み込む（OpenStreetMap）</button>
+        <span id="stoneDataInfo" style="font-size:11px;color:var(--muted);">読み込むと唄と石碑の共鳴ペアを表示します</span>
+      </div>
+      <div id="resonanceBox" style="margin-top:8px;padding:10px;border-radius:12px;background:#132a1d;border:1px solid #2b4a36;"></div>
+      <div id="sunWalkBox" style="margin-top:8px;padding:10px;border-radius:12px;background:#132a1d;border:1px solid #2b4a36;"></div>
     </div>
   </section>
 
@@ -122,8 +165,13 @@
       <div id="stoneMapTitle" style="font-size:13px;font-weight:700;margin:0 4px 6px;">スポットマップ</div>
       <canvas id="stoneMap" width="800" height="560" style="width:100%;height:auto;display:block;border-radius:14px;background:#10251a;"></canvas>
       <div id="stoneMapInfo" style="font-size:12px;line-height:1.6;margin:6px 4px 0;">GPS取得後に現在地とスポット地点を表示します（座標は概略）</div>
+      <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button id="btnOpenData" class="sub" style="margin:0;">公開地図レイヤーを設定</button>
+        <span id="openDataInfo" style="font-size:11px;color:var(--muted);">国土地理院・国土数値情報</span>
+      </div>
     </div>
     <a class="scouterLink" href="scouter.html">▶ スカウター（音のみナビ）</a>
+    <a class="scouterLink" href="nav.html">▶ ナビ（7つの道具・対話型）</a>
   </section>
 
   <!-- タブ: コレクション -->
@@ -1108,5 +1156,88 @@ const _navRender = render;
 render = function(){ _navRender(); try { navUpdate(); } catch(e){} };
 </script>
 <script src="field-panel.js"></script>
+<script src="open-map.js"></script>
+<script src="field-guide.js"></script>
+<script>
+// ===== データ×データの掛け合わせ（新しい体験） =====
+// 1) 民謡スポット × OSM石碑 = 「共鳴ペア」: 唄の圏内にある石碑にその場所の唄を結びつける
+// 2) GPS軌跡 × 太陽方位 = 「太陽と歩いた記録」: どの方位をどれだけ歩き、太陽とどう重なったか
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  let OSM_SPOTS = [];
+  // worker /spots（Overpass プロキシ）で周辺の石碑・記念碑を取得
+  async function loadStones(){
+    const btn = $('btnOpenStone'), info = $('stoneDataInfo');
+    if (!btn || !myPos) { if (info) info.textContent = 'GPS取得後に読み込めます'; return; }
+    btn.disabled = true; info.textContent = '読み込み中…';
+    try {
+      const res = await fetch(`/spots?lat=${myPos.lat}&lng=${myPos.lng}&r=5000`);
+      const data = await res.json();
+      if (!res.ok || !data.elements) throw new Error(data.error || 'HTTP ' + res.status);
+      OSM_SPOTS = data.elements
+        .map(e => ({lat: e.lat ?? e.center?.lat, lng: e.lon ?? e.center?.lon,
+          name: e.tags?.name || e.tags?.['name:ja'] || '名称のない石碑', osm: `${e.type}/${e.id}`}))
+        .filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lng));
+      info.textContent = `OpenStreetMap から ${OSM_SPOTS.length}件の石碑を読み込みました`;
+      renderResonance();
+    } catch (e) {
+      info.textContent = `読み込みに失敗しました（${e.message}）。時間をおいて再試行してください`;
+    } finally { btn.disabled = false; }
+  }
+  // 共鳴ペア: 石碑が民謡スポットの圏内（radius_m・既定500m）に入る組み合わせ
+  function resonancePairs(){
+    const pairs = [];
+    for (const spot of SPOTS) for (const st of OSM_SPOTS) {
+      const d = haversineKm(spot.lat, spot.lng, st.lat, st.lng) * 1000;
+      if (d <= (spot.radius_m || 500)) pairs.push({spot, stone: st, distM: Math.round(d)});
+    }
+    return pairs.sort((a,b) => a.distM - b.distM);
+  }
+  function renderResonance(){
+    const box = $('resonanceBox'); if (!box) return;
+    if (!OSM_SPOTS.length) { box.innerHTML = '<small style="color:#7fae8f">石碑を読み込むと、唄と石碑の共鳴ペアが表示されます</small>'; return; }
+    const pairs = resonancePairs();
+    if (!pairs.length) { box.innerHTML = `<small style="color:#7fae8f">圏内の共鳴ペアはまだありません（石碑${OSM_SPOTS.length}件×唄${SPOTS.length}件）</small>`; return; }
+    const rows = pairs.slice(0,6).map(p =>
+      `<div style="font-size:12px;line-height:1.7;">● <b>${p.stone.name}</b>（${p.distM}m）×「${p.spot.song}」${p.spot.place || ''}</div>`).join('');
+    box.innerHTML = `<small style="color:#7dff9e;font-weight:700;">共鳴ペア ${pairs.length}件</small>${rows}`;
+  }
+  // 太陽×歩行: points間の移動ベクトルを30度12binに集計し、太陽方位bin±1の割合を出す
+  function sunWalkSummary(){
+    const pts = window.__fieldSessionRef?.points || [];
+    if (pts.length < 2) return null;
+    const kx = 111320*Math.cos((myPos?.lat || 34.13)*Math.PI/180), ky = 110540;
+    const bins = new Array(12).fill(0);
+    for (let i=1;i<pts.length;i++){
+      const dx=(pts[i].lng-pts[i-1].lng)*kx, dy=(pts[i].lat-pts[i-1].lat)*ky;
+      const m = Math.hypot(dx,dy);
+      if (m < 2) continue; // 2m未満はGPSノイズ
+      bins[Math.floor(((Math.atan2(dx,dy)*180/Math.PI+360)%360)/30)%12] += m;
+    }
+    const total = bins.reduce((a,b)=>a+b,0);
+    if (total <= 0) return null;
+    const sunAz = sunAzimuth(new Date()), sunBin = Math.floor(sunAz/30)%12;
+    const toward = (bins[sunBin]+bins[(sunBin+11)%12]+bins[(sunBin+1)%12]) / total;
+    return {total, sunAz, towardPct: Math.round(toward*100),
+      topDir: NAV.dirs[bins.indexOf(Math.max(...bins))], topPct: Math.round(Math.max(...bins)/total*100),
+      sunDir: NAV.dirs[sunBin]};
+  }
+  function renderSunWalk(){
+    const box = $('sunWalkBox'); if (!box) return;
+    const s = sunWalkSummary();
+    if (!s) { box.innerHTML = '<small style="color:#7fae8f">歩くと「太陽と歩いた記録」が表示されます（GPS軌跡×太陽方位の掛け合わせ）</small>'; return; }
+    box.innerHTML = `<small style="color:#7dff9e;font-weight:700;">太陽と歩いた記録</small>
+      <div style="font-size:12px;line-height:1.7;">歩いた総距離 約${Math.round(s.total)}m・最多方向 <b>${s.topDir}</b>（${s.topPct}%）</div>
+      <div style="font-size:12px;line-height:1.7;">太陽は${s.sunDir}（${Math.round(s.sunAz)}°）・太陽を向いて歩いた割合 <b>${s.towardPct}%</b></div>
+      <div style="font-size:11px;color:#7fae8f;line-height:1.6;">${s.towardPct >= 50 ? '太陽に向かって歩いた唄めぐりでした' : '太陽を背にして歩いた唄めぐりでした'}</div>`;
+  }
+  $('btnOpenStone')?.addEventListener('click', loadStones);
+  renderResonance(); renderSunWalk();
+  setInterval(renderSunWalk, 5000);
+})();
+</script>
+
+
 </body>
 </html>
