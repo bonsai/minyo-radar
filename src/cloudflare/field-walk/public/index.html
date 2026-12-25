@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<script>const fieldMemoryStore=(()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2c5a36">
@@ -17,8 +18,6 @@
 <link rel="stylesheet" href="css/sheet.css">
 <link rel="stylesheet" href="css/controls.css">
 <link rel="stylesheet" href="field-panel.css">
-<link rel="stylesheet" href="open-map.css">
-
 </head>
 <body>
 <header class="navbar">
@@ -26,116 +25,117 @@
   <h1>民謡レーダー</h1>
   <div id="simBadge">仮想位置でデモ中</div>
 </header>
-<!-- field-workspace-start -->
-<section id="workspaceGuide" aria-label="作業ガイド">
-  <nav aria-label="作業の入口">
-    <button data-workspace="dev">開発</button><button data-workspace="test">テスト</button><button data-workspace="ux">ユーザー体験</button>
-  </nav>
-  <div class="guideCard" aria-live="polite">
-    <strong id="guideNow">現在　ユーザー体験</strong>
-    <p id="guideNext">次　案内と記録を開始します。</p>
-    <button id="guideAction">記録を開始</button>
+<section id="fieldPanel" aria-label="現地案内と記録">
+  <p id="targetInfo"></p>
+  <div class="legend" aria-label="地図の凡例">
+    <span><b class="selfMark">人</b> 青丸＝自分</span>
+    <span><b class="goalMark">■</b> オレンジ四角＝目的地</span>
   </div>
-  <section id="devGuide" hidden>
-    <h2>開発</h2><p>画面、地図データ、Worker の接続状態を確認します。</p>
-    <button id="guideCheck">環境を診断</button><p id="guideCheckResult" role="status">未診断</p>
-    <button id="guideToTest">テストへ進む</button>
-  </section>
-  <section id="testGuide" hidden>
-    <h2>テスト</h2><p>仮想位置で距離別表示と記録を確認します。実際の GPS は使用しません。</p>
-    <ol><li>仮想テストを開始</li><li>地図とレーダーの切替を確認</li><li>終了後にクラウド保存状態を確認</li></ol>
-    <button id="guideTestStart">仮想テストを開始</button>
-  </section>
-  <section id="mapLayers">
-    <h2>スポットマップのレイヤー</h2>
-    <label>公開地図の範囲 <select id="openArea"><option value="kainan">海南</option><option value="arida">有田</option></select></label>
-    <label>背景 <select id="openStyle"><option value="std">標準地図</option><option value="pale">淡色地図</option></select></label>
-    <label><input id="showBase" type="checkbox" checked> 地理院地図</label>
-    <label><input id="showRivers" type="checkbox" checked> 河川</label>
-    <p id="openMapStatus" role="status">公開地図を読み込みます。</p><span id="riverStatus" role="status"></span>
-    <button id="reloadOpenMap">地図を再読込</button>
-    <small><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">背景　国土地理院</a> /
-    <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-W05.html" target="_blank" rel="noopener">河川　国土数値情報 W05（2009年）</a>を加工</small>
-  </section>
+  <div id="guideText" role="status">位置情報を待っています</div>
+  <div id="positionControls">
+    <button id="positionBtn">現在位置を取得</button>
+    <span id="positionStatus" role="status">GPS 未取得</span>
+    <details><summary>現在座標を表示</summary><output id="positionCoords">未取得</output></details>
+  </div>
+  <div id="walkCompanion">
+    <img id="tanuki" src="tanuki.svg" alt="狸の案内役" width="72" height="72">
+    <div id="walkBubble" role="status" aria-live="polite">歩き始めると、ここで声をかけます。</div>
+  </div>
+  <div id="tanukiTrail" hidden aria-label="目的地への近さ"><img id="tanukiPaw" src="tanuki.svg" alt="" aria-hidden="true"></div>
+  <div id="cluePanel" hidden>
+    <h2>狸の手掛かり</h2>
+    <p id="clueSun"></p><p id="clueSea"></p><p id="clueLandmark"></p>
+    <button id="listenClue">声でもう一度聞く</button>
+    <small>方位は直線の目安です。目印が見えない場合もあります。道路や橋を確認してください。</small>
+    <details><summary>目印の出典</summary>
+      <a href="https://eki.jr-odekake.net/premises?id=0622086" target="_blank" rel="noopener">加茂郷駅</a> /
+      <a href="https://eki.jr-odekake.net/top?id=0622085" target="_blank" rel="noopener">下津駅</a> /
+      <a href="https://www.pref.wakayama.lg.jp/prefg/080500/kowan/washimo/06wakaura.html" target="_blank" rel="noopener">和歌山県の港湾情報</a>
+    </details>
+  </div>
+  <button id="safetyMap" hidden>安全のため地図を開く</button>
+  <div id="sunText"></div>
+  <svg id="sunCompass" viewBox="0 0 180 180" aria-label="北を上にした太陽と目的地の方位">
+    <circle cx="90" cy="90" r="65" fill="#173328" stroke="#789487"/>
+    <text x="90" y="15" text-anchor="middle" fill="white">北</text>
+    <text x="90" y="174" text-anchor="middle" fill="white">南</text>
+    <text x="10" y="95" fill="white">西</text><text x="157" y="95" fill="white">東</text>
+    <g id="sunNeedle"><path d="M90 90 L90 32" stroke="#ffc54e" stroke-width="5"/><circle cx="90" cy="32" r="8" fill="#ffc54e"/></g>
+    <g id="goalNeedle"><path d="M90 90 L90 43" stroke="#ff8726" stroke-width="4"/><rect x="83" y="36" width="14" height="14" fill="#ff8726"/></g>
+    <circle cx="90" cy="90" r="6" fill="#3785ff"/>
+  </svg>
+  <div class="guideActions">
+    <button id="voiceBtn" aria-pressed="false">音声案内を有効にする</button>
+    <button id="autoBtn" aria-pressed="true" aria-label="距離による自動切替">AUTO ON</button>
+  </div>
+  <div class="toolCaption">ツール</div>
+  <div id="guideTabs" role="tablist" aria-label="案内ツール">
+    <button role="tab" data-stage="map" aria-selected="true">地図</button>
+    <button role="tab" data-stage="radar" aria-selected="false">レーダー</button>
+    <button role="tab" data-stage="range" aria-selected="false">圏内マップ</button>
+    <button role="tab" data-stage="xr" aria-selected="false">XR</button>
+  </div>
+  <div id="mapPanel">
+    <h2>スポットマップ</h2>
+    <div class="layers">
+      <label>背景 <select id="baseLayer"><option value="std">標準地図</option><option value="pale">淡色地図</option></select></label>
+      <label><input type="checkbox" id="riverLayer" checked> 河川</label>
+      <label><input type="checkbox" id="trailLayer" checked> 歩いた軌跡</label>
+      <label><input type="checkbox" id="sunLayer" checked> 太陽方位</label>
+    </div>
+    <canvas id="guideMap" width="800" height="600" aria-label="現在地と目的地の地図"></canvas>
+    <div class="mapActions"><button id="zoomOut">縮小</button><button id="zoomIn">拡大</button><button id="recenter">全体表示</button></div>
+    <small><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">背景地図：国土地理院</a> ／
+    <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-W05.html" target="_blank" rel="noopener">河川：国土数値情報 W05（2009年・和歌山県）</a>を加工。現況を確認してください。</small>
+  </div>
+  <div id="radarPanel" hidden></div>
+  <div id="rangePanel" hidden>
+    <h2>圏内スポットマップ</h2>
+    <p>自分と目的地を示す簡易図です。必要なレイヤーだけ表示できます。</p>
+    <div class="layers" id="rangeLayers">
+      <label><input id="rangeRadius" type="checkbox" checked> 圏内円</label>
+      <label><input id="rangeTrail" type="checkbox"> 軌跡</label>
+      <label><input id="rangeSun" type="checkbox" checked> 太陽</label>
+      <label><input id="rangeLandmarks" type="checkbox"> 目印・海側</label>
+    </div>
+    <canvas id="rangeMap" width="800" height="600" aria-label="目的地の圏内マップ"></canvas>
+    <div id="rangeStatus"></div>
+  </div>
+  <div id="xrPanel" hidden>
+    <p>カメラ映像に方位を重ねます。目印と安全を確認し、歩行中の画面操作は避けてください。</p>
+    <button id="xrStart">カメラ表示を開始</button><button id="xrStop" disabled>カメラ表示を停止</button>
+    <div class="xrView"><video id="fieldPreview" autoplay muted playsinline></video>
+      <div id="xrGoal" class="cameraMark" hidden>■ 目的地</div>
+      <div id="xrSun" class="cameraMark" hidden>☀ 太陽</div>
+      <div id="xrOverlay">方位を取得中</div></div>
+    <small>方位センサーによる概略表示です。太陽を直接見たり、カメラを太陽に向けたりしないでください。</small>
+  </div>
+  <p class="caution">目的地は概略座標です。案内は直線方位です。川を渡る場所や私有地を指示しません。道路・橋・現地標識を確認してください。</p>
+  <details id="recordControls" open>
+    <summary>現地テストとクラウド記録</summary>
+    <label>記録モード <select id="fieldMode"><option value="field">海南・現地 GPS</option><option value="test">仮想テスト</option></select></label>
+    <label id="testAreaLabel" hidden>テスト対象 <select id="testArea"><option value="kainan">海南・大窪</option><option value="arida">有田みかん摘み唄</option></select></label>
+    <label><input type="checkbox" id="fieldCamera"> 圏内で写真3枚・約90秒の動画を自動撮影</label>
+<label>カメラ <select id="cameraFacing"><option value="user">インカメラ</option><option value="environment">外カメラ</option></select></label>
+<label><input type="checkbox" id="walkVideo"> 歩行中も動画をクラウド記録</label>
+<small>動画はマイクを使用しません。画面を開いたままにしてください。</small>
+<div id="walkPreview" hidden><small>歩行動画を記録中</small><video id="walkPreviewVideo" autoplay muted playsinline></video></div>
+    <small>撮影時は石碑にカメラを向けてください。動画形式は端末に依存します。GPS・写真・動画・操作・フィードバックは認証付きのクラウド JSON に送信します。</small>
+    <button id="fieldStart">案内と記録を開始</button><button id="fieldEnd" disabled>終了してクラウドに保存</button>
+    <button id="retryUpload" hidden>送信を再試行</button>
+    <div id="fieldState" role="status">開始前</div><div id="fieldMetrics"></div>
+    <details id="feedbackPanel"><summary>体験の記録・フィードバック</summary>
+      <div id="fieldEvents"><button data-kind="発見">発見</button><button data-kind="移動">移動</button><button data-kind="反応">反応</button><button data-kind="体験">体験</button></div>
+      <label>そのときの一言<textarea id="fieldNote"></textarea></label>
+      <label>このアプリがなかったら立ち寄りましたか<textarea id="fieldJudge"></textarea></label>
+      <label>問題・改善点<textarea id="fieldIssue"></textarea></label>
+      <button id="fieldFeedback">フィードバックを送信</button><div id="feedbackState" role="status"></div>
+    </details>
+  </details>
 </section>
-<!-- field-workspace-end -->
 
-<section id="fieldPanel" aria-label="現地記録">
-<div class="field-heading">現地テストと記録</div>
-<p>大窪の地搗唄を対象に、レーダーの操作と GPS を記録します。判定中心は大窪集会場（34.112987, 135.207681・集会所/バス停）です。</p>
-<label>記録モード <select id="fieldMode"><option value="field">現地 GPS</option><option value="test">仮想テスト</option></select></label>
-<label><input type="checkbox" id="fieldCamera"> 到達時に写真と動画を撮影</label>
-<small>カメラを選ぶと開始時に許可を求めます。画面を表示し、スポットにカメラを向けてください。</small>
-<button id="fieldStart">レーダーと記録を開始</button><button id="fieldEnd" disabled>終了してクラウドに保存</button>
-<div id="fieldState" role="status">開始前</div>
-<div id="fieldMetrics"></div><video id="fieldPreview" autoplay muted playsinline hidden></video>
-<details id="feedbackPanel"><summary>体験の記録・フィードバック</summary>
-<div id="fieldEvents"><button data-kind="発見">発見</button><button data-kind="移動">移動</button><button data-kind="反応">反応</button><button data-kind="体験">体験</button></div>
-<label>そのときの一言<textarea id="fieldNote" placeholder="気づいたことをそのまま記入"></textarea></label>
-<div id="behaviorQuestions"></div>
-<label>このアプリがなかったらスポットに立ち寄りましたか<textarea id="fieldJudge"></textarea></label>
-<label>問題・改善点<textarea id="fieldIssue"></textarea></label>
-<button id="fieldFeedback">フィードバックを保存</button><div id="feedbackState"></div>
-</details>
-<button id="fieldDownload" disabled>記録を ZIP で保存</button>
-<button id="fieldNew" hidden>新しい記録を開始</button>
-</section>
 
 <main>
-  <!-- タブ: ナビ（距離別モード切替・太陽コンパス・音声案内） -->
-  <section class="view" id="view-navmap">
-    <div class="group" style="padding:12px;">
-      <div id="navStage" style="font-size:13px;font-weight:700;margin:0 0 8px 4px;">GPS取得後に表示します</div>
-      <div id="navTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-        <button class="sub navMode active" data-mode="map">地図</button>
-        <button class="sub navMode" data-mode="radar">レーダー</button>
-        <button class="sub navMode" data-mode="inner">圏内マップ</button>
-        <button class="sub navMode" data-mode="xr">XR</button>
-      </div>
-      <!-- モード: 地図（スポットマップの大画面） -->
-      <div id="navModeMap">
-        <canvas id="navMapCanvas" width="800" height="800" style="width:100%;height:auto;display:block;border-radius:14px;background:#10251a;"></canvas>
-        <div id="navMapInfo" style="font-size:12px;line-height:1.6;margin:6px 4px 0;">現在地とスポット・方角・距離を表示します</div>
-      </div>
-      <!-- モード: レーダー（発見タブのレーダーへ誘導） -->
-      <div id="navModeRadar" hidden>
-        <p style="font-size:12px;line-height:1.6;margin:0 0 8px 4px;">レーダーは「発見」タブにあります。圏内に近づくと自動でレーダー表示に切り替わります。</p>
-        <button class="sub" onclick="switchTab('discover')" style="margin:0;">発見タブへ</button>
-      </div>
-      <!-- モード: 圏内マップ（500m圏内の拡大表示） -->
-      <div id="navModeInner" hidden>
-        <canvas id="navInnerCanvas" width="800" height="800" style="width:100%;height:auto;display:block;border-radius:14px;background:#10251a;"></canvas>
-        <div id="navInnerInfo" style="font-size:12px;line-height:1.6;margin:6px 4px 0;">圏内に入ると拡大マップに切り替わります</div>
-      </div>
-      <!-- モード: XR（カメラAR） -->
-      <div id="navModeXr" hidden>
-        <p style="font-size:12px;line-height:1.6;margin:0 0 8px 4px;">XR体験は「音のみナビ」または段階開示デモに収録されています。</p>
-        <a class="sub" href="scouter.html" style="display:inline-block;margin:0 0 8px;">音のみナビを開く</a>
-        <br>
-        <a class="sub" href="https://openminyo-udc2026.pages.dev/" target="_blank" rel="noopener" style="display:inline-block;margin:0;">段階開示デモを開く</a>
-      </div>
-      <!-- 太陽コンパス -->
-      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;">
-        <canvas id="sunCompass" width="240" height="240" style="width:120px;height:120px;border-radius:50%;background:#0d1f15;flex:none;"></canvas>
-        <div style="flex:1;min-width:0;">
-          <div id="sunCompassInfo" style="font-size:12px;line-height:1.6;">太陽の方角とスポットの方角を重ねて表示します</div>
-          <div id="navVoice" style="font-size:12px;line-height:1.6;margin-top:4px;color:#ffb85c;"></div>
-        </div>
-      </div>
-      <label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px;">
-        <input type="checkbox" id="navTtsOn"> 音声案内（接近時に話します）
-      </label>
-      <div class="sub" style="font-size:11px;line-height:1.6;margin-top:6px;">道として通れるか未確認の方向は「道なし注意」を表示します。川・建物は通れません。</div>
-      <!-- データ×データの掛け合わせ: 民謡×OSM石碑・GPS軌跡×太陽方位 -->
-      <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button id="btnOpenStone" class="sub" style="margin:0;">周辺の石碑を読み込む（OpenStreetMap）</button>
-        <span id="stoneDataInfo" style="font-size:11px;color:var(--muted);">読み込むと唄と石碑の共鳴ペアを表示します</span>
-      </div>
-      <div id="resonanceBox" style="margin-top:8px;padding:10px;border-radius:12px;background:#132a1d;border:1px solid #2b4a36;"></div>
-      <div id="sunWalkBox" style="margin-top:8px;padding:10px;border-radius:12px;background:#132a1d;border:1px solid #2b4a36;"></div>
-    </div>
-  </section>
-
   <!-- タブ: 発見 -->
   <section class="view active" id="view-discover">
     <div id="radarWrap">
@@ -156,22 +156,17 @@
         </g>
         <g id="dots"></g>
         <g id="trail"></g>
-        <circle cx="200" cy="200" r="5" fill="#fff"/>
+        <circle cx="200" cy="200" r="13" fill="#1769df" stroke="white" stroke-width="2"/><text x="200" y="205" text-anchor="middle" fill="white" font-size="13">人</text>
       </svg>
     </div>
     <div id="status">位置情報を待っています…</div>
     <div id="nearest"></div>
-    <div id="stoneMapWrap" style="margin:10px auto;max-width:400px;">
-      <div id="stoneMapTitle" style="font-size:13px;font-weight:700;margin:0 4px 6px;">スポットマップ</div>
-      <canvas id="stoneMap" width="800" height="560" style="width:100%;height:auto;display:block;border-radius:14px;background:#10251a;"></canvas>
-      <div id="stoneMapInfo" style="font-size:12px;line-height:1.6;margin:6px 4px 0;">GPS取得後に現在地とスポット地点を表示します（座標は概略）</div>
-      <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button id="btnOpenData" class="sub" style="margin:0;">公開地図レイヤーを設定</button>
-        <span id="openDataInfo" style="font-size:11px;color:var(--muted);">国土地理院・国土数値情報</span>
-      </div>
+    <div id="spotMapWrap" style="margin:10px auto;max-width:400px;">
+      <div id="spotMapTitle" style="font-size:13px;font-weight:700;margin:0 4px 6px;">スポットマップ</div>
+      <canvas id="spotMap" width="800" height="560" style="width:100%;height:auto;display:block;border-radius:14px;background:#10251a;"></canvas>
+      <div id="spotMapInfo" style="font-size:12px;line-height:1.6;margin:6px 4px 0;">GPS取得後に現在地とスポットを表示します（座標は概略）</div>
     </div>
     <a class="scouterLink" href="scouter.html">▶ スカウター（音のみナビ）</a>
-    <a class="scouterLink" href="nav.html">▶ ナビ（7つの道具・対話型）</a>
   </section>
 
   <!-- タブ: コレクション -->
@@ -281,10 +276,6 @@
 
 <!-- タブバー -->
 <nav id="tabbar">
-  <button class="tab" data-view="navmap" aria-label="ナビ">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z"/></svg>
-    ナビ
-  </button>
   <button class="tab active" data-view="discover" aria-label="発見">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
     発見
@@ -323,7 +314,7 @@ const SPOTS_FALLBACK = [
  {id:"wakayama-mikan",song:"みかん摘み唄",place:"有田市",lat:34.0831,lng:135.1276,radius_m:500,theme:"みかん籠",memory:"有田みかんの摘み唄。県のアーカイブに歌詞が残る。",hint:"畑のほうから、手仕事の唄"},
  {id:"wakayama-nachi-dengaku",song:"那智の田楽",place:"東牟婁郡那智勝浦町",lat:33.6259,lng:135.9411,radius_m:500,theme:"扇と田楽",memory:"那智の田楽。扇祭りで知られる那智大社の芸能。",hint:"祭りの音が近づいてくる"},
  {id:"wakayama-kouchi",song:"河内祭の御舟行事",place:"東牟婁郡古座川町",lat:33.5317,lng:135.8146,radius_m:500,theme:"御舟",memory:"河内祭の御舟行事。熊野の海の祭り。",hint:"海の祭りの気配"},
- {id:"wakayama-okubo-jitsuki",song:"大窪の地搗唄",place:"海南市下津町大窪",adr:"和歌山県海南市下津町大窪（大窪集会場）",lat:34.112987,lng:135.207681,radius_m:500,theme:"地搗き",memory:"地搗き（地固め）の労働の唄。和歌山県文化情報アーカイブに音源と歌詞全文。地搗きはイベントで実演もされる。",hint:"足元から、土を搗く音のリズム"},
+ {id:"wakayama-okubo-jitsuki",song:"大窪の地搗唄",place:"海南市下津町大窪",lat:34.13,lng:135.17,radius_m:500,theme:"地搗き",memory:"地搗き（地固め）の労働の唄。和歌山県文化情報アーカイブに音源と歌詞全文。地搗きはイベントで実演もされる。",hint:"足元から、土を搗く音のリズム"},
  {id:"wakayama-kumanogawa-ikada",song:"熊野川筏節",place:"新宮市熊野川町",lat:33.83,lng:135.97,radius_m:500,theme:"筏流し",memory:"熊野川の筏流しの唄。山の木を川で運んだ労働の記録。",hint:"川のほうから、木の流れる気配"}
 ];
 let SPOTS = SPOTS_FALLBACK;
@@ -354,12 +345,13 @@ async function loadSpots(){
     } else {
       throw new Error("bad data format");
     }
-    localStorage.setItem("minyo-spots-cache-" + SPOTS_URL, JSON.stringify(SPOTS));
+    SPOTS = SPOTS.filter(s => s.id === (window.fieldTargetId || "wakayama-okubo-jitsuki"));
   }catch(e){
-    const cached = localStorage.getItem("minyo-spots-cache-" + SPOTS_URL);
+    const cached = fieldMemoryStore.getItem("minyo-spots-cache-" + SPOTS_URL);
     if(cached){ try{ SPOTS = JSON.parse(cached); }catch(_){} }
     console.warn("spots fetch failed, using fallback", e);
   }
+  SPOTS = SPOTS.filter(s => s.id === (window.fieldTargetId || "wakayama-okubo-jitsuki"));
   SPOT_CLUSTERS = buildClusters();
   renderMedals();
   if(myPos) render();
@@ -369,7 +361,7 @@ const LANDMARKS = [
 ];
 const RANGE_KM = 32, CX = 200, CY = 200, R = 190;
 const CLUSTER_KM = 4.0; // #39: 4km以内の密集スポットはクラスタ代表のみ表示
-const got = new Set(JSON.parse(localStorage.getItem("minyo-medals") || "[]"));
+const got = new Set(JSON.parse(fieldMemoryStore.getItem("minyo-medals") || "[]"));
 
 // ===== Field test raw-data logger (localStorage, export as JSONL/CSV) =====
 const FIELD_LOG_KEY = "minyo-field-log-v1";
@@ -382,10 +374,10 @@ const FieldLog = {
   sessionId: (crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2)),
   startedAt: new Date().toISOString(),
   _load() {
-    try { return JSON.parse(localStorage.getItem(FIELD_LOG_KEY) || "[]"); } catch (_) { return []; }
+    return [];
   },
   _save(rows) {
-    try { localStorage.setItem(FIELD_LOG_KEY, JSON.stringify(rows.slice(-this.max))); } catch (e) { console.warn("field log save failed", e); }
+    // Events are streamed to the cloud by the field recorder.
   },
   meta() {
     return {
@@ -399,7 +391,7 @@ const FieldLog = {
     };
   },
   rows() { return this._load(); },
-  clear() { localStorage.removeItem(FIELD_LOG_KEY); this._refresh(); },
+  clear() { fieldMemoryStore.removeItem(FIELD_LOG_KEY); this._refresh(); },
   log(type, data = {}, force = false) {
     if (!this.enabled && !force) return null;
     const now = new Date();
@@ -669,10 +661,10 @@ function render(){
     const rr = (dist / RANGE_KM) * R;
     const x = CX + rr * Math.sin(brg), y = CY - rr * Math.cos(brg);
     const inCluster = s._cluster && !s._isClusterRep;
-    const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
-    c.setAttribute("cx",x); c.setAttribute("cy",y);
-    c.setAttribute("r", Math.max(5, 13 - dist/3) * (inCluster ? 0.7 : 1));
-    c.setAttribute("class","dot" + (got.has(s.id) ? " got" : "") + (inCluster ? " dim" : ""));
+    const c = document.createElementNS("http://www.w3.org/2000/svg","rect");
+    c.setAttribute("x",x-8); c.setAttribute("y",y-8);
+    c.setAttribute("width",16); c.setAttribute("height",16);
+    c.setAttribute("fill","#f58200"); c.setAttribute("stroke","white");
     g.appendChild(c);
     const t = document.createElementNS("http://www.w3.org/2000/svg","text");
     t.setAttribute("x", x+12); t.setAttribute("y", y+4); t.setAttribute("class","dotLabel" + (inCluster ? " dim" : ""));
@@ -706,12 +698,12 @@ function render(){
     nearest.textContent = inRangeSpot ? "" : "いちばん近い気配まで " + (best._dist < 1 ? Math.round(best._dist*1000)+"m" : best._dist.toFixed(1)+"km");
     if(!inRangeSpot) status.textContent = best._dist <= RANGE_KM ? best.hint : "レーダーの輪（8里）の外。もっと近づくと何か出てくる";
   }
-  renderStoneMap(best);
+  renderSpotMap(best);
   renderMedals();
 }
 
-function renderStoneMap(best){
-  const cv=document.getElementById("stoneMap"); if(!cv||!myPos||!best) return;
+function renderSpotMap(best){
+  const cv=document.getElementById("spotMap"); if(!cv||!myPos||!best) return;
   const ctx=cv.getContext("2d"), W=cv.width, H=cv.height;
   ctx.clearRect(0,0,W,H);
   // local equirectangular projection, north up, metres
@@ -744,8 +736,8 @@ function renderStoneMap(best){
   ctx.strokeStyle="#fff"; ctx.lineWidth=4; ctx.stroke();
   const dirs=["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
   const brg=bearingDeg(myPos.lat,myPos.lng,best.lat,best.lng);
-  const info=document.getElementById("stoneMapInfo");
-  if(info) info.textContent=best.song+"（"+best.place+"）まで "+(distM<1000?Math.round(distM)+"m":(distM/1000).toFixed(1)+"km")+"・"+dirs[Math.round(brg/22.5)%16]+"（"+Math.round(brg)+"°）。青丸=現在地、橙=スポット地点、円は圏内"+(best.radius_m||500)+"m。座標は概略。";
+  const info=document.getElementById("spotMapInfo");
+  if(info) info.textContent=best.song+"（"+best.place+"）まで "+(distM<1000?Math.round(distM)+"m":(distM/1000).toFixed(1)+"km")+"・"+dirs[Math.round(brg/22.5)%16]+"（"+Math.round(brg)+"°）。青丸=現在地、橙=スポット、円は圏内"+(best.radius_m||500)+"m。座標は概略。";
 }
 function beep(){ try{ const ctx = new (window.AudioContext||window.webkitAudioContext)();
   [0,0.18,0.36].forEach((d,i)=>{ const o=ctx.createOscillator(), gn=ctx.createGain();
@@ -805,7 +797,7 @@ document.getElementById("medalBtn").addEventListener("click", ()=>{
   if(!inRangeSpot) return;
   const wasNew = !got.has(inRangeSpot.id);
   got.add(inRangeSpot.id);
-  localStorage.setItem("minyo-medals", JSON.stringify([...got]));
+  fieldMemoryStore.setItem("minyo-medals", JSON.stringify([...got]));
   document.getElementById("medalBtn").textContent = "獲得済みのメダル";
   FieldLog.logEvent("medal_get", { spotId: inRangeSpot.id, spotName: inRangeSpot.song, wasNew }, true);
   if(navigator.vibrate) navigator.vibrate(200);
@@ -920,7 +912,7 @@ async function startGeo(){
       navigator.permissions.query({ name:"geolocation" })
         .then(r => {
           FieldLog.logEvent("geo_permission_state", { note: r.state }, true);
-          if(r.state === "denied") enterDemoMode("位置情報が拒否されたため、仮想位置でデモします（再読込で再試行）", { code: 1, message: "permission denied" });
+          if(r.state === "denied") window.dispatchEvent(new CustomEvent("field-gps-error",{detail:{code:1,message:"位置情報が拒否されました"}}));
         })
         .catch((e)=>{ FieldLog.logEvent("permissions_query_error", { note: String(e) }); });
     }
@@ -928,7 +920,7 @@ async function startGeo(){
       p => onFix(p, null, "watchPosition"),
       (e) => onErr(e, "watchPosition"), opts);
   } else {
-    enterDemoMode("この端末では位置情報が使えないため、仮想位置でデモします", { code: 0, message: "geolocation unavailable" });
+    window.dispatchEvent(new CustomEvent("field-gps-error",{detail:{code:0,message:"位置情報が利用できません"}}));
   }
 }
 let walkTimer = null;
@@ -1007,237 +999,9 @@ loadSpots();
 <script>
 if(false && 'serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 </script>
-<script>
-// ===== ナビ（VON-71/72）: 距離別モード切替・太陽コンパス・音声案内 =====
-const NAV = {
-  stage: null, mode: 'map', tts: null, lastSpoken: '', lastSpokenAt: 0,
-  dirs: ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"]
-};
-function navSpeak(text){
-  const box = document.getElementById('navVoice');
-  if (box) box.textContent = '🔊 ' + text;
-  if (!document.getElementById('navTtsOn')?.checked || !('speechSynthesis' in window)) return;
-  const now = Date.now();
-  if (text === NAV.lastSpoken && now - NAV.lastSpokenAt < 30000) return; // 同一文言は30秒に1回
-  NAV.lastSpoken = text; NAV.lastSpokenAt = now;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang='ja-JP'; speechSynthesis.speak(u); } catch(e){}
-}
-// 太陽の方位角（簡易式・低精度だが方角の目安として十分）:
-// 太陽は北緯では夏は北東上り→南中→南西、冬は南東→南。正午ごろに南（180°）。
-// date から概略方位角を返す（度・0=北）。
-function sunAzimuth(date){
-  const h = date.getHours() + date.getMinutes()/60;
-  // 6時=東(90°)、12時=南(180°)、18時=西(270°) の線形近似
-  return (90 + (h - 6) * 15 + 360) % 360;
-}
-function renderSunCompass(sunAz, stoneBrg){
-  const cv = document.getElementById('sunCompass'); if(!cv) return;
-  const ctx = cv.getContext('2d'), W=cv.width, cx=W/2, cy=W/2, R=W/2-12;
-  ctx.clearRect(0,0,W,W);
-  // 外周
-  ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2);
-  ctx.strokeStyle='rgba(255,255,255,.25)'; ctx.lineWidth=2; ctx.stroke();
-  // 方位ラベル
-  ctx.fillStyle='rgba(255,255,255,.7)'; ctx.font='bold 16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('北',cx,cy-R+2); ctx.fillText('南',cx,cy+R-2);
-  ctx.fillText('東',cx+R-2,cy); ctx.fillText('西',cx-R+2,cy);
-  // 太陽（黄色い丸）
-  const sa = sunAz*Math.PI/180 - Math.PI/2;
-  ctx.beginPath(); ctx.arc(cx+Math.cos(sa)*R*0.72, cy+Math.sin(sa)*R*0.72, 11, 0, Math.PI*2);
-  ctx.fillStyle='#ffd54f'; ctx.fill();
-  ctx.fillStyle='#201405'; ctx.font='bold 10px sans-serif'; ctx.fillText('太陽', cx+Math.cos(sa)*R*0.72, cy+Math.sin(sa)*R*0.72);
-  // スポット（オレンジの三角）: 常に上=スポットの方角に回転表示
-  const ba = (stoneBrg-sunAz)*Math.PI/180; // 太陽基準で回すのではなく、北基準で
-  const bb = stoneBrg*Math.PI/180;
-  ctx.beginPath();
-  ctx.moveTo(cx+Math.cos(bb-Math.PI/2)*R*0.88, cy+Math.sin(bb-Math.PI/2)*R*0.88);
-  ctx.lineTo(cx+Math.cos(bb-Math.PI/2+2.5)*R*0.72, cy+Math.sin(bb-Math.PI/2+2.5)*R*0.72);
-  ctx.lineTo(cx+Math.cos(bb-Math.PI/2-2.5)*R*0.72, cy+Math.sin(bb-Math.PI/2-2.5)*R*0.72);
-  ctx.closePath(); ctx.fillStyle='#ffb85c'; ctx.fill();
-  ctx.fillStyle='#201405'; ctx.font='bold 10px sans-serif';
-  ctx.fillText('スポット', cx+Math.cos(bb-Math.PI/2)*R*0.98, cy+Math.sin(bb-Math.PI/2)*R*0.98);
-}
-function navUpdate(){
-  if (!myPos) return;
-  const best = nearestSpot();
-  if (!best) return;
-  const distM = Math.round(best.d*1000);
-  const brg = bearingDeg(myPos.lat,myPos.lng,best.s.lat,best.s.lng);
-  const dir = NAV.dirs[Math.round(brg/22.5)%16];
-  const stage = document.getElementById('navStage');
-  const sunAz = sunAzimuth(new Date());
-  // 距離別ステージ（VON-72）: 4km→地図 / 1km→レーダー / 500m→圏内 / 圏内→XR
-  let stageName;
-  if (distM <= 500) stageName = '圏内（XR体験）';
-  else if (distM <= 1000) stageName = '圏内マップ';
-  else if (distM <= 4000) stageName = 'レーダー';
-  else stageName = '地図';
-  if (stage) stage.textContent = `ステージ: ${stageName} ／ ${best.s.song} まで ${distM>=1000?(distM/1000).toFixed(1)+'km':distM+'m'}・${dir}`;
-  // モード自動切替
-  const wantMode = distM <= 500 ? 'xr' : distM <= 1000 ? 'inner' : distM <= 4000 ? 'radar' : 'map';
-  if (!document.querySelector('.navMode.active')?.dataset.mode || navModeAuto) setNavMode(wantMode, true);
-  // 太陽コンパス描画
-  renderSunCompass(sunAz, brg);
-  const sunInfo = document.getElementById('sunCompassInfo');
-  if (sunInfo) sunInfo.textContent = `太陽は ${NAV.dirs[Math.round(sunAz/22.5)%16]}（${Math.round(sunAz)}°）・スポットは ${dir}（${Math.round(brg)}°）`;
-  // 音声案内（VON-71）: 4km以内で有効・圏内で案内を変える
-  if (distM <= 500) navSpeak('到着圏内です。スポットを探してください');
-  else if (distM <= 1000) navSpeak(`まもなくです。${dir}の方向、${distM}メートル`);
-  else if (distM <= 4000) navSpeak(`${best.s.song}の方角は${dir}です`);
-  // 大画面地図（navModeMap）
-  renderNavMap(best, brg, distM);
-  renderNavInner(best, brg, distM);
-}
-function renderNavMap(best, brg, distM){
-  const cv = document.getElementById('navMapCanvas'); if(!cv) return;
-  const ctx = cv.getContext('2d'), W=cv.width;
-  ctx.clearRect(0,0,W,W);
-  const kx=111320*Math.cos(myPos.lat*Math.PI/180), ky=110540;
-  const dx=(best.s.lng-myPos.lng)*kx, dy=(best.s.lat-myPos.lat)*ky;
-  const span=Math.max(800, distM*2.4);
-  const scale=(W-60)/span, cx=W/2, cy=W/2;
-  const X=x=>cx+x*scale, Y=y=>cy-y*scale;
-  // 500m圏
-  ctx.beginPath(); ctx.arc(X(dx),Y(dy),(best.s.radius_m||500)*scale,0,Math.PI*2);
-  ctx.fillStyle='rgba(255,184,92,.07)'; ctx.fill(); ctx.strokeStyle='rgba(255,184,92,.6)'; ctx.lineWidth=2; ctx.stroke();
-  // 現在地→スポットの線
-  ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(dx),Y(dy));
-  ctx.strokeStyle='rgba(125,255,158,.85)'; ctx.lineWidth=4; ctx.setLineDash([14,10]); ctx.stroke(); ctx.setLineDash([]);
-  // スポット
-  ctx.fillStyle='#ffb85c'; ctx.strokeStyle='#201405'; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.rect(X(dx)-13,Y(dy)-22,26,34); ctx.fill(); ctx.stroke();
-  // 現在地
-  ctx.beginPath(); ctx.arc(X(0),Y(0),13,0,Math.PI*2); ctx.fillStyle='#4da3ff'; ctx.fill();
-  ctx.strokeStyle='#fff'; ctx.lineWidth=5; ctx.stroke();
-  // N
-  ctx.fillStyle='rgba(255,255,255,.7)'; ctx.font='bold 22px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('N↑', W-46, 34);
-  const info = document.getElementById('navMapInfo');
-  if (info) info.textContent = `${best.s.song}（${best.s.place}）まで ${distM>=1000?(distM/1000).toFixed(1)+'km':distM+'m'}・${NAV.dirs[Math.round(brg/22.5)%16]}（${Math.round(brg)}°）。円は圏内500m。座標は概略。`;
-}
-function renderNavInner(best, brg, distM){
-  const cv = document.getElementById('navInnerCanvas'); if(!cv) return;
-  const ctx = cv.getContext('2d'), W=cv.width;
-  ctx.clearRect(0,0,W,W);
-  if (distM > 1200) { ctx.fillStyle='rgba(255,255,255,.5)'; ctx.font='20px sans-serif'; ctx.textAlign='center'; ctx.fillText('圏内マップは1km以内で表示されます', W/2, W/2); return; }
-  const kx=111320*Math.cos(myPos.lat*Math.PI/180), ky=110540;
-  const dx=(best.s.lng-myPos.lng)*kx, dy=(best.s.lat-myPos.lat)*ky;
-  const span=Math.max(150, distM*1.8);
-  const scale=(W-80)/span, cx=W/2, cy=W/2;
-  const X=x=>cx+x*scale, Y=y=>cy-y*scale;
-  // 500m圏の円
-  ctx.beginPath(); ctx.arc(X(dx),Y(dy),(best.s.radius_m||500)*scale,0,Math.PI*2);
-  ctx.fillStyle='rgba(255,184,92,.08)'; ctx.fill(); ctx.strokeStyle='rgba(255,184,92,.65)'; ctx.lineWidth=2.5; ctx.stroke();
-  // 方位線
-  ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(dx),Y(dy));
-  ctx.strokeStyle='rgba(125,255,158,.9)'; ctx.lineWidth=5; ctx.setLineDash([16,10]); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle='#ffb85c'; ctx.strokeStyle='#201405'; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.rect(X(dx)-15,Y(dy)-26,30,38); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.arc(X(0),Y(0),15,0,Math.PI*2); ctx.fillStyle='#4da3ff'; ctx.fill();
-  ctx.strokeStyle='#fff'; ctx.lineWidth=6; ctx.stroke();
-  // スケール
-  ctx.fillStyle='rgba(255,255,255,.6)'; ctx.font='16px sans-serif'; ctx.textAlign='left';
-  ctx.fillText(`スケール約${Math.round(span)}m`, 20, 34);
-  const info = document.getElementById('navInnerInfo');
-  if (info) info.textContent = `圏内まであと${Math.max(0,distM-(best.s.radius_m||500))}m。${NAV.dirs[Math.round(brg/22.5)%16]}方向に進んでください。`;
-}
-let navModeAuto = true;
-function setNavMode(mode, auto){
-  navModeAuto = !!auto;
-  document.querySelectorAll('.navMode').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
-  document.getElementById('navModeMap').hidden = mode!=='map';
-  document.getElementById('navModeRadar').hidden = mode!=='radar';
-  document.getElementById('navModeInner').hidden = mode!=='inner';
-  document.getElementById('navModeXr').hidden = mode!=='xr';
-}
-document.querySelectorAll('.navMode').forEach(b=>b.addEventListener('click',()=>setNavMode(b.dataset.mode,false)));
-// render()フック後にナビも更新
-const _navRender = render;
-render = function(){ _navRender(); try { navUpdate(); } catch(e){} };
-</script>
+<script src="field-map.js"></script>
 <script src="field-panel.js"></script>
-<script src="open-map.js"></script>
-<script src="field-guide.js"></script>
-<script>
-// ===== データ×データの掛け合わせ（新しい体験） =====
-// 1) 民謡スポット × OSM石碑 = 「共鳴ペア」: 唄の圏内にある石碑にその場所の唄を結びつける
-// 2) GPS軌跡 × 太陽方位 = 「太陽と歩いた記録」: どの方位をどれだけ歩き、太陽とどう重なったか
-(() => {
-  'use strict';
-  const $ = id => document.getElementById(id);
-  let OSM_SPOTS = [];
-  // worker /spots（Overpass プロキシ）で周辺の石碑・記念碑を取得
-  async function loadStones(){
-    const btn = $('btnOpenStone'), info = $('stoneDataInfo');
-    if (!btn || !myPos) { if (info) info.textContent = 'GPS取得後に読み込めます'; return; }
-    btn.disabled = true; info.textContent = '読み込み中…';
-    try {
-      const res = await fetch(`/spots?lat=${myPos.lat}&lng=${myPos.lng}&r=5000`);
-      const data = await res.json();
-      if (!res.ok || !data.elements) throw new Error(data.error || 'HTTP ' + res.status);
-      OSM_SPOTS = data.elements
-        .map(e => ({lat: e.lat ?? e.center?.lat, lng: e.lon ?? e.center?.lon,
-          name: e.tags?.name || e.tags?.['name:ja'] || '名称のない石碑', osm: `${e.type}/${e.id}`}))
-        .filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lng));
-      info.textContent = `OpenStreetMap から ${OSM_SPOTS.length}件の石碑を読み込みました`;
-      renderResonance();
-    } catch (e) {
-      info.textContent = `読み込みに失敗しました（${e.message}）。時間をおいて再試行してください`;
-    } finally { btn.disabled = false; }
-  }
-  // 共鳴ペア: 石碑が民謡スポットの圏内（radius_m・既定500m）に入る組み合わせ
-  function resonancePairs(){
-    const pairs = [];
-    for (const spot of SPOTS) for (const st of OSM_SPOTS) {
-      const d = haversineKm(spot.lat, spot.lng, st.lat, st.lng) * 1000;
-      if (d <= (spot.radius_m || 500)) pairs.push({spot, stone: st, distM: Math.round(d)});
-    }
-    return pairs.sort((a,b) => a.distM - b.distM);
-  }
-  function renderResonance(){
-    const box = $('resonanceBox'); if (!box) return;
-    if (!OSM_SPOTS.length) { box.innerHTML = '<small style="color:#7fae8f">石碑を読み込むと、唄と石碑の共鳴ペアが表示されます</small>'; return; }
-    const pairs = resonancePairs();
-    if (!pairs.length) { box.innerHTML = `<small style="color:#7fae8f">圏内の共鳴ペアはまだありません（石碑${OSM_SPOTS.length}件×唄${SPOTS.length}件）</small>`; return; }
-    const rows = pairs.slice(0,6).map(p =>
-      `<div style="font-size:12px;line-height:1.7;">● <b>${p.stone.name}</b>（${p.distM}m）×「${p.spot.song}」${p.spot.place || ''}</div>`).join('');
-    box.innerHTML = `<small style="color:#7dff9e;font-weight:700;">共鳴ペア ${pairs.length}件</small>${rows}`;
-  }
-  // 太陽×歩行: points間の移動ベクトルを30度12binに集計し、太陽方位bin±1の割合を出す
-  function sunWalkSummary(){
-    const pts = window.__fieldSessionRef?.points || [];
-    if (pts.length < 2) return null;
-    const kx = 111320*Math.cos((myPos?.lat || 34.112987)*Math.PI/180), ky = 110540;
-    const bins = new Array(12).fill(0);
-    for (let i=1;i<pts.length;i++){
-      const dx=(pts[i].lng-pts[i-1].lng)*kx, dy=(pts[i].lat-pts[i-1].lat)*ky;
-      const m = Math.hypot(dx,dy);
-      if (m < 2) continue; // 2m未満はGPSノイズ
-      bins[Math.floor(((Math.atan2(dx,dy)*180/Math.PI+360)%360)/30)%12] += m;
-    }
-    const total = bins.reduce((a,b)=>a+b,0);
-    if (total <= 0) return null;
-    const sunAz = sunAzimuth(new Date()), sunBin = Math.floor(sunAz/30)%12;
-    const toward = (bins[sunBin]+bins[(sunBin+11)%12]+bins[(sunBin+1)%12]) / total;
-    return {total, sunAz, towardPct: Math.round(toward*100),
-      topDir: NAV.dirs[bins.indexOf(Math.max(...bins))], topPct: Math.round(Math.max(...bins)/total*100),
-      sunDir: NAV.dirs[sunBin]};
-  }
-  function renderSunWalk(){
-    const box = $('sunWalkBox'); if (!box) return;
-    const s = sunWalkSummary();
-    if (!s) { box.innerHTML = '<small style="color:#7fae8f">歩くと「太陽と歩いた記録」が表示されます（GPS軌跡×太陽方位の掛け合わせ）</small>'; return; }
-    box.innerHTML = `<small style="color:#7dff9e;font-weight:700;">太陽と歩いた記録</small>
-      <div style="font-size:12px;line-height:1.7;">歩いた総距離 約${Math.round(s.total)}m・最多方向 <b>${s.topDir}</b>（${s.topPct}%）</div>
-      <div style="font-size:12px;line-height:1.7;">太陽は${s.sunDir}（${Math.round(s.sunAz)}°）・太陽を向いて歩いた割合 <b>${s.towardPct}%</b></div>
-      <div style="font-size:11px;color:#7fae8f;line-height:1.6;">${s.towardPct >= 50 ? '太陽に向かって歩いた唄めぐりでした' : '太陽を背にして歩いた唄めぐりでした'}</div>`;
-  }
-  $('btnOpenStone')?.addEventListener('click', loadStones);
-  renderResonance(); renderSunWalk();
-  setInterval(renderSunWalk, 5000);
-})();
-</script>
-
-
+<style>.tool-switcher{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9999;display:flex;gap:4px;background:rgba(6,14,9,.92);border:1px solid rgba(125,255,158,.45);border-radius:999px;padding:5px 8px;font:600 12px sans-serif;backdrop-filter:blur(6px)}.tool-switcher a{color:#d8f5df;text-decoration:none;padding:5px 10px;border-radius:999px}.tool-switcher a.active{background:#7dff9e;color:#04140a}</style>
+<nav class="tool-switcher" aria-label="4ツール切替"><a href="https://bonsai.github.io/minyo-radar/src/pwa/scouter.html">レーダー</a><a class="active" href="https://minyo-quest-wakayama.vonsai-apps.workers.dev/">マップ</a><a href="https://bonsai.github.io/minyo-navi/">ボイスナビ</a><a href="https://bonsai.github.io/minyo-radar/src/pwa/field-recorder-xr.html">XR</a></nav>
 </body>
 </html>

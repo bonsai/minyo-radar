@@ -709,5 +709,7 @@ function render(){
   }catch(e){ render(); }
 })();
 </script>
+<style>.tool-switcher{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9999;display:flex;gap:4px;background:rgba(6,14,9,.92);border:1px solid rgba(125,255,158,.45);border-radius:999px;padding:5px 8px;font:600 12px sans-serif;backdrop-filter:blur(6px)}.tool-switcher a{color:#d8f5df;text-decoration:none;padding:5px 10px;border-radius:999px}.tool-switcher a.active{background:#7dff9e;color:#04140a}</style>
+<nav class="tool-switcher" aria-label="4ツール切替"><a href="scouter.html">レーダー</a><a href="https://minyo-quest-wakayama.vonsai-apps.workers.dev/">マップ</a><a href="https://bonsai.github.io/minyo-navi/">ボイスナビ</a><a class="active" href="field-recorder-xr.html">XR</a></nav>
 </body>
 </html>
