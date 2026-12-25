@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2c5a36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ミンヨウクエスト">
+<title>ミンヨウクエスト — 民謡・民踊を歩いて集める</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/radar.css">
+<link rel="stylesheet" href="css/collection.css">
+<link rel="stylesheet" href="css/sheet.css">
+<link rel="stylesheet" href="css/controls.css">
+<style>
+/* quest7.html 専用: 対話セリフ（4段階 far/mid/near/in）表示 */
+#dialogueBox{ display:none; margin:14px auto 0; max-width:400px; background:var(--card);
+  border:1px solid var(--separator); border-radius:var(--radius); padding:12px 14px; }
+#dialogueBox.on{ display:block; }
+#dialogueBox .dg-face{ font-size:30px; }
+#dialogueBox .dg-line{ font-size:16px; font-weight:700; line-height:1.55; margin-top:4px; }
+#dialogueBox .dg-sub{ font-size:12px; color:var(--label-2); margin-top:4px; }
+#dialogueBox .dg-tier{ display:inline-block; font-size:10px; font-weight:700; padding:1px 8px;
+  border-radius:999px; background:var(--bg-grouped); color:var(--label-2); margin-bottom:6px; }
+#dialogueBox .dg-tier.in{ background:var(--green-soft); color:#052e16; }
+#cardDialogue{ font-size:15px; line-height:1.6; margin:8px 0; padding:10px 12px;
+  background:var(--bg-grouped); border-left:3px solid var(--amber); border-radius:6px; }
+</style>
+</head>
+<body>
+<header class="navbar">
+  <div class="pref" id="prefName">ミンヨウクエスト</div>
+  <h1 id="pageTitle">ミンヨウクエスト</h1>
+  <div id="simBadge">仮想位置でデモ中</div>
+</header>
+
+<main>
+  <!-- タブ: 発見 -->
+  <section class="view active" id="view-discover">
+    <div id="radarWrap">
+      <svg viewBox="0 0 400 400" id="radar">
+        <circle class="ring" cx="200" cy="200" r="190"/>
+        <circle class="ring" cx="200" cy="200" r="142"/>
+        <circle class="ring" cx="200" cy="200" r="95"/>
+        <circle class="ring" cx="200" cy="200" r="47"/>
+        <text class="ringLabel" x="206" y="66">6里 24km</text>
+        <text class="ringLabel" x="206" y="113">4里 16km</text>
+        <text class="ringLabel" x="206" y="161">2里 8km</text>
+        <text class="ringLabel" x="206" y="18">8里 32km</text>
+        <line x1="200" y1="10" x2="200" y2="390" stroke="rgba(84,84,88,.55)"/>
+        <line x1="10" y1="200" x2="390" y2="200" stroke="rgba(84,84,88,.55)"/>
+        <g id="sweep">
+          <path d="M200 200 L200 10 A190 190 0 0 1 295 35 Z" fill="rgba(125,255,158,.14)"/>
+          <line x1="200" y1="200" x2="200" y2="10" stroke="#7dff9e" stroke-width="2"/>
+        </g>
+        <g id="dots"></g>
+        <circle cx="200" cy="200" r="5" fill="#fff"/>
+      </svg>
+    </div>
+    <div id="status">位置情報を待っています…</div>
+    <div id="nearest"></div>
+    <!-- 対話セリフ（クエストの出会い・minyo-navi plugin-dialog 換骨） -->
+    <div id="dialogueBox" role="status" aria-live="polite">
+      <div class="dg-face" id="dgFace">🦝</div>
+      <div class="dg-line" id="dgLine">…</div>
+      <div class="dg-sub" id="dgSub"></div>
+    </div>
+  </section>
+
+  <!-- タブ: コレクション -->
+  <section class="view" id="view-collection">
+    <div id="collection">
+      <h3>コレクション</h3>
+      <div id="prefFilter"></div>
+      <div class="medals" id="medals"></div>
+      <div id="badgeLine"></div>
+    </div>
+  </section>
+
+  <!-- タブ: ツール（テスト・デバッグ） -->
+  <section class="view" id="view-tools">
+    <div class="group">
+      <h3>この画面について</h3>
+      <div class="cell" style="flex-direction:column; align-items:stretch;">
+        <p style="margin:0; font-size:13px; line-height:1.7;">ミンヨウクエスト ― 「全国に散らばる7つの民謡・民踊を、歩いて集める」。<br>
+        対話ナビ（土地の声）が距離に応じて4段階のセリフで出迎える: <b>遠い → 近づく → すぐそこ → 到着</b>。<br>
+        到着（圏内）でその曲を「収得」する。<br>
+        <span style="color:var(--label-2); font-size:12px;">セリフ正本: minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md ／ 対話ナビ実装: minyo-navi plugin-dialog.js（YOKAI 形式）</span></p>
+      </div>
+    </div>
+    <div class="group">
+      <h3>ジャパンサーチで資料を探す（出典確認）</h3>
+      <div class="cell" style="flex-direction:column; align-items:stretch; gap:8px;">
+        <p style="margin:0; font-size:12px; color:var(--label-2); line-height:1.6;">曲名でジャパンサーチ（国立国会図書館）を検索し、録音・歌詞・図書の資料にたどれます。<b>音源は配信しません（G2権利対応）。</b>結果は端末内に24時間キャッシュ。</p>
+        <div style="display:flex; gap:8px;">
+          <select id="jpsSongSel" style="flex:1; padding:8px; border-radius:8px; background:var(--bg-grouped); color:var(--label); border:.5px solid var(--separator);"></select>
+          <button class="sub" id="jpsBtn" style="margin:0;">検索</button>
+        </div>
+        <div id="jpsResults" style="font-size:12px; line-height:1.8;"></div>
+      </div>
+    </div>
+    <div class="group">
+      <h3>テスト・デバッグ</h3>
+      <div class="cell"><button class="sub" id="simBtn" style="margin:0;">テスト：最寄りスポットに仮想移動</button></div>
+      <div class="cell"><button class="sub" id="dbgBtn" style="margin:0;">デバッグモード</button></div>
+    </div>
+    <div id="dbgPanel" class="cell" style="display:none; flex-direction:column; align-items:stretch;">
+      <span style="font-size:13px; color:var(--label-2);">移動速度：</span>
+      <select id="dbgSpeed" style="margin-top:6px; padding:8px; border-radius:8px; background:var(--bg-grouped); color:var(--label); border:.5px solid var(--separator);">
+        <option value="1">徒歩 ×1（4km/h）</option><option value="10">×10（40km/h）</option><option value="60" selected>×60（240km/h）</option><option value="300">×300（1200km/h）</option>
+      </select>
+      <button class="sub" id="walkBtn" style="margin-top:10px;">最寄りへ歩く</button>
+      <div class="sub" style="margin-top:8px; font-size:11px;">デバッグ中は仮想位置で移動します（チート可・テスト専用）</div>
+    </div>
+  </section>
+</main>
+
+<!-- 圏内スポット：ボトムシート -->
+<div id="card">
+  <button id="cardClose" type="button" aria-label="閉じる" style="position:absolute;top:10px;right:14px;width:32px;height:32px;border:none;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:16px;line-height:1;cursor:pointer;">×</button>
+  <div class="grab"></div>
+  <h2 id="cardSong"></h2>
+  <div class="place" id="cardPlace"></div>
+  <div class="theme" id="cardTheme"></div>
+  <div id="cardDialogue"></div>
+  <p id="cardMemory"></p>
+  <div id="audioRow">
+    <button id="audioBtn" class="sub" type="button" disabled>音源準備中</button>
+    <span id="audioStatus">音源は配信せず、リンクのみ（G2権利対応）</span>
+  </div>
+  <a id="refLink" href="#" target="_blank" rel="noopener" style="display:none; margin:10px 0 0; font-size:13px; color:var(--accent); word-break:break-all;"></a>
+  <button id="medalBtn">メダルを手に入れる</button>
+</div>
+
+<!-- タブバー -->
+<nav id="tabbar">
+  <button class="tab active" data-view="discover" aria-label="発見">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+    発見
+  </button>
+  <button class="tab" data-view="collection" aria-label="コレクション">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>
+    コレクション
+  </button>
+  <button class="tab" data-view="tools" aria-label="ツール">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.6 5.6L4 17l3 3 4.9-4.9a4 4 0 0 0 5.6-5.6l-2.8 2.8-2.1-2.1 2.9-2.7z"/></svg>
+    ツール
+  </button>
+</nav>
+
+<script>
+// ===== ミンヨウクエスト 7曲 demo（Worker配信・quest7.html）
+// データ: data/quest7.json（全国7曲） / data/quest7-wakayama.json（和歌山50件+大窪クエスト）
+// ?data=quest7 （既定・全国版） / ?data=quest7-wakayama （和歌山版）
+// app.html の radar+card+medal 構成に 対話セリフ（far/mid/near/in）UI を追加。
+// 静的サイト: Worker API に依存しない（レーダー軽量化方針・setInterval 2本のみ）。
+const DATASETS = {
+  "": "data/quest7.json",
+  "quest7": "data/quest7.json",
+  "quest7-wakayama": "data/quest7-wakayama.json"
+};
+const DATA_KEY = new URLSearchParams(location.search).get("data") || "";
+const SPOTS_PATH = DATASETS[DATA_KEY] || DATASETS[""];
+const IS_WAKAYAMA = SPOTS_PATH.endsWith("quest7-wakayama.json");
+
+// セリフ正本（minyo-navi plugin-dialog.js QUEST_LINES と同一。face/name も踏襲）
+const QUEST_LINES = {
+  "大窪の地搗唄": { face: "🔨", name: "地搗きの精" },
+  "河内音頭":     { face: "🥁", name: "河内の太鼓持ち" },
+  "おてもやん":   { face: "👟", name: "城下の御殿女中" },
+  "安来節":       { face: "🎣", name: "どじょうすくい師" },
+  "ちゃっきり節": { face: "🍚", name: "白秋の詩人" },
+  "佐渡おけさ":   { face: "⛴", name: "島の船頭" },
+  "江州音頭":     { face: "🌊", name: "琵琶湖の音頭取り" }
+};
+const YOKAI_DEFAULT = { face: "🦝", name: "土地の声" };
+const TIER_LABEL = { far: "遠い", mid: "近づく", near: "すぐそこ", in: "到着" };
+
+// ===== ジャパンサーチ検索（NDLラボ チュートリアル採用・CORS * 確認済み）
+// クリック時のみリクエスト。結果は localStorage キャッシュ（24h）。音源は配信しない（G2）。
+const JPS_API = "https://jpsearch.go.jp/api/item/search/jps-cross";
+const JPS_CACHE_TTL = 24 * 3600 * 1000;
+// 曲名→ジャパンサーチ検索キーワード（曲名そのままでは該当なしのものを言い換える）
+const JPS_KEYWORD = {
+  "大窪の地搗唄": "地搗唄 和歌山",
+  "ちゃっきり節": "ちゃっきり節 静岡",
+  "佐渡おけさ": "佐渡おけさ 民謡",
+  "江州音頭": "江州音頭 滋賀"
+};
+function jpsKeywordFor(song){ return JPS_KEYWORD[song] || song; }
+async function jpsSearch(keyword, size = 5){
+  const ck = "jps-cache-" + keyword;
+  try{
+    const c = JSON.parse(localStorage.getItem(ck) || "null");
+    if(c && Date.now() - c.t < JPS_CACHE_TTL) return c.items;
+  }catch(_){}
+  const url = JPS_API + "?" + new URLSearchParams({ keyword, size: String(size) });
+  const res = await fetch(url);
+  if(!res.ok) throw new Error("JPS HTTP " + res.status);
+  const data = await res.json();
+  const items = (data.list || []).map(it => ({
+    id: it.id, title: (it.common && it.common.title) || "",
+    url: (it.common && it.common.linkUrl) || ("https://jpsearch.go.jp/item/" + encodeURIComponent(it.id)),
+    db: (it.common && it.common.database) || ""
+  })).filter(it => it.title);
+  try{ localStorage.setItem(ck, JSON.stringify({ t: Date.now(), items })); }catch(_){}
+  return items;
+}
+function yokaiFor(song){ return QUEST_LINES[song] || YOKAI_DEFAULT; }
+function tierOf(distM){
+  if (distM <= 500) return "in";
+  if (distM <= 3000) return "near";
+  if (distM <= 12000) return "mid";
+  return "far";
+}
+// 対話セリフ表示（レーダー下・常時。圏内では card にも到着セリフを表示）
+let dialogTier = null, dialogSpot = null;
+function updateDialogue(){
+  const box = document.getElementById("dialogueBox");
+  if(!myPos || !SPOTS.length){ box.classList.remove("on"); return; }
+  let best = null;
+  for(const s of SPOTS){ const d = haversineKm(myPos.lat, myPos.lng, s.lat, s.lng); if(!best || d < best.d) best = {s, d}; }
+  if(!best){ box.classList.remove("on"); return; }
+  const tier = tierOf(best.d * 1000);
+  const line = best.s.dialogue && best.s.dialogue[tier] ? best.s.dialogue[tier] : null;
+  const y = yokaiFor(best.s.song);
+  if(!line){ box.classList.remove("on"); dialogTier = null; dialogSpot = null; return; }
+  box.classList.add("on");
+  document.getElementById("dgFace").textContent = y.face;
+  document.getElementById("dgLine").textContent = line;
+  document.getElementById("dgSub").textContent = y.name + " — " + best.s.song + "（" + best.s.place + "）・" + (best.d < 1 ? Math.round(best.d*1000) + "m" : best.d.toFixed(1) + "km");
+  if(tier !== dialogTier || best.s.id !== dialogSpot){
+    dialogTier = tier; dialogSpot = best.s.id;
+    const t = document.getElementById("dgTierBadge");
+    if(t) t.remove();
+    const badge = document.createElement("span");
+    badge.className = "dg-tier" + (tier === "in" ? " in" : "");
+    badge.id = "dgTierBadge";
+    badge.textContent = TIER_LABEL[tier] || tier;
+    box.insertBefore(badge, box.querySelector(".dg-line") || box.firstChild);
+    speak(line);
+    FieldLog.log("dialog", { tier, spot: best.s.song, dist_m: Math.round(best.d*1000), line }, true);
+  }
+}
+function speak(text){
+  if(!("speechSynthesis" in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/[「」]/g, ""));
+    u.lang = "ja-JP"; u.rate = 0.95;
+    const ja = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().indexOf("ja") === 0);
+    if(ja) u.voice = ja;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+let SPOTS = [];
+const got = new Set(JSON.parse(localStorage.getItem("minyo-medals") || "[]"));
+async function loadSpots(){
+  try{
+    const res = await fetch(SPOTS_PATH);
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    SPOTS = data.spots.map(s => ({
+      id: s.id, song: s.song, place: s.municipality || s.place,
+      lat: s.lat, lng: s.lng, radius_m: s.radius_m || 500,
+      theme: s.theme || "", memory: s.memory || "", hint: s.hint || "",
+      pref: s.pref || s.id.split("-")[0],
+      dialogue: s.dialogue || null, knowledge: s.knowledge || null,
+      audioUrl: s.audioUrl || s.audio_url || ""
+    }));
+    localStorage.setItem("minyo-spots-cache-" + SPOTS_URL_KEY, JSON.stringify(SPOTS));
+  }catch(e){
+    const cached = localStorage.getItem("minyo-spots-cache-" + SPOTS_URL_KEY);
+    if(cached){ try{ SPOTS = JSON.parse(cached); }catch(_){} }
+    console.warn("spots fetch failed, using cache", e);
+  }
+  buildPrefFilter();
+  buildJpsSelect();
+  renderMedals();
+  if(myPos) render();
+}
+const SPOTS_URL_KEY = SPOTS_PATH;
+
+// FieldLog（localStorage・app.html と同じキー。エクスポート等は省略し log のみ）
+const FIELD_LOG_KEY = "minyo-field-log-v1";
+const FieldLog = {
+  sessionId: (crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+  _load(){ try { return JSON.parse(localStorage.getItem(FIELD_LOG_KEY) || "[]"); } catch(_) { return []; } },
+  _save(rows){ try { localStorage.setItem(FIELD_LOG_KEY, JSON.stringify(rows.slice(-20000))); } catch(e){} },
+  log(type, data = {}, force = false){
+    const row = { ts: new Date().toISOString(), type, dataset: DATA_KEY || "quest7",
+      sessionId: this.sessionId, url: location.href, ...data };
+    const rows = this._load(); rows.push(row); this._save(rows);
+    return row;
+  },
+  logEvent(name, data = {}, force = false){ return this.log("event", { event: name, ...data }, force); },
+  logGeo(){ return null; },
+  _refresh(){}
+};
+
+const RANGE_KM = 32, CX = 200, CY = 200, R = 190;
+let SPOT_CLUSTERS = [];
+let myPos = null, inRangeSpot = null, currentPref = null;
+
+function buildPrefFilter(){
+  const wrap = document.getElementById("prefFilter");
+  wrap.innerHTML = "";
+  const prefs = [...new Set(SPOTS.map(s => s.pref))];
+  const btnAll = document.createElement("button");
+  btnAll.className = "sub prefBtn active"; btnAll.dataset.pref = ""; btnAll.textContent = "全て";
+  wrap.appendChild(btnAll);
+  for(const p of prefs){
+    const b = document.createElement("button");
+    b.className = "sub prefBtn"; b.dataset.pref = p; b.textContent = PREF_NAMES[p] || p;
+    wrap.appendChild(b);
+  }
+  wrap.querySelectorAll(".prefBtn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      wrap.querySelectorAll(".prefBtn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      medalfFilter = btn.dataset.pref;
+      renderMedals();
+    });
+  });
+}
+const PREF_NAMES = { wakayama:"和歌山県", osaka:"大阪府", kumamoto:"熊本県", shimane:"島根県", shizuoka:"静岡県", niigata:"新潟県", shiga:"滋賀県" };
+
+function haversineKm(a,b,c,d){ const Rk=6371, rad=x=>x*Math.PI/180;
+  const dLat=rad(c-a), dLng=rad(d-b);
+  const h=Math.sin(dLat/2)**2 + Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dLng/2)**2;
+  return 2*Rk*Math.asin(Math.sqrt(h)); }
+function bearingDeg(a,b,c,d){ const rad=x=>x*Math.PI/180;
+  const y=Math.sin(rad(d-b))*Math.cos(rad(c));
+  const x=Math.cos(rad(a))*Math.sin(rad(c))-Math.sin(rad(a))*Math.cos(rad(c))*Math.cos(rad(d-b));
+  return (Math.atan2(y,x)*180/Math.PI+360)%360; }
+const DIRS16 = ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
+
+function render(){
+  const g = document.getElementById("dots"); g.innerHTML = "";
+  if(!myPos){ document.getElementById("status").textContent = "位置情報を待っています…"; return; }
+  let best = null;
+  for(const s of SPOTS){
+    const dist = haversineKm(myPos.lat, myPos.lng, s.lat, s.lng);
+    s._dist = dist;
+    if(!best || dist < best._dist) best = s;
+    if(dist > RANGE_KM) continue;
+    const brg = bearingDeg(myPos.lat, myPos.lng, s.lat, s.lng) * Math.PI/180;
+    const rr = (dist / RANGE_KM) * R;
+    const x = CX + rr * Math.sin(brg), y = CY - rr * Math.cos(brg);
+    const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx",x); c.setAttribute("cy",y);
+    c.setAttribute("r", Math.max(5, 13 - dist/3));
+    c.setAttribute("class","dot" + (got.has(s.id) ? " got" : ""));
+    g.appendChild(c);
+    const t = document.createElementNS("http://www.w3.org/2000/svg","text");
+    t.setAttribute("x", x+12); t.setAttribute("y", y+4); t.setAttribute("class","dotLabel");
+    t.textContent = s.song + " " + (dist < 1 ? Math.round(dist*1000) + "m" : dist.toFixed(1) + "km");
+    g.appendChild(t);
+  }
+  const status = document.getElementById("status"), nearest = document.getElementById("nearest");
+  const newIn = best && best._dist * 1000 <= best.radius_m ? best : null;
+  if(newIn && (!inRangeSpot || inRangeSpot.id !== newIn.id)) enterRange(newIn);
+  if(!newIn && inRangeSpot) exitRange();
+  if(best){
+    nearest.textContent = inRangeSpot ? "" : DIRS16[Math.round(bearingDeg(myPos.lat,myPos.lng,best.lat,best.lng)/22.5)%16] + "へ  " +
+      (best._dist < 1 ? Math.round(best._dist*1000)+"m" : best._dist.toFixed(1)+"km");
+    if(!inRangeSpot) status.textContent = best._dist <= RANGE_KM ? (best.hint || best.song + "の気配") : "レーダーの輪（8里）の外。もっと近づくと何か出てくる";
+  }
+  updateDialogue();
+  renderMedals();
+}
+
+function beep(){ try{ const ctx = new (window.AudioContext||window.webkitAudioContext)();
+  [0,0.18,0.36].forEach((d,i)=>{ const o=ctx.createOscillator(), gn=ctx.createGain();
+    o.frequency.value = 660 + i*220; o.connect(gn); gn.connect(ctx.destination);
+    gn.gain.setValueAtTime(0.15, ctx.currentTime+d); o.start(ctx.currentTime+d); o.stop(ctx.currentTime+d+0.14); }); }catch(e){} }
+
+function enterRange(s){
+  inRangeSpot = s; document.body.classList.add("inrange");
+  if(typeof switchTab === "function") switchTab("discover");
+  document.getElementById("status").textContent = "圏内だよ。何かある";
+  if(navigator.vibrate) navigator.vibrate([120,60,120,60,240]);
+  beep();
+  FieldLog.logEvent("enter_range", { spotId: s.id, spotName: s.song, radius_m: s.radius_m, dist_m: Math.round((s._dist||0)*1000) }, true);
+  document.getElementById("cardSong").textContent = s.song;
+  document.getElementById("cardPlace").textContent = s.place;
+  document.getElementById("cardTheme").textContent = "メダルのモチーフ：" + s.theme;
+  // 到着セリフ（dialogue.in・クエストの「出会い」の中核）
+  const dlg = document.getElementById("cardDialogue");
+  const inLine = s.dialogue && s.dialogue.in ? s.dialogue.in : "";
+  if(inLine){
+    const y = yokaiFor(s.song);
+    dlg.textContent = y.face + " " + inLine;
+    dlg.style.display = "block";
+  } else { dlg.style.display = "none"; }
+  document.getElementById("cardMemory").textContent = s.memory;
+  document.getElementById("medalBtn").textContent = got.has(s.id) ? "獲得済みのメダル" : "メダルを手に入れる";
+  document.getElementById("audioBtn").disabled = true;
+  document.getElementById("audioBtn").textContent = "音源準備中";
+  document.getElementById("audioStatus").textContent = "音源は配信せず、リンクのみ（G2権利対応）";
+  // 出典リンク（ジャパンサーチ経由・G2準拠: 音源ではなく資料参照）
+  const refLink = document.getElementById("refLink");
+  const ref = s.knowledge && s.knowledge.reference;
+  if(ref && ref.url){
+    refLink.href = ref.url; refLink.textContent = "🔗 " + (ref.label || "出典資料");
+    refLink.style.display = "inline-block";
+  } else { refLink.style.display = "none"; }
+  document.getElementById("card").style.display = "block";
+}
+function exitRange(){
+  const prev = inRangeSpot;
+  inRangeSpot = null;
+  document.body.classList.remove("inrange");
+  FieldLog.logEvent("exit_range", { spotId: prev ? prev.id : "", spotName: prev ? prev.song : "" }, true);
+  document.getElementById("card").style.display = "none";
+}
+document.getElementById("cardClose").addEventListener("click", ()=>{ document.getElementById("card").style.display = "none"; });
+document.getElementById("medalBtn").addEventListener("click", ()=>{
+  if(!inRangeSpot) return;
+  const wasNew = !got.has(inRangeSpot.id);
+  got.add(inRangeSpot.id);
+  localStorage.setItem("minyo-medals", JSON.stringify([...got]));
+  document.getElementById("medalBtn").textContent = "獲得済みのメダル";
+  FieldLog.logEvent("medal_get", { spotId: inRangeSpot.id, spotName: inRangeSpot.song, wasNew }, true);
+  if(navigator.vibrate) navigator.vibrate(200);
+  render();
+});
+let medalfFilter = "";
+function renderMedals(){
+  const m = document.getElementById("medals"); m.innerHTML = "";
+  const pref = medalfFilter || currentPref;
+  const filtered = pref ? SPOTS.filter(s => s.pref === pref) : SPOTS;
+  for(const s of filtered){
+    const d = document.createElement("div");
+    d.className = "medal" + (got.has(s.id) ? "" : " empty");
+    d.title = s.song + "（" + s.place + "）";
+    d.textContent = got.has(s.id) ? (s.theme || s.song) : "？";
+    m.appendChild(d);
+  }
+  const total = filtered.length;
+  const gotInPref = filtered.filter(s => got.has(s.id)).length;
+  const prefName = pref ? (PREF_NAMES[pref] || "") : "全国";
+  document.getElementById("badgeLine").textContent =
+    gotInPref >= total && total > 0 ? prefName + "のバッジ完成！ 曲を集めきった" : "収得 " + gotInPref + " / " + total + " ― そろうと" + prefName + "バッジ";
+}
+// デモ用の基準点。全国版は大窪付近、和歌山版は和歌山県庁付近から。
+const DEMO_HOME = IS_WAKAYAMA ? { lat: 34.2305, lng: 135.1708 } : { lat: 34.13, lng: 135.17 };
+let simMode = false;
+function enterDemoMode(reason){
+  if(simMode) return;
+  simMode = true;
+  document.body.classList.add("simmode");
+  myPos = { lat: DEMO_HOME.lat, lng: DEMO_HOME.lng };
+  document.getElementById("status").textContent = reason;
+  FieldLog.logEvent("demo_mode", { note: reason }, true);
+  render();
+}
+function nearestSpot(){
+  if(!myPos) return null;
+  let best = null;
+  for(const s of SPOTS){ const d = haversineKm(myPos.lat, myPos.lng, s.lat, s.lng); if(!best || d < best.d) best = {s, d}; }
+  return best;
+}
+let simCycle = 0;
+document.getElementById("simBtn").addEventListener("click", ()=>{
+  if(!myPos){ enterDemoMode("GPSなしデモ：仮想位置で開始"); }
+  // 未取得のスポットを順に巡回（全取得後は全スポット巡回）。審査・実地テスト用。
+  const pool = SPOTS.filter(s => !got.has(s.id));
+  const target = (pool.length ? pool : SPOTS)[simCycle++ % (pool.length || SPOTS.length)];
+  myPos = { lat: target.lat, lng: target.lng };
+  FieldLog.logEvent("sim_jump", { spotId: target.id, spotName: target.song }, true);
+  render();
+  document.getElementById("simBtn").textContent = "テスト中：" + target.song + " の圏内（再読込で解除）";
+});
+async function startGeo(){
+  FieldLog.logEvent("geo_start", {}, true);
+  if(navigator.geolocation){
+    navigator.geolocation.watchPosition(
+      p => { if(!simMode){ myPos = { lat: p.coords.latitude, lng: p.coords.longitude }; render(); } },
+      err => { FieldLog.logEvent("geo_error", { code: err.code, message: err.message }, true);
+               enterDemoMode("位置情報が使えないため、仮想位置でデモします（再読込で再試行）"); },
+      { enableHighAccuracy:true, maximumAge:5000, timeout:20000 });
+  } else {
+    enterDemoMode("この端末では位置情報が使えないため、仮想位置でデモします");
+  }
+}
+let walkTimer = null;
+document.getElementById("dbgBtn").addEventListener("click", ()=>{
+  const p = document.getElementById("dbgPanel");
+  p.style.display = p.style.display === "none" ? "block" : "none";
+});
+document.getElementById("walkBtn").addEventListener("click", (e)=>{
+  if(walkTimer){
+    clearInterval(walkTimer); walkTimer = null; e.target.textContent = "最寄りへ歩く";
+    FieldLog.logEvent("walk_stop", {}, true);
+    return;
+  }
+  if(!myPos){ enterDemoMode("GPSなしデモ：仮想位置から歩行テスト開始"); }
+  e.target.textContent = "止まる";
+  FieldLog.logEvent("walk_start", {}, true);
+  walkTimer = setInterval(()=>{
+    let best = null;
+    for(const s of SPOTS){ const d = haversineKm(myPos.lat, myPos.lng, s.lat, s.lng); if(!best || d < best.d) best = {s, d}; }
+    if(!best || best.d < 0.05){
+      clearInterval(walkTimer); walkTimer = null; document.getElementById("walkBtn").textContent = "最寄りへ歩く";
+      FieldLog.logEvent("walk_arrive", { nearestSpotId: best ? best.s.id : "" }, true);
+      return;
+    }
+    const mult = parseFloat(document.getElementById("dbgSpeed").value);
+    const stepKm = (4 * mult) * (0.5 / 3600);
+    const frac = Math.min(1, stepKm / best.d);
+    myPos = { lat: myPos.lat + (best.s.lat - myPos.lat) * frac, lng: myPos.lng + (best.s.lng - myPos.lng) * frac };
+    render();
+  }, 500);
+});
+function switchTab(name){
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.view)));
+
+// ===== ジャパンサーチ検索UI（ツールタブ）
+function buildJpsSelect(){
+  const sel = document.getElementById("jpsSongSel");
+  sel.innerHTML = "";
+  for(const s of SPOTS){
+    const o = document.createElement("option");
+    o.value = s.song; o.textContent = s.song + "（" + s.place + "）";
+    sel.appendChild(o);
+  }
+}
+document.getElementById("jpsBtn").addEventListener("click", async ()=>{
+  const box = document.getElementById("jpsResults");
+  const song = document.getElementById("jpsSongSel").value;
+  if(!song) return;
+  box.textContent = "検索中…";
+  try{
+    const items = await jpsSearch(jpsKeywordFor(song), 5);
+    box.innerHTML = "";
+    if(!items.length){ box.textContent = "該当なし（「" + song + "」）"; return; }
+    for(const it of items){
+      const a = document.createElement("a");
+      a.href = it.url; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = "🔗 " + it.title + (it.db ? "〔" + it.db + "〕" : "");
+      a.style.cssText = "display:block; color:var(--accent); word-break:break-all;";
+      box.appendChild(a);
+    }
+    FieldLog.logEvent("jps_search", { song, count: items.length }, true);
+  }catch(e){
+    box.textContent = "検索できませんでした（" + e.message + "）";
+  }
+});
+
+renderMedals();
+loadSpots();
+// 審査・屋内リハーサル: ?mock=home で仮想位置から開始（実GPSと区別）
+if(new URLSearchParams(location.search).get("mock") === "home"){ enterDemoMode("仮想位置でデモ中（?mock=home・再読込で解除）"); }
+else startGeo();
+setInterval(() => { if(myPos) render(); }, 2000); // GPSwatch のみだと圏内判定が停まるため最小限の再描画
+</script>
+</body>
+</html>

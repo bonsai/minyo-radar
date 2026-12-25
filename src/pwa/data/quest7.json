@@ -1,0 +1,295 @@
+{
+ "version": "quest7-20261225",
+ "description": "ミンヨウクエスト7曲 — Worker配信（正本: minyou-projects/docs/udc2026/minyou-quest-7songs-20261225.md）",
+ "note": "spot JSON 正本は kaidou-minyou data/*.json。クエスト7曲は企画正本（minyou-quest-7songs）由来。座標は全て area 概略。 出典リンクはジャパンサーチ経由（音源自体は配信しない・G2準拠）。",
+ "audio_policy": "音源は配信しない（権利未確認・リンクのみ・G2準拠）",
+ "spots": [
+  {
+   "id": "wakayama-okubo-jitsuki",
+   "song": "大窪の地搗唄",
+   "song_en": "Okubo no Jitsuki Uta",
+   "place": "和歌山県海南市下津町大窪",
+   "lat": 34.13,
+   "lng": 135.17,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [
+    "地搗唄",
+    "労働歌",
+    "和歌山",
+    "ミンヨウクエスト"
+   ],
+   "knowledge": {
+    "geography": "和歌山県海南市下津町大窪。基礎工事の地固め作業で唄われた。",
+    "song": "地面を突き固める「地搗き」の作業歌。基礎工事の唄。",
+    "life": "基礎工事の現場で、木槌のリズムとともに唄い継がれてきた。",
+    "source": "minyou-quest-7songs-20261225",
+    "memory": "ドン、ドンと。地面を固める唄じゃ。土に残る。",
+    "reference": {
+     "label": "地搗唄（和歌山県田辺市）— みんぱく民謡音楽資料",
+     "url": "https://htq-fs.minpaku.ac.jp/trackInfo/P30956A31",
+     "via": "ジャパンサーチ（国立国会図書館）",
+     "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P30956A31",
+     "archive": {
+      "label": "和歌山県俚謡集（NDLデジタル）",
+      "url": "http://dl.ndl.go.jp/info:ndljp/pid/1457798"
+     }
+    }
+   },
+   "audioUrl": "",
+   "dialogue": {
+    "far": "西のほうから、木槌の音が聞こえる。",
+    "mid": "ドン、ドンと。地面を固める唄じゃ。",
+    "near": "槌のリズムに、足も勝手に揃う。",
+    "in": "ここが大窪。地を搗く唄は、土に残る。"
+   },
+   "theme": "地搗き",
+   "hint": "足元から、土を搗く音のリズム",
+   "pref": "wakayama",
+   "memory": "ドン、ドンと。地面を固める唄じゃ。土に残る。"
+  },
+  {
+   "id": "osaka-kawachi-ondo",
+   "song": "河内音頭",
+   "song_en": "Kawachi Ondo",
+   "place": "大阪府羽曳野市・藤井寺市周辺",
+   "lat": 34.56,
+   "lng": 135.6,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "盆踊り唄",
+   "tags": [
+    "盆踊り",
+    "古市古墳群",
+    "大阪"
+   ],
+   "knowledge": {
+    "geography": "大阪府南部、古市古墳群周辺の地誌。古墳が点在する丘陵地帯。",
+    "song": "河内音頭の歌詞と由来。盆踊りの輪の中で唄われてきた。",
+    "life": "古墳の地で現代に続く踊りの輪。夏の盆に集う地域コミュニティ。",
+    "source": "要調査：大阪府文化財・羽曳野市・藤井寺市",
+    "memory": "古墳のあるほうに、盆踊りの音が聞こえる。",
+    "reference": {
+     "label": "河内音頭 ; 盆踊（大阪府）— みんぱく民謡音楽資料",
+     "url": "https://htq-fs.minpaku.ac.jp/trackInfo/P30953A01",
+     "via": "ジャパンサーチ（国立国会図書館）",
+     "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P30953A01"
+    }
+   },
+   "audioUrl": "",
+   "dialogue": {
+    "far": "河内の平野に、太鼓が遠雷のように鳴る。",
+    "mid": "盆の輪が回りだす。唄は止まらん。",
+    "near": "取っての声が、頭から離れん。",
+    "in": "これが河内音頭。夜明けまで踊れるぞ。"
+   },
+   "theme": "古市古墳群・盆踊り",
+   "hint": "古墳のあるほうに、盆踊りの音が聞こえる",
+   "pref": "osaka",
+   "memory": "古墳のあるほうに、盆踊りの音が聞こえる。"
+  },
+  {
+   "id": "kumamoto-otemoyan",
+   "song": "おてもやん",
+   "song_en": "Otemoyan",
+   "place": "熊本県熊本市周辺",
+   "lat": 32.8,
+   "lng": 130.69,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "盆踊り唄",
+   "tags": [
+    "盆踊り",
+    "熊本",
+    "掛け声"
+   ],
+   "knowledge": {
+    "geography": "熊本県を代表する盆踊り唄。熊本城や山鹿温泉周辺で親しまれている。",
+    "song": "「おてもやん」の掛け声と軽やかな踊りで知られる。",
+    "life": "熊本の夏の風物詩。地域の盆踊り大会で唄われる。",
+    "source": "要調査：熊本市・山鹿市・熊本県文化財",
+    "memory": "熊本のほうから、掛け声が聞こえる。",
+    "reference": {
+     "label": "おてもやん — みんぱく民謡音楽資料",
+     "url": "https://htq-fs.minpaku.ac.jp/trackInfo/P01272A02",
+     "via": "ジャパンサーチ（国立国会図書館）",
+     "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P01272A02"
+    }
+   },
+   "audioUrl": "",
+   "dialogue": {
+    "far": "熊本の城下から、賑やかな太鼓が聞こえる。",
+    "mid": "おてもやん、おてもやん。誰のことじゃろうな。",
+    "near": "輪の中に、笑い声が混ざってくる。",
+    "in": "到着じゃ。この唄は、熊本で生きた。"
+   },
+   "theme": "熊本の盆踊り",
+   "hint": "熊本のほうから、掛け声が聞こえる",
+   "pref": "kumamoto",
+   "memory": "熊本のほうから、掛け声が聞こえる。"
+  },
+  {
+   "id": "shimane-yasugi-bushi",
+   "song": "安来節",
+   "song_en": "Yasugi Bushi",
+   "place": "島根県安来市",
+   "lat": 35.43,
+   "lng": 133.25,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "盆踊り唄",
+   "tags": [
+    "安来節",
+    "盆踊り",
+    "島根"
+   ],
+   "knowledge": {
+    "geography": "島根県安来市。出雲地方に属する。",
+    "song": "安来節。日本を代表する盆踊り唄の一つ。",
+    "life": "安来の盆踊りは観光資源としても知られる。",
+    "source": "要調査：安来市・安来節保存会",
+    "memory": "出雲の地に、踊りのリズムが響く。",
+    "reference": {
+     "label": "安来節 — みんぱく民謡音楽資料",
+     "url": "https://htq-fs.minpaku.ac.jp/trackInfo/P05179B04",
+     "via": "ジャパンサーチ（国立国会図書館）",
+     "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P05179B04"
+    }
+   },
+   "audioUrl": "",
+   "dialogue": {
+    "far": "安来の街に、三味線の音がすっと流れる。",
+    "mid": "どじょうすくい。あの独特な手の動き。",
+    "near": "蛍の光みたいに、唄が細く伸びる。",
+    "in": "ここが安来。唄は今も生きとる。"
+   },
+   "theme": "安来節・どじょうすくい",
+   "hint": "三味線の音がすっと流れる",
+   "pref": "shimane",
+   "memory": "出雲の地に、踊りのリズムが響く。"
+  },
+  {
+   "id": "shizuoka-chakkiri-bushi",
+   "song": "ちゃっきり節",
+   "song_en": "Chakkiri Bushi",
+   "place": "静岡県静岡市周辺",
+   "lat": 34.977,
+   "lng": 138.383,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [
+    "ちゃっきり節",
+    "北原白秋",
+    "静岡",
+    "ミンヨウクエスト"
+   ],
+   "knowledge": {
+    "geography": "静岡県静岡市周辺。静岡鉄道沿線。",
+    "song": "北原白秋作詞・1927年・静岡鉄道の宣伝曲。「ちゃっきり」は茶漬けの意。",
+    "life": "鉄道開業祝いの唄として、静岡の街に浸透した。",
+    "source": "minyou-quest-7songs-20261225",
+    "memory": "ちゃっきり、ちゃっきり。昭和のはじめの速度じゃ。",
+    "reference": {
+     "label": "ちゃっきり節（静岡市のお座敷唄）— みんぱく民謡音楽資料",
+     "url": "https://htq-fs.minpaku.ac.jp/trackInfo/P20504B04",
+     "via": "ジャパンサーチ（国立国会図書館）",
+     "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P20504B04"
+    }
+   },
+   "audioUrl": "",
+   "dialogue": {
+    "far": "鉄道の開通祝いの唄が、遠くで聞こえる。",
+    "mid": "ちゃっきり、ちゃっきり。茶漬けの唄？",
+    "near": "白秋の詞が、軽く口をついて出る。",
+    "in": "これがちゃっきり節。昭和のはじめの速度じゃ。"
+   },
+   "theme": "静岡鉄道の宣伝唄",
+   "hint": "鉄道の唄が遠くで聞こえる",
+   "pref": "shizuoka",
+   "memory": "ちゃっきり、ちゃっきり。昭和のはじめの速度じゃ。"
+  },
+  {
+   "id": "niigata-sado-okesa",
+   "song": "佐渡おけさ",
+   "song_en": "Sado Okesa",
+   "place": "新潟県佐渡市（相川周辺）",
+   "lat": 38.04,
+   "lng": 138.31,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [
+    "佐渡おけさ",
+    "ハンヤ節",
+    "新潟",
+    "ミンヨウクエスト"
+   ],
+   "knowledge": {
+    "geography": "新潟県佐渡市。佐渡島の相川周辺。",
+    "song": "ハンヤ節系、1924年（大正13）に名称確定。佐渡三大民謡（佐渡おけさ・両津甚句・相川音頭）の一つ。",
+    "life": "海を渡った先で、おけさのリズムは船に乗って島を巡った。",
+    "source": "minyou-quest-7songs-20261225",
+    "memory": "海を渡った先に、ハンヤ節の気配。おけさは島を巡る。",
+    "reference": {
+     "label": "佐渡おけさ — みんぱく民謡音楽資料",
+     "url": "https://htq-fs.minpaku.ac.jp/trackInfo/P26410B03",
+     "via": "ジャパンサーチ（国立国会図書館）",
+     "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P26410B03"
+    }
+   },
+   "audioUrl": "",
+   "dialogue": {
+    "far": "海を渡った先に、ハンヤ節の気配。",
+    "mid": "おけさのリズムは、船に乗ってきた。",
+    "near": "鼓と三味線が、崖っぷちで響く。",
+    "in": "ここが佐渡。おけさは島を巡る。"
+   },
+   "theme": "佐渡の盆踊り",
+   "hint": "海を渡った先に、おけさの気配",
+   "pref": "niigata",
+   "memory": "海を渡った先に、ハンヤ節の気配。おけさは島を巡る。"
+  },
+  {
+   "id": "shiga-goshu-ondo",
+   "song": "江州音頭",
+   "song_en": "Goshu Ondo",
+   "place": "滋賀県彦根市・東近江市周辺",
+   "lat": 35.27,
+   "lng": 136.26,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "盆踊り唄",
+   "tags": [
+    "江州音頭",
+    "盆踊り",
+    "滋賀"
+   ],
+   "knowledge": {
+    "geography": "滋賀県（旧江州）。琵琶湖東岸の町々。",
+    "song": "江州音頭。琵琶湖周辺で唄われる盆踊り唄。",
+    "life": "琵琶湖の水運・農漁業の暮らしとともに根付いた唄。",
+    "source": "要調査：滋賀県・彦根市・東近江市",
+    "memory": "琵琶湖のほとりから、輪踊りの音が聞こえる。",
+    "reference": {
+     "label": "江州音頭（滋賀県甲良町尼子・旧来のデロレン祭文）— みんぱく民謡音楽資料",
+     "url": "https://htq-fs.minpaku.ac.jp/trackInfo/P30950A33",
+     "via": "ジャパンサーチ（国立国会図書館）",
+     "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P30950A33"
+    }
+   },
+   "audioUrl": "",
+   "dialogue": {
+    "far": "琵琶湖のほとりから、音頭の声がする。",
+    "mid": "これが元じゃ。河内も安来も、ここから。",
+    "near": "近江の夜に、節回しが長く伸びる。",
+    "in": "ここが江州音頭のふるさと。源流に立った。"
+   },
+   "theme": "琵琶湖東・音頭の源流",
+   "hint": "琵琶湖のほとりから、音頭の声がする",
+   "pref": "shiga",
+   "memory": "琵琶湖のほとりから、輪踊りの音が聞こえる。"
+  }
+ ]
+}

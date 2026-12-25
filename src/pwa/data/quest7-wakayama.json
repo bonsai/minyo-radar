@@ -1,0 +1,984 @@
+{
+ "version": "quest7-wakayama-20261225",
+ "description": "和歌山版デモ — 大窪の地搗唄（クエスト代表）+ 和歌山県内50地点・Worker配信",
+ "note": "spot JSON 正本は kaidou-minyou data/*.json。クエスト7曲は企画正本（minyou-quest-7songs）由来。座標は全て area 概略。 出典リンクはジャパンサーチ経由（音源自体は配信しない・G2準拠）。",
+ "audio_policy": "音源は配信しない（権利未確認・リンクのみ・G2準拠）",
+ "spots": [
+  {
+   "id": "wakayama-waka-nori",
+   "song": "和歌の海苔採り唄",
+   "place": "和歌山市",
+   "lat": 34.2261,
+   "lng": 135.1675,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "和歌川・津野の浜で海苔養殖が盛んだった頃の唄。和歌山県立医科大学付近。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "和歌川・津野の浜で海苔養殖が盛んだった頃の唄。和歌山県立医科大学付近。"
+  },
+  {
+   "id": "wakayama-kainan-okage",
+   "song": "お蔭参り",
+   "place": "海南市",
+   "lat": 34.154,
+   "lng": 135.232,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "祭り・芸能",
+   "tags": [],
+   "knowledge": {
+    "memory": "お蔭参り（伊勢参り）の通過地。海南市は伊勢街道と熊野古道の分岐点。"
+   },
+   "audioUrl": "",
+   "theme": "祭り・芸能",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "お蔭参り（伊勢参り）の通過地。海南市は伊勢街道と熊野古道の分岐点。"
+  },
+  {
+   "id": "wakayama-nogami-jitsuki",
+   "song": "地搗き唄",
+   "place": "野上町",
+   "lat": 34.21,
+   "lng": 135.35,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "紀美野町野上の地搗き唄。農業労働の記録。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "紀美野町野上の地搗き唄。農業労働の記録。"
+  },
+  {
+   "id": "wakayama-misato-kamisuki",
+   "song": "紙漉き唄",
+   "place": "美里町",
+   "lat": 34.23,
+   "lng": 135.4,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "紀美野町美里の紙漉き唄。和紙産地の労働歌。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "紀美野町美里の紙漉き唄。和紙産地の労働歌。"
+  },
+  {
+   "id": "wakayama-iwade-kokonoe",
+   "song": "根来の子守唄",
+   "place": "岩出町",
+   "lat": 34.29,
+   "lng": 135.3,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "子守唄",
+   "tags": [],
+   "knowledge": {
+    "memory": "根来寺の門前町・岩出の子守唄。根来の坊さん・行者の文化と関係。"
+   },
+   "audioUrl": "",
+   "theme": "子守唄",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "根来寺の門前町・岩出の子守唄。根来の坊さん・行者の文化と関係。"
+  },
+  {
+   "id": "wakayama-uda-bonsan",
+   "song": "ぼんさん　ぼんさん",
+   "place": "打田町",
+   "lat": 34.26,
+   "lng": 135.38,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "子守唄",
+   "tags": [],
+   "knowledge": {
+    "memory": "紀の川市打田の子守唄。「ぼんさん」は子守りの呼び名。"
+   },
+   "audioUrl": "",
+   "theme": "子守唄",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "紀の川市打田の子守唄。「ぼんさん」は子守りの呼び名。"
+  },
+  {
+   "id": "wakayama-kohara-oriori",
+   "song": "機織り唄",
+   "place": "粉河町",
+   "lat": 34.27,
+   "lng": 135.42,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "紀の川市粉河の機織り唄。綿織物産地の労働歌。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "紀の川市粉河の機織り唄。綿織物産地の労働歌。"
+  },
+  {
+   "id": "wakayama-naka-nene",
+   "song": "ねんね根来の",
+   "place": "那賀町",
+   "lat": 34.28,
+   "lng": 135.45,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "子守唄",
+   "tags": [],
+   "knowledge": {
+    "memory": "紀の川市那賀の子守唄。根来寺参詣の道沿い。"
+   },
+   "audioUrl": "",
+   "theme": "子守唄",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "紀の川市那賀の子守唄。根来寺参詣の道沿い。"
+  },
+  {
+   "id": "wakayama-momoyama-nene",
+   "song": "ねんねん　ころりよ",
+   "place": "桃山町",
+   "lat": 34.24,
+   "lng": 135.48,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "子守唄",
+   "tags": [],
+   "knowledge": {
+    "memory": "紀の川市桃山の子守唄。桃山川沿いの農村。"
+   },
+   "audioUrl": "",
+   "theme": "子守唄",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "紀の川市桃山の子守唄。桃山川沿いの農村。"
+  },
+  {
+   "id": "wakayama-kijikawa-nene",
+   "song": "ねんね　しなされ",
+   "place": "貴志川町",
+   "lat": 34.25,
+   "lng": 135.5,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "子守唄",
+   "tags": [],
+   "knowledge": {
+    "memory": "紀の川市貴志川の子守唄。貴志川線沿い。"
+   },
+   "audioUrl": "",
+   "theme": "子守唄",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "紀の川市貴志川の子守唄。貴志川線沿い。"
+  },
+  {
+   "id": "wakayama-hashimoto-nene",
+   "song": "ねんね　ねんねと",
+   "place": "橋本市",
+   "lat": 34.32,
+   "lng": 135.53,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "子守唄",
+   "tags": [],
+   "knowledge": {
+    "memory": "橋本市の子守唄。橋本は紀の川市と和歌山市の中間。"
+   },
+   "audioUrl": "",
+   "theme": "子守唄",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "橋本市の子守唄。橋本は紀の川市と和歌山市の中間。"
+  },
+  {
+   "id": "wakayama-katsuragi-usubi",
+   "song": "臼挽き唄",
+   "place": "かつらぎ町",
+   "lat": 34.3,
+   "lng": 135.58,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "かつらぎ町の臼挽き唄。穀物加工の労働歌。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "かつらぎ町の臼挽き唄。穀物加工の労働歌。"
+  },
+  {
+   "id": "wakayama-koyama-kishuu",
+   "song": "紀州紀ノ川",
+   "place": "高野口町",
+   "lat": 34.29,
+   "lng": 135.62,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "橋本市高野口の紀州紀ノ川。紀の川の流域歌。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "橋本市高野口の紀州紀ノ川。紀の川の流域歌。"
+  },
+  {
+   "id": "wakayama-kuzyo-kamisuki",
+   "song": "紙漉き唄",
+   "place": "九度山町",
+   "lat": 34.28,
+   "lng": 135.66,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "九度山町の紙漉き唄。高野山麓の和紙産地。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "九度山町の紙漉き唄。高野山麓の和紙産地。"
+  },
+  {
+   "id": "wakayama-koya-usha",
+   "song": "高野馬子唄",
+   "place": "高野町",
+   "lat": 34.21,
+   "lng": 135.58,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "高野山参詣の馬子（荷馬車の人夫）の唄。高野山への参道。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "高野山参詣の馬子（荷馬車の人夫）の唄。高野山への参道。"
+  },
+  {
+   "id": "wakayama-hanazono-kusa",
+   "song": "田の草取り唄",
+   "place": "花園村",
+   "lat": 34.25,
+   "lng": 135.64,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "かつらぎ町花園の草取り唄。農村の労働歌。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀北のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "かつらぎ町花園の草取り唄。農村の労働歌。"
+  },
+  {
+   "id": "wakayama-arida-mikan",
+   "song": "有田みかん摘み唄",
+   "place": "有田市",
+   "lat": 34.0831,
+   "lng": 135.1276,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "有田みかんの摘み唄。県立アーカイブに歌詞ページあり。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "有田みかんの摘み唄。県立アーカイブに歌詞ページあり。"
+  },
+  {
+   "id": "wakayama-yuasa-shoyu",
+   "song": "湯浅醤油造り唄",
+   "place": "湯浅町",
+   "lat": 34.06,
+   "lng": 135.18,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "湯浅醤油の醸造唄。湯浅は醤油発祥の地。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "湯浅醤油の醸造唄。湯浅は醤油発祥の地。"
+  },
+  {
+   "id": "wakayama-hirokawa-tau",
+   "song": "田植唄",
+   "place": "広川町",
+   "lat": 34.04,
+   "lng": 135.23,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "有田川町広川の田植唄。農耕の唄。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "有田川町広川の田植唄。農耕の唄。"
+  },
+  {
+   "id": "wakayama-kibi-mikan",
+   "song": "みかん採り唄",
+   "place": "吉備町",
+   "lat": 34.02,
+   "lng": 135.26,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "有田川町吉備のみかん採り唄。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "有田川町吉備のみかん採り唄。"
+  },
+  {
+   "id": "wakayama-kanaya-mugicha",
+   "song": "麦打ち唄",
+   "place": "金屋町",
+   "lat": 34.01,
+   "lng": 135.28,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "有田川町金屋の麦打ち唄。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "有田川町金屋の麦打ち唄。"
+  },
+  {
+   "id": "wakayama-shimizu-kobiki",
+   "song": "奥有田木挽き唄",
+   "place": "清水町",
+   "lat": 34.0,
+   "lng": 135.3,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "有田川町清水の木挽き唄。林業労働の記録。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "有田川町清水の木挽き唄。林業労働の記録。"
+  },
+  {
+   "id": "wakayama-gobo-jinka",
+   "song": "日高川甚句",
+   "place": "御坊市",
+   "lat": 33.91,
+   "lng": 135.17,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "『日本民謡事典III』の和歌山代表4曲の1つ。日高地方の代表曲。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "『日本民謡事典III』の和歌山代表4曲の1つ。日高地方の代表曲。"
+  },
+  {
+   "id": "wakayama-mihama-sanio",
+   "song": "三尾伊勢音頭",
+   "place": "美浜町",
+   "lat": 33.88,
+   "lng": 135.15,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "美浜町三尾の伊勢音頭。伊勢参りの影響。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "美浜町三尾の伊勢音頭。伊勢参りの影響。"
+  },
+  {
+   "id": "wakayama-hidaka-suzuki",
+   "song": "鈴木主水口説",
+   "place": "日高町",
+   "lat": 33.93,
+   "lng": 135.2,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "日高町の鈴木主水口説。地主・用水に関わる唄。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "日高町の鈴木主水口説。地主・用水に関わる唄。"
+  },
+  {
+   "id": "wakayama-yura-nagamochi",
+   "song": "長持唄",
+   "place": "由良町",
+   "lat": 33.9,
+   "lng": 135.28,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "由良町の長持唄。運搬具の唄。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "由良町の長持唄。運搬具の唄。"
+  },
+  {
+   "id": "wakayama-kawabe-kanemaki",
+   "song": "こっから鐘巻十八丁",
+   "place": "川辺町",
+   "lat": 33.87,
+   "lng": 135.32,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "川辺町の鐘巻十八丁。地域の通称唄。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "川辺町の鐘巻十八丁。地域の通称唄。"
+  },
+  {
+   "id": "wakayama-nakatsu-kawara",
+   "song": "日高川筏流し唄",
+   "place": "中津村",
+   "lat": 33.84,
+   "lng": 135.35,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "日高川町中津の筏流し唄。日高川の木材輸送。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "日高川町中津の筏流し唄。日高川の木材輸送。"
+  },
+  {
+   "id": "wakayama-miyama-naetori",
+   "song": "苗取り唄",
+   "place": "美山村",
+   "lat": 33.82,
+   "lng": 135.4,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "日高川町美山の苗取り唄。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "日高川町美山の苗取り唄。"
+  },
+  {
+   "id": "wakayama-ryujin-kobiki",
+   "song": "木挽き唄",
+   "place": "龍神村",
+   "lat": 33.8,
+   "lng": 135.45,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "田辺市龍神の木挽き唄。熊野の林業。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "田辺市龍神の木挽き唄。熊野の林業。"
+  },
+  {
+   "id": "wakayama-nambugawa-temari",
+   "song": "おさら　お一つ落として（お手玉唄）",
+   "place": "南部川村",
+   "lat": 33.78,
+   "lng": 135.5,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "子守唄",
+   "tags": [],
+   "knowledge": {
+    "memory": "みなべ町南部川の手玉唄。遊び唄。"
+   },
+   "audioUrl": "",
+   "theme": "子守唄",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "みなべ町南部川の手玉唄。遊び唄。"
+  },
+  {
+   "id": "wakayama-nanbu-senbon",
+   "song": "岩代の子踊り「千本桜」",
+   "place": "南部町",
+   "lat": 33.76,
+   "lng": 135.55,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "祭り・芸能",
+   "tags": [],
+   "knowledge": {
+    "memory": "みなべ町南部の子踊り。千本桜は地域の代表曲。"
+   },
+   "audioUrl": "",
+   "theme": "祭り・芸能",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "みなべ町南部の子踊り。千本桜は地域の代表曲。"
+  },
+  {
+   "id": "wakayama-imano-suisha",
+   "song": "水車踏み歌",
+   "place": "印南町",
+   "lat": 33.74,
+   "lng": 135.6,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "印南町の水車踏み歌。水車を踏む労働の唄。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀中のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "印南町の水車踏み歌。水車を踏む労働の唄。"
+  },
+  {
+   "id": "wakayama-tanabe-nene",
+   "song": "ねんねしやんせ",
+   "place": "田辺市",
+   "lat": 33.73,
+   "lng": 135.39,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "子守唄",
+   "tags": [],
+   "knowledge": {
+    "memory": "田辺市の子守唄。田辺は紀州藩の城下町。"
+   },
+   "audioUrl": "",
+   "theme": "子守唄",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "田辺市の子守唄。田辺は紀州藩の城下町。"
+  },
+  {
+   "id": "wakayama-shirahama-inoko",
+   "song": "亥の子唄",
+   "place": "白浜町",
+   "lat": 33.68,
+   "lng": 135.35,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "白浜町の亥の子唄。亥の子（冬至）の行事唄。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "白浜町の亥の子唄。亥の子（冬至）の行事唄。"
+  },
+  {
+   "id": "wakayama-naka-seimei",
+   "song": "清姫口説",
+   "place": "中辺路町",
+   "lat": 33.66,
+   "lng": 135.38,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "中辺路町の清姫口説。道成寺の伝説。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "中辺路町の清姫口説。道成寺の伝説。"
+  },
+  {
+   "id": "wakayama-otota-kometsuki",
+   "song": "米搗き唄",
+   "place": "大塔村",
+   "lat": 33.65,
+   "lng": 135.4,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "大塔村の米搗き唄。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "大塔村の米搗き唄。"
+  },
+  {
+   "id": "wakayama-kamito-kusatori",
+   "song": "草取り唄",
+   "place": "上富田町",
+   "lat": 33.63,
+   "lng": 135.43,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "白浜町上富田の草取り唄。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "白浜町上富田の草取り唄。"
+  },
+  {
+   "id": "wakayama-hioki-okabune",
+   "song": "御船歌",
+   "place": "日置川町",
+   "lat": 33.61,
+   "lng": 135.46,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "日置川町の御船歌。船の唄。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "日置川町の御船歌。船の唄。"
+  },
+  {
+   "id": "wakayama-susami-kobiki",
+   "song": "木挽き唄",
+   "place": "すさみ町",
+   "lat": 33.58,
+   "lng": 135.5,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "すさみ町の木挽き唄。熊野の林業。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "すさみ町の木挽き唄。熊野の林業。"
+  },
+  {
+   "id": "wakayama-kushimoto-bushi",
+   "song": "串本節",
+   "place": "串本町",
+   "lat": 33.4858,
+   "lng": 135.7869,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "和歌山民謡の中心曲。Spotify「和歌山民謡 総覧」11曲の大半が串本節の異唱。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "和歌山民謡の中心曲。Spotify「和歌山民謡 総覧」11曲の大半が串本節の異唱。"
+  },
+  {
+   "id": "wakayama-shingu-bushi",
+   "song": "新宮節",
+   "place": "新宮市",
+   "lat": 33.73,
+   "lng": 135.99,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "新宮は熊野各地の木材の集散地。座敷唄として唄われた。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "新宮は熊野各地の木材の集散地。座敷唄として唄われた。"
+  },
+  {
+   "id": "wakayama-nachi-bushi",
+   "song": "勝浦節",
+   "place": "那智勝浦町",
+   "lat": 33.6259,
+   "lng": 135.9411,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "勝浦の港の唄。遠くトロントの民謡ユニットの動画で再発見された。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "勝浦の港の唄。遠くトロントの民謡ユニットの動画で再発見された。"
+  },
+  {
+   "id": "wakayama-taiji-kujira",
+   "song": "鯨踊り",
+   "place": "太地町",
+   "lat": 33.59,
+   "lng": 135.98,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "祭り・芸能",
+   "tags": [],
+   "knowledge": {
+    "memory": "太地の鯨踊り。捕鯨の伝統芸能。"
+   },
+   "audioUrl": "",
+   "theme": "祭り・芸能",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "太地の鯨踊り。捕鯨の伝統芸能。"
+  },
+  {
+   "id": "wakayama-kozagawa-ama",
+   "song": "海女入りの唄",
+   "place": "古座町",
+   "lat": 33.55,
+   "lng": 135.92,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [],
+   "knowledge": {
+    "memory": "古座町の海女入り唄。海女の労働歌。"
+   },
+   "audioUrl": "",
+   "theme": "労働歌",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "古座町の海女入り唄。海女の労働歌。"
+  },
+  {
+   "id": "wakayama-kozagawa-kona",
+   "song": "この子　よう泣く",
+   "place": "古座川町",
+   "lat": 33.53,
+   "lng": 135.81,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "子守唄",
+   "tags": [],
+   "knowledge": {
+    "memory": "古座川町の子守唄。"
+   },
+   "audioUrl": "",
+   "theme": "子守唄",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "古座川町の子守唄。"
+  },
+  {
+   "id": "wakayama-kumanogawa-seki",
+   "song": "熊野川筏節",
+   "place": "熊野川町",
+   "lat": 33.83,
+   "lng": 135.97,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "熊野川の筏流しの唄。山の木を川で運んだ労働の記録。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "熊野川の筏流しの唄。山の木を川で運んだ労働の記録。"
+  },
+  {
+   "id": "wakayama-motomiya-natsu",
+   "song": "お夏清十郎",
+   "place": "本宮町",
+   "lat": 33.88,
+   "lng": 135.81,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "本宮町のお夏清十郎。熊野本宮の伝承。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "本宮町のお夏清十郎。熊野本宮の伝承。"
+  },
+  {
+   "id": "wakayama-kitayama-kawara",
+   "song": "北山川筏節",
+   "place": "北山村",
+   "lat": 33.92,
+   "lng": 135.99,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "民謡",
+   "tags": [],
+   "knowledge": {
+    "memory": "北山村の北山川筏節。熊野川の支流。"
+   },
+   "audioUrl": "",
+   "theme": "民謡",
+   "hint": "紀南のほうに、唄の気配",
+   "pref": "wakayama",
+   "memory": "北山村の北山川筏節。熊野川の支流。"
+  },
+  {
+   "id": "wakayama-okubo-jitsuki",
+   "song": "大窪の地搗唄",
+   "song_en": "Okubo no Jitsuki Uta",
+   "place": "和歌山県海南市下津町大窪",
+   "lat": 34.13,
+   "lng": 135.17,
+   "acc": "area",
+   "radius_m": 500,
+   "cat": "労働歌",
+   "tags": [
+    "地搗唄",
+    "労働歌",
+    "和歌山",
+    "ミンヨウクエスト"
+   ],
+   "knowledge": {
+    "geography": "和歌山県海南市下津町大窪。基礎工事の地固め作業で唄われた。",
+    "song": "地面を突き固める「地搗き」の作業歌。基礎工事の唄。",
+    "life": "基礎工事の現場で、木槌のリズムとともに唄い継がれてきた。",
+    "source": "minyou-quest-7songs-20261225",
+    "memory": "ドン、ドンと。地面を固める唄じゃ。土に残る。",
+    "reference": {
+     "label": "地搗唄（和歌山県田辺市）— みんぱく民謡音楽資料",
+     "url": "https://htq-fs.minpaku.ac.jp/trackInfo/P30956A31",
+     "via": "ジャパンサーチ（国立国会図書館）",
+     "jps_url": "https://jpsearch.go.jp/item/nme_trackInfo-P30956A31",
+     "archive": {
+      "label": "和歌山県俚謡集（NDLデジタル）",
+      "url": "http://dl.ndl.go.jp/info:ndljp/pid/1457798"
+     }
+    }
+   },
+   "audioUrl": "",
+   "dialogue": {
+    "far": "西のほうから、木槌の音が聞こえる。",
+    "mid": "ドン、ドンと。地面を固める唄じゃ。",
+    "near": "槌のリズムに、足も勝手に揃う。",
+    "in": "ここが大窪。地を搗く唄は、土に残る。"
+   },
+   "theme": "地搗き",
+   "hint": "足元から、土を搗く音のリズム",
+   "pref": "wakayama",
+   "memory": "ドン、ドンと。地面を固める唄じゃ。土に残る。"
+  }
+ ]
+}
