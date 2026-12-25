@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UDC2026 提出ダッシュボード",
+  "updated": "2026-12-25T09:10:00+09:00",
+  "deadline": {
+    "submission": "2026-12-27",
+    "final_judging": "2027-02-20",
+    "days_left_submission": 2
+  },
+  "tracks": [
+    {
+      "id": "slides",
+      "name": "① 資料（slides-12）",
+      "status": "in-progress",
+      "progress": 0.67,
+      "items": [
+        {"name": "8枚目 実地結果", "state": "done", "note": "12/24検証で確定"},
+        {"name": "石碑写真2枚選定", "state": "todo", "note": "候補27枚（photos-dropbox 21＋evidence 14）"},
+        {"name": "通信簿キャプチャ", "state": "todo"},
+        {"name": "出典表示キャプチャ", "state": "todo"},
+        {"name": "候補5地域地図", "state": "todo", "note": "SEED地平の可視化・優先度高"},
+        {"name": "QRコード", "state": "todo", "note": "デモURL確定後に生成"}
+      ]
+    },
+    {
+      "id": "field",
+      "name": "② 現地確認",
+      "status": "done",
+      "progress": 1.0,
+      "items": [
+        {"name": "12/24 大窪実GPS検証", "state": "done"},
+        {"name": "G4 幹", "state": "done", "note": "9セッション225点 source:gps のみ"},
+        {"name": "G5 証拠", "state": "done", "note": "EXIF重心 34.12969,135.16977 で二重確認"}
+      ]
+    },
+    {
+      "id": "security",
+      "name": "③ 懸念（セキュリティ）",
+      "status": "in-progress",
+      "progress": 0.8,
+      "items": [
+        {"name": "Sourcery 5件 issue化", "state": "done", "note": "#70-74"},
+        {"name": "修正コミット c383042 push", "state": "done"},
+        {"name": "Sourcery再レビュー", "state": "waiting", "note": "あと4回自動"},
+        {"name": "PR #69 マージ判断", "state": "todo"}
+      ]
+    }
+  ],
+  "pr": {
+    "number": 69,
+    "title": "feat: データ×データ掛け合わせ（共鳴ペア・太陽と歩いた記録）+ 公開地図 + 3視点ガイド",
+    "files": 16,
+    "mergeable": true,
+    "checks": {
+      "CodeRabbit": "pass",
+      "GitGuardian": "pass",
+      "Sourcery": "pending-rereview",
+      "last_review": "2026-12-24T02:31:19Z"
+    },
+    "security_issues": [
+      {"id": 70, "title": "/notes GET無認証", "state": "fixed-in-PR"},
+      {"id": 71, "title": "innerHTML XSS", "state": "fixed-in-PR"},
+      {"id": 72, "title": "/sessions GET無認証", "state": "already-authenticated"},
+      {"id": 73, "title": "note POST座標保存", "state": "fixed-in-PR"},
+      {"id": 74, "title": "subprocess監査", "state": "wontfix-with-reason"}
+    ]
+  },
+  "seed_assets": {
+    "minyo_db_events": 122,
+    "tusshinbo_prefectures": 47,
+    "evidence_files": 27,
+    "dropbox_photos": 21,
+    "bodik_scan_db_kb": 96,
+    "osm_submission": "VON-102 投稿中（大窪の石碑）"
+  },
+  "external_blockers": [
+    {"name": "90秒動画未着", "mitigation": "字幕スケルトンのまま提出可・届き次第 accept-video --apply"}
+  ],
+  "timebox_today": [
+    {"time": "〜10:30", "task": "写真選定→slides 2枚目差し込み"},
+    {"time": "10:30-11:30", "task": "Sourcery結果確認→PR #69 マージ判断"},
+    {"time": "13:00-15:00", "task": "キャプチャ・QR・5地域地図"},
+    {"time": "15:00-16:00", "task": "応募文 #10 最終整備"},
+    {"time": "16:00-17:00", "task": "予備・GATE再確認"}
+  ]
+}

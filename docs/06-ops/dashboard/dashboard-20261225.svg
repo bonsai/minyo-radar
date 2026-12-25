@@ -1,0 +1,75 @@
+<svg viewBox="0 0 900 620" xmlns="http://www.w3.org/2000/svg" font-family="Hiragino Kaku Gothic ProN, Yu Gothic, sans-serif">
+  <rect width="900" height="620" fill="var(--surface, #fafaf9)"/>
+  <text x="450" y="34" text-anchor="middle" font-size="20" fill="currentColor" font-weight="bold">UDC2026 提出ダッシュボード — 2026-12-25</text>
+  <text x="450" y="56" text-anchor="middle" font-size="13" fill="var(--muted, #78716c)">締切 12/27（あと2日）· final judging 2027-02-20</text>
+
+  <!-- Track bars -->
+  <g font-size="13" fill="currentColor">
+    <text x="40" y="100">① 資料 slides-12</text>
+    <rect x="240" y="88" width="420" height="16" rx="8" fill="var(--border, #e7e5e4)"/>
+    <rect x="240" y="88" width="281" height="16" rx="8" fill="var(--accent, #2563eb)"/>
+    <text x="680" y="101" fill="var(--muted)">67% 8/12枚確定</text>
+
+    <text x="40" y="132">② 現地確認</text>
+    <rect x="240" y="120" width="420" height="16" rx="8" fill="var(--border)"/>
+    <rect x="240" y="120" width="420" height="16" rx="8" fill="var(--success, #16a34a)"/>
+    <text x="680" y="133" fill="var(--muted)">100% G4/G5 ✅ 完了</text>
+
+    <text x="40" y="164">③ セキュリティ</text>
+    <rect x="240" y="152" width="420" height="16" rx="8" fill="var(--border)"/>
+    <rect x="240" y="152" width="336" height="16" rx="8" fill="var(--warning, #d97706)"/>
+    <text x="680" y="165" fill="var(--muted)">80% 再レビュー待ち</text>
+  </g>
+
+  <!-- PR panel -->
+  <g>
+    <rect x="40" y="195" width="400" height="150" rx="10" fill="none" stroke="var(--border)"/>
+    <text x="60" y="222" font-size="14" fill="currentColor" font-weight="bold">PR #69 field-walk統合（16ファイル）</text>
+    <text x="60" y="248" font-size="12" fill="var(--success)">✓ CodeRabbit · ✓ GitGuardian</text>
+    <text x="60" y="270" font-size="12" fill="var(--warning)">⏳ Sourcery 再レビュー待ち（あと4回自動）</text>
+    <text x="60" y="292" font-size="12" fill="var(--success)">MERGEABLE（コンフリクトなし）</text>
+    <text x="60" y="318" font-size="12" fill="currentColor">修正 c383042: GET認証化・XSSエスケープ</text>
+    <text x="60" y="336" font-size="12" fill="currentColor">座標保存廃止 · push済み</text>
+  </g>
+
+  <!-- Seed panel -->
+  <g>
+    <rect x="460" y="195" width="400" height="150" rx="10" fill="none" stroke="var(--border)"/>
+    <text x="480" y="222" font-size="14" fill="currentColor" font-weight="bold">SEED資産（2月の花の素地）</text>
+    <g font-size="12" fill="currentColor">
+      <text x="480" y="248">minyo-db 正本 122件（geocoded）</text>
+      <text x="480" y="270">47通信簿 CSV/JSON 公開済み</text>
+      <text x="480" y="292">現地証拠 27 + Dropbox 21枚</text>
+      <text x="480" y="314">bodikスキャン 96K · OSM投稿中（VON-102）</text>
+      <text x="480" y="336" fill="var(--muted)">→ 全国展開の地平は「5地域地図」で可視化</text>
+    </g>
+  </g>
+
+  <!-- Security issues table -->
+  <g font-size="12" fill="currentColor">
+    <text x="40" y="380" font-weight="bold" font-size="14">セキュリティ issue（Sourcery）</text>
+    <text x="40" y="406">#70 /notes GET無認証</text><text x="400" y="406" fill="var(--success)">修正済</text>
+    <text x="40" y="426">#71 innerHTML XSS</text><text x="400" y="426" fill="var(--success)">修正済</text>
+    <text x="40" y="446">#72 /sessions GET無認証</text><text x="400" y="446" fill="var(--success)">既に認証済</text>
+    <text x="40" y="466">#73 note座標保存</text><text x="400" y="466" fill="var(--success)">修正済</text>
+    <text x="40" y="486">#74 subprocess監査</text><text x="400" y="486" fill="var(--muted)">WONTFIX根拠返信</text>
+  </g>
+
+  <!-- Timebox -->
+  <g font-size="12" fill="currentColor">
+    <rect x="460" y="365" width="400" height="140" rx="10" fill="none" stroke="var(--border)"/>
+    <text x="480" y="390" font-size="14" font-weight="bold">今日のタイムボックス</text>
+    <text x="480" y="414">〜10:30 写真選定→2枚目差し込み</text>
+    <text x="480" y="434">10:30-11:30 Sourcery→マージ判断</text>
+    <text x="480" y="454">13:00-15:00 キャプチャ・QR・5地域地図</text>
+    <text x="480" y="474">15:00-16:00 応募文 #10 整備</text>
+    <text x="480" y="494">16:00-17:00 予備・GATE再確認</text>
+  </g>
+
+  <!-- Blocker -->
+  <g>
+    <rect x="40" y="520" width="820" height="70" rx="10" fill="none" stroke="var(--warning)"/>
+    <text x="60" y="548" font-size="13" fill="currentColor" font-weight="bold">外生ブロッカー: 90秒動画未着</text>
+    <text x="60" y="570" font-size="12" fill="var(--muted)">字幕スケルトンのまま提出可。届き次第 accept-video-20261224.py --apply → 字幕付き30-45s版へ差し込み</text>
+  </g>
+</svg>
