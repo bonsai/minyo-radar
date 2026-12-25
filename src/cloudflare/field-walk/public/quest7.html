@@ -181,12 +181,12 @@ body.demoMode #prefName::after{ content:" 全国版（デモ）"; font-weight:40
   <section class="view" id="view-board">
     <div class="group">
       <h3>ミンヨウデジタル掲示板</h3>
-      <p style="margin:0 0 10px; font-size:12px; color:var(--label-2); line-height:1.6;">民謡スポットに着いた人の「気づき」を貼る掲示板。GPS・個人連絡先は保存しません。名前は匿名可。</p>
+      <p style="margin:0 0 10px; font-size:12px; color:var(--label-2); line-height:1.6;">場所にメモを残す。同じミンヨウを探す人のメモを読んで、つながる。GPS・個人連絡先は保存しません。名前は匿名可。</p>
       <select id="boardSpotSel" aria-label="掲示板のスポット"></select>
       <div id="boardList"></div>
     </div>
     <div class="group">
-      <h3>手紙を残す</h3>
+      <h3>この場所にメモを残す</h3>
       <input id="boardName" maxlength="30" placeholder="名前（未入力なら匿名）">
       <textarea id="boardText" maxlength="400" rows="3" placeholder="この唄・土地の気づきを一言（400字まで）"></textarea>
       <button class="sub" id="boardPost" style="margin-top:8px;">掲示板に貼る</button>
@@ -765,16 +765,20 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
 // ===== ミンヨウデジタル掲示板（公開 /board API）
 let boardInitialized = false;
 function boardSpotLabel(id){ const s = SPOTS.find(x => x.id === id); return s ? s.song : id; }
+function boardPlaceLabel(id){ const s = SPOTS.find(x => x.id === id); return s ? (s.place || "") : ""; }
 function buildBoardSelect(){
   const sel = document.getElementById("boardSpotSel");
   if(!sel) return;
   const prev = sel.value;
   sel.innerHTML = "";
+  const all = document.createElement("option"); all.value = ""; all.textContent = "🌏 みんなのメモ（全場所・同じミンヨウを探す人）";
+  sel.appendChild(all);
   for(const s of SPOTS){
     const o = document.createElement("option"); o.value = s.id; o.textContent = s.song + "（" + (s.place || "") + "）";
     sel.appendChild(o);
   }
   if(prev && SPOTS.some(s => s.id === prev)) sel.value = prev;
+  else if(SPOTS[0]) sel.value = SPOTS[0].id;
   if(!boardInitialized){
     boardInitialized = true;
     sel.addEventListener("change", loadBoard);
@@ -789,7 +793,7 @@ async function loadBoard(){
   const spotId = sel.value;
   list.textContent = "読み込み中…";
   try{
-    const res = await fetch("/board?spotId=" + encodeURIComponent(spotId));
+    const res = await fetch("/board" + (spotId ? "?spotId=" + encodeURIComponent(spotId) : ""));
     const j = await res.json();
     const notes = j.notes || [];
     list.innerHTML = "";
@@ -800,7 +804,7 @@ async function loadBoard(){
       const who = document.createElement("span"); who.textContent = n.name || "匿名";
       const when = document.createElement("span"); when.textContent = new Date(n.ts).toLocaleString("ja-JP");
       h.append(who, when);
-      const song = document.createElement("div"); song.className = "bnSong"; song.textContent = boardSpotLabel(n.spotId);
+      const song = document.createElement("div"); song.className = "bnSong"; song.textContent = "📍" + boardSpotLabel(n.spotId) + (boardPlaceLabel(n.spotId) ? " ／ " + boardPlaceLabel(n.spotId).replace(/^和歌山県/, "") : "");
       const t = document.createElement("div"); t.textContent = n.text;
       d.append(h, song, t); list.appendChild(d);
     }
@@ -811,6 +815,7 @@ async function postBoard(){
   const text = document.getElementById("boardText").value.trim();
   const name = document.getElementById("boardName").value.trim();
   const state = document.getElementById("boardState");
+  if(!spotId){ state.textContent = "メモを残す場所を選んでください"; return; }
   if(!text){ state.textContent = "本文を入力してください"; return; }
   state.textContent = "送信中…";
   try{
