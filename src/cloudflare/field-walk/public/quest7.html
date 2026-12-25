@@ -153,8 +153,10 @@ body.simgps #simBtn, body.simgps #walkBtn{ pointer-events:none; opacity:.4; }
         </div>
         <div class="vtBtns">
           <button type="button" id="vtStartBtn">▶ バーチャルツアー開始</button>
+          <button type="button" id="vtMovieBtn">🎬 ムービー作成</button>
         </div>
       </div>
+      <div id="vtMovieState" class="vtSub" style="margin:6px 0 8px;"></div>
       <div id="vtStage">
         <svg id="vtMap" viewBox="0 0 360 407" role="img" aria-label="和歌山県の地図と7曲の地点">
           <path class="vtLand" d="M219 14L224 25L223 37L225 37L227 56L229 60L232 60L233 57L242 62L247 77L240 85L228 79L218 81L214 87L217 93L208 101L209 104L197 108L193 122L182 128L183 135L180 138L190 145L194 145L201 155L199 163L209 164L209 168L214 171L214 187L207 186L205 203L201 204L204 208L209 208L210 214L207 219L218 217L223 208L231 206L244 206L256 213L272 209L275 205L288 209L290 211L293 228L292 240L304 247L309 261L313 261L318 266L320 264L321 273L330 278L334 278L333 273L346 278L340 285L339 293L332 299L334 304L338 301L339 303L335 307L333 304L321 309L321 313L326 314L326 319L324 315L321 319L323 320L316 323L319 330L322 325L324 326L323 331L329 329L328 335L322 335L319 338L315 336L315 339L312 338L304 344L316 343L303 351L300 355L297 353L287 361L280 361L278 364L271 367L265 380L271 389L269 388L267 392L261 389L259 394L255 393L256 390L254 387L263 383L263 376L260 378L258 373L250 376L250 372L247 375L241 373L239 375L240 373L237 369L236 371L227 371L212 363L210 366L203 363L202 365L198 364L198 367L191 360L170 357L171 355L162 350L163 347L159 349L158 346L155 348L147 347L147 341L138 339L137 335L134 337L132 332L127 330L126 323L128 324L129 320L127 319L130 314L129 316L127 314L128 311L124 306L111 304L106 300L111 296L111 292L107 289L115 289L116 292L114 294L116 293L116 296L118 293L123 294L121 291L125 291L123 290L125 286L125 290L129 286L130 279L128 281L124 280L118 274L114 277L113 274L115 271L112 268L105 271L103 261L94 261L83 254L72 255L72 248L66 242L62 244L55 240L41 214L30 210L19 213L18 211L10 216L12 210L10 206L16 206L19 203L19 200L16 201L18 198L12 197L13 195L19 194L20 192L18 191L21 188L30 185L25 181L22 185L15 184L20 180L13 177L20 176L22 171L28 172L32 168L43 165L38 160L43 160L43 157L49 157L50 155L46 153L46 149L41 150L41 145L37 142L26 139L21 141L18 138L22 138L23 131L25 132L28 129L30 120L37 124L41 123L35 119L36 114L34 117L33 114L44 112L49 115L54 111L64 108L55 109L57 105L54 105L53 94L50 93L52 98L48 93L42 95L38 92L37 88L39 87L42 90L43 88L39 87L41 83L38 83L41 82L37 81L38 78L27 77L25 74L36 76L31 70L31 72L21 64L11 63L13 58L15 58L13 52L16 44L26 43L23 50L28 60L36 59L42 55L44 59L50 56L55 57L61 53L62 44L69 48L77 42L85 43L89 40L93 49L96 42L106 41L105 38L109 33L126 36L134 31L140 31L142 28L151 29L161 22L162 26L167 29L167 33L169 33L180 24L184 24L194 17L219 14ZM343 164L344 166L341 167L341 169L344 172L346 181L342 185L338 180L334 181L331 196L317 191L318 194L313 195L313 199L316 200L318 198L319 201L315 202L313 200L310 200L310 198L306 197L305 188L317 175L321 176L321 178L323 175L333 173L337 171L339 166L343 164ZM283 388L280 387L280 383L271 382L275 374L276 376L294 379L290 381L290 383L286 384L286 386L282 385L283 388ZM300 204L303 215L305 215L305 210L308 214L306 220L299 219L298 223L300 216L299 214L297 212L293 213L293 206L296 202L295 199L300 201L300 204Z"/>
@@ -1107,6 +1109,136 @@ async function loadVtour(){
   vtRenderList();
   vtRenderDetail();
   document.getElementById("vtStartBtn").addEventListener("click", () => { if(vtPlaying) vtPause(); else vtPlay(); });
+  document.getElementById("vtMovieBtn").addEventListener("click", vtMakeMovie);
+}
+// ===== バーチャルツアーのムービー作成（Canvas + MediaRecorder / WebM）
+// 移動は速すぎないよう、地点間 2.2秒・滞在 2.2秒のゆっくりしたテンポ（約32秒）。
+let vtMovieRunning = false;
+function vtMovieWrap(ctx, text, x, y, maxW, lineH, maxLines){
+  const chars = [...String(text || "")];
+  let line = "", n = 0;
+  for(const ch of chars){
+    if(ctx.measureText(line + ch).width > maxW || ch === "\n"){
+      ctx.fillText(line, x, y + n * lineH); n++;
+      line = ch === "\n" ? "" : ch;
+      if(n >= maxLines) return y + n * lineH;
+    } else line += ch;
+  }
+  if(line && n < maxLines){ ctx.fillText(line, x, y + n * lineH); n++; }
+  return y + n * lineH;
+}
+function vtMovieFrame(ctx, t, total){
+  const W = 1280, H = 720;
+  const stops = VT.spots;
+  const legMs = 2200, holdMs = 2200, introMs = 1500;
+  const segs = [{type:"intro", start:0, dur:introMs}];
+  let tt = introMs;
+  for(let i=0;i<stops.length;i++){
+    segs.push({type:"hold", i, start:tt, dur:holdMs}); tt += holdMs;
+    if(i < stops.length-1){ segs.push({type:"move", from:i, to:i+1, start:tt, dur:legMs}); tt += legMs; }
+  }
+  const cur = segs.find(s => t >= s.start && t < s.start + s.dur) || segs[segs.length-1];
+  const prog = Math.min(1, Math.max(0, (t - cur.start) / cur.dur));
+  const active = cur.type === "move" ? (prog < 0.5 ? cur.from : cur.to) : (cur.i ?? 0);
+  const s = stops[active] || stops[0];
+
+  // background
+  ctx.fillStyle = "#0b0f0c"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#7dff9e"; ctx.font = "700 15px sans-serif"; ctx.fillText("VIRTUAL TOUR ・ 和歌山の民謡と民踊 7曲", 56, 48);
+  ctx.fillStyle = "#f4f7f2"; ctx.font = "700 30px sans-serif"; ctx.fillText("ミンヨウクエスト ― 土地を知り、暮らしを知る", 56, 86);
+
+  // map geometry (same projection as SVG, scaled)
+  const mx = 70, my = 115, scale = 1.18;
+  const P = (sp) => { const p = vtProject(sp); return { x: mx + p.x * scale, y: my + p.y * scale }; };
+  const land = document.querySelector("#vtMap .vtLand");
+  if(land){
+    const path = new Path2D(land.getAttribute("d"));
+    ctx.save(); ctx.translate(mx, my); ctx.scale(scale, scale);
+    ctx.fillStyle = "rgba(125,255,158,.15)"; ctx.strokeStyle = "rgba(125,255,158,.55)"; ctx.lineWidth = 1.2;
+    ctx.fill(path); ctx.stroke(path); ctx.restore();
+  }
+  // route
+  ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 2; ctx.setLineDash([7,7]);
+  ctx.beginPath(); stops.forEach((sp,i)=>{ const p=P(sp); i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); }); ctx.stroke(); ctx.setLineDash([]);
+  // stops
+  stops.forEach((sp,i)=>{
+    const p = P(sp); const on = i === active;
+    ctx.beginPath(); ctx.arc(p.x, p.y, on ? 8 : 5.5, 0, Math.PI*2);
+    ctx.fillStyle = on ? "#7dff9e" : "#14241a"; ctx.fill();
+    ctx.strokeStyle = "#7dff9e"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#eef5ee"; ctx.font = (on ? "700 " : "") + "13px sans-serif";
+    ctx.fillText(String(i+1), p.x + 11, p.y - 8);
+    ctx.fillStyle = "rgba(238,245,238,.72)"; ctx.font = "12px sans-serif";
+    ctx.fillText(sp.song.replace(/^岩代の子踊り.*/, "岩代の子踊り"), p.x + 11, p.y + 8);
+  });
+  // walker
+  let wp;
+  if(cur.type === "move"){ const a=P(stops[cur.from]), b=P(stops[cur.to]); const e=prog<.5?2*prog*prog:1-Math.pow(-2*prog+2,2)/2; wp={x:a.x+(b.x-a.x)*e, y:a.y+(b.y-a.y)*e}; }
+  else wp = P(s);
+  ctx.beginPath(); ctx.arc(wp.x, wp.y, 14, 0, Math.PI*2); ctx.fillStyle = "rgba(125,255,158,.18)"; ctx.fill();
+  ctx.beginPath(); ctx.arc(wp.x, wp.y, 5, 0, Math.PI*2); ctx.fillStyle = "#7dff9e"; ctx.fill();
+
+  // right text panel
+  const tx = 600, tw = 620;
+  ctx.fillStyle = "#9fb3a3"; ctx.font = "700 14px sans-serif"; ctx.fillText("STOP " + (active+1) + " / " + stops.length + " ・ 和歌山県", tx, 150);
+  ctx.fillStyle = "#ffffff"; ctx.font = "700 34px sans-serif";
+  ctx.fillText(s.song + (s.reading ? "（" + s.reading + "）" : ""), tx, 194, tw);
+  ctx.fillStyle = "#cfe0d2"; ctx.font = "15px sans-serif";
+  ctx.fillText((s.postal ? "〒" + s.postal + " " : "") + (s.adr || s.place || ""), tx, 224, tw);
+  let y = 258;
+  if(s.busStop){ ctx.fillStyle = "#a9c4ae"; ctx.font = "14px sans-serif"; ctx.fillText("バス停: " + s.busStop.name + (s.busStop.route ? "（" + s.busStop.route + "）" : ""), tx, y, tw); y += 24; }
+  const st = s.study || {};
+  for(const [label, val] of [["土地を知る", st.land], ["暮らしを知る", st.life], ["歌詞（抜粋）", st.lyrics]]){
+    if(!val) continue;
+    ctx.fillStyle = "#7dff9e"; ctx.font = "700 13px sans-serif"; ctx.fillText(label, tx, y);
+    ctx.fillStyle = "#e6ede7"; ctx.font = label === "歌詞（抜粋）" ? "16px serif" : "14px sans-serif";
+    y = vtMovieWrap(ctx, val, tx, y + 22, tw, 21, label === "歌詞（抜粋）" ? 2 : 3) + 14;
+    if(y > 650) break;
+  }
+  ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(tx, 684, tw, 4);
+  ctx.fillStyle = "#7dff9e"; ctx.fillRect(tx, 684, tw * Math.min(1, t / total), 4);
+  ctx.fillStyle = "#9fb3a3"; ctx.font = "12px sans-serif"; ctx.fillText("音源は配信せず、和歌山県文化情報アーカイブ等の公式リンクへ", tx, 704);
+}
+async function vtMakeMovie(){
+  if(vtMovieRunning || !VT) return;
+  const state = document.getElementById("vtMovieState"), btn = document.getElementById("vtMovieBtn");
+  if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream){
+    state.textContent = "このブラウザでは動画書き出しに非対応です（Chrome/Edge推奨）。▶ バーチャルツアー開始で再生できます。";
+    return;
+  }
+  vtPause();
+  vtMovieRunning = true; btn.disabled = true;
+  state.textContent = "🎬 ムービーを録画中…（移動ゆっくり・約32秒）";
+  const canvas = document.createElement("canvas"); canvas.width = 1280; canvas.height = 720;
+  const ctx = canvas.getContext("2d");
+  const stream = canvas.captureStream(30);
+  const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+  const rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 2500000});
+  const chunks = [];
+  rec.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(resolve => { rec.onstop = resolve; });
+  const legMs = 2200, holdMs = 2200, introMs = 1500;
+  const total = introMs + VT.spots.length * holdMs + Math.max(0, VT.spots.length - 1) * legMs;
+  rec.start(200);
+  const t0 = performance.now();
+  await new Promise(resolve => {
+    const loop = (now) => {
+      const t = now - t0;
+      vtMovieFrame(ctx, Math.min(t, total), total);
+      if(t >= total) resolve(); else requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  });
+  rec.stop(); await stopped;
+  const blob = new Blob(chunks, {type: "video/webm"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "minyo-quest-wakayama-tour.webm";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+  state.textContent = "✅ ムービーを作成しました（" + (blob.size / 1024 / 1024).toFixed(1) + "MB・WebM）";
+  btn.disabled = false; vtMovieRunning = false;
+  FieldLog.logEvent("vtour_movie", { spots: VT.spots.length, bytes: blob.size, leg_ms: legMs, hold_ms: holdMs }, true);
 }
 const zipBtn = document.getElementById("zipBtn");
 if(zipBtn){
