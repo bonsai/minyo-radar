@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="dashboard-20261225.xsl"?>
+<dashboard date="2026-12-25" deadline="2026-12-27" daysLeft="2">
+  <track id="slides" name="資料（slides-12）" status="in-progress" progress="67">
+    <item name="8枚目 実地結果" state="done">12/24検証で確定</item>
+    <item name="石碑写真2枚選定" state="todo">候補27枚</item>
+    <item name="通信簿キャプチャ" state="todo"/>
+    <item name="出典表示キャプチャ" state="todo"/>
+    <item name="候補5地域地図" state="todo">SEED地平の可視化</item>
+    <item name="QRコード" state="todo">デモURL確定後</item>
+  </track>
+  <track id="field" name="現地確認" status="done" progress="100">
+    <item name="12/24 大窪実GPS検証" state="done"/>
+    <item name="G4 幹" state="done">9セッション225点 source:gps のみ</item>
+    <item name="G5 証拠" state="done">EXIF重心 34.12969,135.16977</item>
+  </track>
+  <track id="security" name="懸念（セキュリティ）" status="in-progress" progress="80">
+    <item name="Sourcery5件 issue化" state="done">#70-74</item>
+    <item name="修正コミット c383042 push" state="done"/>
+    <item name="Sourcery再レビュー" state="waiting">あと4回自動</item>
+    <item name="PR #69 マージ判断" state="todo"/>
+  </track>
+  <pr number="69" mergeable="true" files="16">
+    <check name="CodeRabbit" state="pass"/>
+    <check name="GitGuardian" state="pass"/>
+    <check name="Sourcery" state="pending-rereview"/>
+    <securityIssues>
+      <issue id="70" state="fixed-in-PR">/notes GET無認証</issue>
+      <issue id="71" state="fixed-in-PR">innerHTML XSS</issue>
+      <issue id="72" state="already-authenticated">/sessions GET無認証</issue>
+      <issue id="73" state="fixed-in-PR">note POST座標保存</issue>
+      <issue id="74" state="wontfix-with-reason">subprocess監査</issue>
+    </securityIssues>
+  </pr>
+  <seedAssets>
+    <asset name="minyo-db 正本" value="122件" note="geocoded済み"/>
+    <asset name="47通信簿" value="47県" note="CSV/JSON公開済み"/>
+    <asset name="現地証拠" value="27ファイル" note="到達UI13＋石碑写真14"/>
+    <asset name="Dropbox写真" value="21枚"/>
+    <asset name="bodikスキャン" value="96K db"/>
+    <asset name="OSM投稿" value="VON-102" note="大窪の石碑・投稿中"/>
+  </seedAssets>
+  <externalBlockers>
+    <blocker name="90秒動画未着" mitigation="字幕スケルトンで提出可・届き次第受入"/>
+  </externalBlockers>
+</dashboard>

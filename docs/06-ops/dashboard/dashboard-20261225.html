@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UDC2026 提出ダッシュボード — 2026-12-25</title>
+<style>
+:root{--ink:#1c1917;--paper:#fafaf9;--line:#e7e5e4;--muted:#78716c;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--accent:#2563eb}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--paper);color:var(--ink);padding:28px 20px;line-height:1.6}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:22px}.sub{color:var(--muted);font-size:13px;margin:4px 0 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:16px}
+.card h2{font-size:15px;margin-bottom:10px}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;border-radius:7px}
+.ok i{background:var(--ok)}.warn i{background:var(--warn)}.accent i{background:var(--accent)}
+.row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:2px}
+.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:11px}
+.pill.ok{background:#dcfce7;color:#14532d}.pill.warn{background:#fef3c7;color:#78350f}.pill.muted{background:#f5f5f4;color:#57534e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+img.map{width:100%;border-radius:8px;margin-top:8px}
+footer{font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
+</style>
+</head>
+<body><div class="wrap">
+<h1>UDC2026 提出ダッシュボード</h1>
+<div class="sub">2026-12-25（金）· 締切 <b>12/27（あと2日）</b> · final judging 2027-02-20 · 自動更新なし（生成時点のスナップショット）</div>
+
+<div class="grid">
+<div class="card">
+  <h2>トラック別進捗</h2>
+  <div class="row"><span>① 資料 slides-12</span><b>67%</b></div>
+  <div class="bar accent"><i style="width:67%"></i></div>
+  <div class="row"><span>② 現地確認</span><b>100%</b></div>
+  <div class="bar ok"><i style="width:100%"></i></div>
+  <div class="row"><span>③ セキュリティ</span><b>80%</b></div>
+  <div class="bar warn"><i style="width:80%"></i></div>
+  <p class="muted" style="font-size:12px;margin-top:6px">②は12/24大窪検証で完了。今日は①③に集中。</p>
+</div>
+
+<div class="card">
+  <h2>PR #69 field-walk統合</h2>
+  <table>
+    <tr><th>チェック</th><th>状態</th></tr>
+    <tr><td>CodeRabbit</td><td><span class="pill ok">pass</span></td></tr>
+    <tr><td>GitGuardian</td><td><span class="pill ok">pass</span></td></tr>
+    <tr><td>Sourcery</td><td><span class="pill warn">再レビュー待ち</span> <span class="muted">あと4回自動</span></td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:8px"><span class="pill ok">MERGEABLE</span> 修正 <code>c383042</code> push済み: /notes・/sessions GET認証化・note一覧HTMLエスケープ・投稿者座標保存廃止</p>
+</div>
+</div>
+
+<div class="card">
+  <h2>セキュリティ issue（Sourcery → #70-74 起票済み）</h2>
+  <table>
+    <tr><th>#</th><th>内容</th><th>判定</th><th>状態</th></tr>
+    <tr><td>70</td><td>/notes GET無認証（座標公開）</td><td>必須</td><td><span class="pill ok">修正済 c383042</span></td></tr>
+    <tr><td>71</td><td>note一覧 innerHTML XSS</td><td>必須</td><td><span class="pill ok">修正済 c383042</span></td></tr>
+    <tr><td>72</td><td>/sessions GET無認証</td><td>必須</td><td><span class="pill ok">既に認証済み（現行版）</span></td></tr>
+    <tr><td>73</td><td>note POSTのGPS座標保存</td><td>推奨</td><td><span class="pill ok">修正済 c383042</span></td></tr>
+    <tr><td>74</td><td>build-radar.py subprocess監査</td><td>低</td><td><span class="pill muted">WONTFIX根拠返信</span></td></tr>
+  </table>
+</div>
+
+<div class="grid">
+<div class="card">
+  <h2>SEED資産（2月の花の素地）</h2>
+  <table>
+    <tr><td>minyo-db 正本</td><td><b>122件</b> geocoded済み</td></tr>
+    <tr><td>47通信簿</td><td><b>47県</b> CSV/JSON公開</td></tr>
+    <tr><td>現地証拠</td><td><b>27</b>＋Dropbox写真 <b>21</b>枚</td></tr>
+    <tr><td>bodikスキャン</td><td>96K db（12/25版）</td></tr>
+    <tr><td>OSM投稿</td><td>VON-102 投稿中（大窪の石碑）</td></tr>
+  </table>
+  <p class="muted" style="font-size:12px;margin-top:6px">全国展開の「地平」は本日の「候補5地域地図」で可視化する（協力者が増える入口の見取り図）。</p>
+</div>
+
+<div class="card">
+  <h2>今日のタイムボックス</h2>
+  <table>
+    <tr><td>〜10:30</td><td>石碑写真選定→slides 2枚目差し込み</td></tr>
+    <tr><td>10:30-11:30</td><td>Sourcery結果→PR #69 マージ判断</td></tr>
+    <tr><td>13:00-15:00</td><td>キャプチャ・QR・<b>5地域地図</b></td></tr>
+    <tr><td>15:00-16:00</td><td>応募文 #10 最終整備</td></tr>
+    <tr><td>16:00-17:00</td><td>予備・GATE再確認</td></tr>
+  </table>
+</div>
+</div>
+
+<div class="card" style="border-color:var(--warn)">
+  <h2>⚠ 外生ブロッカー: 90秒動画未着</h2>
+  <p style="font-size:13px">字幕スケルトンのまま提出可。届き次第 <code>accept-video-20261224.py --apply</code> → 字幕付き30-45s版へ差し込み（VON-105）。</p>
+</div>
+
+<div class="card">
+  <h2>構造化データ（機械可読）</h2>
+  <p style="font-size:13px">同一内容を3形式で同梱: <a href="dashboard-20261225.json">JSON</a> · <a href="dashboard-20261225.xml">XML</a> · <a href="dashboard-20261225.svg">SVG</a>。MCP経由では <code>minyo-radar/docs/06-ops/dashboard/</code> を参照。</p>
+</div>
+
+<footer>生成: 2026-12-25 朝礼セッション · minyo-radar docs/06-ops/dashboard/</footer>
+</div></body></html>
