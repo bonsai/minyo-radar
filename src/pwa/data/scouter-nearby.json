@@ -1,0 +1,1560 @@
+{
+  "dataset": "scouter-nearby",
+  "version": "2026-12-25",
+  "generated": "2026-12-25",
+  "source": "bonsai/kaidou-minyou 街道民謡 36件（minyo-radar src/pwa/scouter.html 埋込データ）",
+  "note": "spots は scouter.html の現行36件（奈良8・和歌山7・大阪7・徳島7・三重7）。座標は大半が市町村レベルの概略（acc=area）。各 spot の nearby は全36件の中で直線50km以内・近い順に最大5件（ハバーサイン式・同じ座標の別スポットは dist_km=0）。",
+  "nearby_radius_km": 50.0,
+  "nearby_max": 5,
+  "count": 36,
+  "spots": [
+    {
+      "id": "nara-kasuga-otaue",
+      "song": "御田植歌",
+      "place": "春日大社",
+      "muni": "奈良市",
+      "pref": "奈良県",
+      "lat": 34.6813,
+      "lng": 135.8485,
+      "acc": "area",
+      "cat": "神事歌",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "nara-yagyu-asanuhoshi",
+          "song": "麻布晒し唄",
+          "place": "柳生",
+          "dist_km": 7.5,
+          "bearing_deg": 41.4
+        },
+        {
+          "id": "nara-yagyu-okageodori",
+          "song": "お蔭踊",
+          "place": "柳生",
+          "dist_km": 7.5,
+          "bearing_deg": 41.4
+        },
+        {
+          "id": "nara-koriyama-kingyo",
+          "song": "金魚音頭",
+          "place": "大和郡山",
+          "dist_km": 8.5,
+          "bearing_deg": 241.7
+        },
+        {
+          "id": "nara-takae-chatsumi",
+          "song": "茶摘み唄",
+          "place": "大和高原（都祁）",
+          "dist_km": 12.85,
+          "bearing_deg": 130.9
+        },
+        {
+          "id": "nara-miwa-somen",
+          "song": "三輪素麺掛け唄",
+          "place": "三輪",
+          "dist_km": 17.29,
+          "bearing_deg": 180.2
+        }
+      ]
+    },
+    {
+      "id": "nara-yagyu-asanuhoshi",
+      "song": "麻布晒し唄",
+      "place": "柳生",
+      "muni": "奈良市柳生町",
+      "pref": "奈良県",
+      "lat": 34.7319,
+      "lng": 135.9028,
+      "acc": "area",
+      "cat": "労働歌",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "nara-yagyu-okageodori",
+          "song": "お蔭踊",
+          "place": "柳生",
+          "dist_km": 0.0,
+          "bearing_deg": 0.0
+        },
+        {
+          "id": "nara-kasuga-otaue",
+          "song": "御田植歌",
+          "place": "春日大社",
+          "dist_km": 7.5,
+          "bearing_deg": 221.4
+        },
+        {
+          "id": "nara-takae-chatsumi",
+          "song": "茶摘み唄",
+          "place": "大和高原（都祁）",
+          "dist_km": 14.82,
+          "bearing_deg": 161.3
+        },
+        {
+          "id": "nara-koriyama-kingyo",
+          "song": "金魚音頭",
+          "place": "大和郡山",
+          "dist_km": 15.75,
+          "bearing_deg": 232.2
+        },
+        {
+          "id": "osaka-katano-bushi",
+          "song": "交野節",
+          "place": "交野市星田・私市",
+          "dist_km": 21.64,
+          "bearing_deg": 286.8
+        }
+      ]
+    },
+    {
+      "id": "nara-yagyu-okageodori",
+      "song": "お蔭踊",
+      "place": "柳生",
+      "muni": "奈良市柳生町",
+      "pref": "奈良県",
+      "lat": 34.7319,
+      "lng": 135.9028,
+      "acc": "area",
+      "cat": "踊り",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "nara-yagyu-asanuhoshi",
+          "song": "麻布晒し唄",
+          "place": "柳生",
+          "dist_km": 0.0,
+          "bearing_deg": 0.0
+        },
+        {
+          "id": "nara-kasuga-otaue",
+          "song": "御田植歌",
+          "place": "春日大社",
+          "dist_km": 7.5,
+          "bearing_deg": 221.4
+        },
+        {
+          "id": "nara-takae-chatsumi",
+          "song": "茶摘み唄",
+          "place": "大和高原（都祁）",
+          "dist_km": 14.82,
+          "bearing_deg": 161.3
+        },
+        {
+          "id": "nara-koriyama-kingyo",
+          "song": "金魚音頭",
+          "place": "大和郡山",
+          "dist_km": 15.75,
+          "bearing_deg": 232.2
+        },
+        {
+          "id": "osaka-katano-bushi",
+          "song": "交野節",
+          "place": "交野市星田・私市",
+          "dist_km": 21.64,
+          "bearing_deg": 286.8
+        }
+      ]
+    },
+    {
+      "id": "nara-miwa-somen",
+      "song": "三輪素麺掛け唄",
+      "place": "三輪",
+      "muni": "桜井市",
+      "pref": "奈良県",
+      "lat": 34.5258,
+      "lng": 135.848,
+      "acc": "geocoded",
+      "cat": "労働歌",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "nara-takae-chatsumi",
+          "song": "茶摘み唄",
+          "place": "大和高原（都祁）",
+          "dist_km": 13.2,
+          "bearing_deg": 47.7
+        },
+        {
+          "id": "nara-yoshino-kobiki",
+          "song": "吉野木挽唄",
+          "place": "吉野",
+          "dist_km": 14.15,
+          "bearing_deg": 144.6
+        },
+        {
+          "id": "nara-yoshino-ikada",
+          "song": "吉野筏流し歌",
+          "place": "吉野川",
+          "dist_km": 14.15,
+          "bearing_deg": 144.6
+        },
+        {
+          "id": "nara-koriyama-kingyo",
+          "song": "金魚音頭",
+          "place": "大和郡山",
+          "dist_km": 15.21,
+          "bearing_deg": 330.7
+        },
+        {
+          "id": "nara-kasuga-otaue",
+          "song": "御田植歌",
+          "place": "春日大社",
+          "dist_km": 17.29,
+          "bearing_deg": 0.2
+        }
+      ]
+    },
+    {
+      "id": "nara-koriyama-kingyo",
+      "song": "金魚音頭",
+      "place": "大和郡山",
+      "muni": "大和郡山市",
+      "pref": "奈良県",
+      "lat": 34.6451,
+      "lng": 135.7667,
+      "acc": "geocoded",
+      "cat": "盆踊り",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "nara-kasuga-otaue",
+          "song": "御田植歌",
+          "place": "春日大社",
+          "dist_km": 8.5,
+          "bearing_deg": 61.7
+        },
+        {
+          "id": "nara-miwa-somen",
+          "song": "三輪素麺掛け唄",
+          "place": "三輪",
+          "dist_km": 15.21,
+          "bearing_deg": 150.7
+        },
+        {
+          "id": "osaka-kawachi-ondo",
+          "song": "河内音頭",
+          "place": "常光寺",
+          "dist_km": 15.57,
+          "bearing_deg": 258.5
+        },
+        {
+          "id": "nara-yagyu-asanuhoshi",
+          "song": "麻布晒し唄",
+          "place": "柳生",
+          "dist_km": 15.75,
+          "bearing_deg": 52.2
+        },
+        {
+          "id": "nara-yagyu-okageodori",
+          "song": "お蔭踊",
+          "place": "柳生",
+          "dist_km": 15.75,
+          "bearing_deg": 52.2
+        }
+      ]
+    },
+    {
+      "id": "nara-yoshino-kobiki",
+      "song": "吉野木挽唄",
+      "place": "吉野",
+      "muni": "吉野郡吉野町",
+      "pref": "奈良県",
+      "lat": 34.4221,
+      "lng": 135.9374,
+      "acc": "geocoded",
+      "cat": "労働歌",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "nara-yoshino-ikada",
+          "song": "吉野筏流し歌",
+          "place": "吉野川",
+          "dist_km": 0.0,
+          "bearing_deg": 0.0
+        },
+        {
+          "id": "nara-miwa-somen",
+          "song": "三輪素麺掛け唄",
+          "place": "三輪",
+          "dist_km": 14.15,
+          "bearing_deg": 324.6
+        },
+        {
+          "id": "nara-takae-chatsumi",
+          "song": "茶摘み唄",
+          "place": "大和高原（都祁）",
+          "dist_km": 20.47,
+          "bearing_deg": 4.4
+        },
+        {
+          "id": "nara-koriyama-kingyo",
+          "song": "金魚音頭",
+          "place": "大和郡山",
+          "dist_km": 29.31,
+          "bearing_deg": 327.8
+        },
+        {
+          "id": "nara-kasuga-otaue",
+          "song": "御田植歌",
+          "place": "春日大社",
+          "dist_km": 29.95,
+          "bearing_deg": 344.3
+        }
+      ]
+    },
+    {
+      "id": "nara-yoshino-ikada",
+      "song": "吉野筏流し歌",
+      "place": "吉野川",
+      "muni": "吉野郡吉野町",
+      "pref": "奈良県",
+      "lat": 34.4221,
+      "lng": 135.9374,
+      "acc": "geocoded",
+      "cat": "労働歌",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "nara-yoshino-kobiki",
+          "song": "吉野木挽唄",
+          "place": "吉野",
+          "dist_km": 0.0,
+          "bearing_deg": 0.0
+        },
+        {
+          "id": "nara-miwa-somen",
+          "song": "三輪素麺掛け唄",
+          "place": "三輪",
+          "dist_km": 14.15,
+          "bearing_deg": 324.6
+        },
+        {
+          "id": "nara-takae-chatsumi",
+          "song": "茶摘み唄",
+          "place": "大和高原（都祁）",
+          "dist_km": 20.47,
+          "bearing_deg": 4.4
+        },
+        {
+          "id": "nara-koriyama-kingyo",
+          "song": "金魚音頭",
+          "place": "大和郡山",
+          "dist_km": 29.31,
+          "bearing_deg": 327.8
+        },
+        {
+          "id": "nara-kasuga-otaue",
+          "song": "御田植歌",
+          "place": "春日大社",
+          "dist_km": 29.95,
+          "bearing_deg": 344.3
+        }
+      ]
+    },
+    {
+      "id": "nara-takae-chatsumi",
+      "song": "茶摘み唄",
+      "place": "大和高原（都祁）",
+      "muni": "奈良市都祁",
+      "pref": "奈良県",
+      "lat": 34.6056,
+      "lng": 135.9547,
+      "acc": "area",
+      "cat": "労働歌",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "nara-kasuga-otaue",
+          "song": "御田植歌",
+          "place": "春日大社",
+          "dist_km": 12.85,
+          "bearing_deg": 310.9
+        },
+        {
+          "id": "nara-miwa-somen",
+          "song": "三輪素麺掛け唄",
+          "place": "三輪",
+          "dist_km": 13.2,
+          "bearing_deg": 227.8
+        },
+        {
+          "id": "nara-yagyu-asanuhoshi",
+          "song": "麻布晒し唄",
+          "place": "柳生",
+          "dist_km": 14.82,
+          "bearing_deg": 341.3
+        },
+        {
+          "id": "nara-yagyu-okageodori",
+          "song": "お蔭踊",
+          "place": "柳生",
+          "dist_km": 14.82,
+          "bearing_deg": 341.3
+        },
+        {
+          "id": "nara-koriyama-kingyo",
+          "song": "金魚音頭",
+          "place": "大和郡山",
+          "dist_km": 17.75,
+          "bearing_deg": 284.4
+        }
+      ]
+    },
+    {
+      "id": "wakayama-kushimoto",
+      "song": "串本節",
+      "place": "串本町",
+      "muni": "東牟婁郡串本町",
+      "pref": "和歌山県",
+      "lat": 33.4858,
+      "lng": 135.7869,
+      "acc": "area",
+      "cat": "民謡",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "wakayama-kouchi",
+          "song": "河内祭の御舟行事",
+          "place": "古座川",
+          "dist_km": 5.71,
+          "bearing_deg": 26.7
+        },
+        {
+          "id": "wakayama-katsuura",
+          "song": "勝浦節",
+          "place": "那智勝浦町",
+          "dist_km": 21.14,
+          "bearing_deg": 42.5
+        },
+        {
+          "id": "wakayama-nachi-dengaku",
+          "song": "那智の田楽",
+          "place": "熊野那智大社",
+          "dist_km": 21.14,
+          "bearing_deg": 42.5
+        },
+        {
+          "id": "wakayama-kumanogawa-ikada",
+          "song": "熊野川筏節",
+          "place": "熊野川町",
+          "dist_km": 41.86,
+          "bearing_deg": 23.8
+        }
+      ]
+    },
+    {
+      "id": "wakayama-katsuura",
+      "song": "勝浦節",
+      "place": "那智勝浦町",
+      "muni": "東牟婁郡那智勝浦町",
+      "pref": "和歌山県",
+      "lat": 33.6259,
+      "lng": 135.9411,
+      "acc": "area",
+      "cat": "民謡",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "wakayama-nachi-dengaku",
+          "song": "那智の田楽",
+          "place": "熊野那智大社",
+          "dist_km": 0.0,
+          "bearing_deg": 0.0
+        },
+        {
+          "id": "wakayama-kouchi",
+          "song": "河内祭の御舟行事",
+          "place": "古座川",
+          "dist_km": 15.72,
+          "bearing_deg": 228.2
+        },
+        {
+          "id": "wakayama-kushimoto",
+          "song": "串本節",
+          "place": "串本町",
+          "dist_km": 21.14,
+          "bearing_deg": 222.6
+        },
+        {
+          "id": "wakayama-kumanogawa-ikada",
+          "song": "熊野川筏節",
+          "place": "熊野川町",
+          "dist_km": 22.85,
+          "bearing_deg": 6.7
+        }
+      ]
+    },
+    {
+      "id": "wakayama-mikan",
+      "song": "みかん摘み唄",
+      "place": "有田",
+      "muni": "有田市",
+      "pref": "和歌山県",
+      "lat": 34.0831,
+      "lng": 135.1276,
+      "acc": "area",
+      "cat": "労働歌",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "wakayama-okubo-jitsuki",
+          "song": "大窪の地搗唄",
+          "place": "下津町大窪",
+          "dist_km": 8.09,
+          "bearing_deg": 65.7
+        },
+        {
+          "id": "osaka-senbon-mochitsuki",
+          "song": "千本搗餅搗唄",
+          "place": "水間寺",
+          "dist_km": 42.91,
+          "bearing_deg": 33.4
+        },
+        {
+          "id": "osaka-danjiri",
+          "song": "地車囃子（だんじり囃子）",
+          "place": "岸和田城下",
+          "dist_km": 47.5,
+          "bearing_deg": 28.0
+        },
+        {
+          "id": "tokushima-naruto-magobushi",
+          "song": "鳴門馬子唄ばやし",
+          "place": "鳴門市",
+          "dist_km": 48.12,
+          "bearing_deg": 281.5
+        },
+        {
+          "id": "tokushima-naruto-tairyobushi",
+          "song": "鳴門大漁節",
+          "place": "鳴門の海",
+          "dist_km": 48.77,
+          "bearing_deg": 282.0
+        }
+      ]
+    },
+    {
+      "id": "wakayama-nachi-dengaku",
+      "song": "那智の田楽",
+      "place": "熊野那智大社",
+      "muni": "東牟婁郡那智勝浦町",
+      "pref": "和歌山県",
+      "lat": 33.6259,
+      "lng": 135.9411,
+      "acc": "area",
+      "cat": "祭り・芸能",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "wakayama-katsuura",
+          "song": "勝浦節",
+          "place": "那智勝浦町",
+          "dist_km": 0.0,
+          "bearing_deg": 0.0
+        },
+        {
+          "id": "wakayama-kouchi",
+          "song": "河内祭の御舟行事",
+          "place": "古座川",
+          "dist_km": 15.72,
+          "bearing_deg": 228.2
+        },
+        {
+          "id": "wakayama-kushimoto",
+          "song": "串本節",
+          "place": "串本町",
+          "dist_km": 21.14,
+          "bearing_deg": 222.6
+        },
+        {
+          "id": "wakayama-kumanogawa-ikada",
+          "song": "熊野川筏節",
+          "place": "熊野川町",
+          "dist_km": 22.85,
+          "bearing_deg": 6.7
+        }
+      ]
+    },
+    {
+      "id": "wakayama-kouchi",
+      "song": "河内祭の御舟行事",
+      "place": "古座川",
+      "muni": "東牟婁郡古座川町",
+      "pref": "和歌山県",
+      "lat": 33.5317,
+      "lng": 135.8146,
+      "acc": "area",
+      "cat": "祭り",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "wakayama-kushimoto",
+          "song": "串本節",
+          "place": "串本町",
+          "dist_km": 5.71,
+          "bearing_deg": 206.7
+        },
+        {
+          "id": "wakayama-katsuura",
+          "song": "勝浦節",
+          "place": "那智勝浦町",
+          "dist_km": 15.72,
+          "bearing_deg": 48.2
+        },
+        {
+          "id": "wakayama-nachi-dengaku",
+          "song": "那智の田楽",
+          "place": "熊野那智大社",
+          "dist_km": 15.72,
+          "bearing_deg": 48.2
+        },
+        {
+          "id": "wakayama-kumanogawa-ikada",
+          "song": "熊野川筏節",
+          "place": "熊野川町",
+          "dist_km": 36.15,
+          "bearing_deg": 23.4
+        }
+      ]
+    },
+    {
+      "id": "wakayama-okubo-jitsuki",
+      "song": "大窪の地搗唄",
+      "place": "下津町大窪",
+      "muni": "海南市下津町大窪",
+      "adr": "和歌山県海南市下津町大窪（大窪集会場）",
+      "pref": "和歌山県",
+      "lat": 34.112987,
+      "lng": 135.207681,
+      "acc": "area",
+      "cat": "民謡",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "wakayama-mikan",
+          "song": "みかん摘み唄",
+          "place": "有田",
+          "dist_km": 8.09,
+          "bearing_deg": 245.8
+        },
+        {
+          "id": "osaka-senbon-mochitsuki",
+          "song": "千本搗餅搗唄",
+          "place": "水間寺",
+          "dist_km": 36.33,
+          "bearing_deg": 26.6
+        },
+        {
+          "id": "osaka-danjiri",
+          "song": "地車囃子（だんじり囃子）",
+          "place": "岸和田城下",
+          "dist_km": 41.4,
+          "bearing_deg": 21.2
+        }
+      ]
+    },
+    {
+      "id": "wakayama-kumanogawa-ikada",
+      "song": "熊野川筏節",
+      "place": "熊野川町",
+      "muni": "新宮市熊野川町",
+      "pref": "和歌山県",
+      "lat": 33.83,
+      "lng": 135.97,
+      "acc": "area",
+      "cat": "民謡",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "wakayama-katsuura",
+          "song": "勝浦節",
+          "place": "那智勝浦町",
+          "dist_km": 22.85,
+          "bearing_deg": 186.7
+        },
+        {
+          "id": "wakayama-nachi-dengaku",
+          "song": "那智の田楽",
+          "place": "熊野那智大社",
+          "dist_km": 22.85,
+          "bearing_deg": 186.7
+        },
+        {
+          "id": "mie-owase-bushi",
+          "song": "尾鷲節",
+          "place": "尾鷲市街",
+          "dist_km": 33.58,
+          "bearing_deg": 37.3
+        },
+        {
+          "id": "wakayama-kouchi",
+          "song": "河内祭の御舟行事",
+          "place": "古座川",
+          "dist_km": 36.15,
+          "bearing_deg": 203.5
+        },
+        {
+          "id": "wakayama-kushimoto",
+          "song": "串本節",
+          "place": "串本町",
+          "dist_km": 41.86,
+          "bearing_deg": 203.9
+        }
+      ]
+    },
+    {
+      "id": "osaka-kawachi-ondo",
+      "song": "河内音頭",
+      "place": "常光寺",
+      "muni": "八尾市",
+      "pref": "大阪府",
+      "lat": 34.617,
+      "lng": 135.6,
+      "acc": "area",
+      "cat": "盆踊り",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "osaka-sumiyoshi-odori",
+          "song": "住吉踊り",
+          "place": "住吉大社",
+          "dist_km": 9.81,
+          "bearing_deg": 266.8
+        },
+        {
+          "id": "osaka-horie-bonodori",
+          "song": "大阪盆踊歌（堀江盆踊唄）",
+          "place": "堀江",
+          "dist_km": 12.01,
+          "bearing_deg": 300.6
+        },
+        {
+          "id": "nara-koriyama-kingyo",
+          "song": "金魚音頭",
+          "place": "大和郡山",
+          "dist_km": 15.57,
+          "bearing_deg": 78.4
+        },
+        {
+          "id": "osaka-katano-bushi",
+          "song": "交野節",
+          "place": "交野市星田・私市",
+          "dist_km": 20.24,
+          "bearing_deg": 20.0
+        },
+        {
+          "id": "osaka-yodogawa-sanjugokobune",
+          "song": "淀川三十石船唄",
+          "place": "枚方・淀川",
+          "dist_km": 22.5,
+          "bearing_deg": 11.9
+        }
+      ]
+    },
+    {
+      "id": "osaka-katano-bushi",
+      "song": "交野節",
+      "place": "交野市星田・私市",
+      "muni": "交野市",
+      "pref": "大阪府",
+      "lat": 34.788,
+      "lng": 135.676,
+      "acc": "area",
+      "cat": "盆踊り",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "osaka-yodogawa-sanjugokobune",
+          "song": "淀川三十石船唄",
+          "place": "枚方・淀川",
+          "dist_km": 3.77,
+          "bearing_deg": 322.8
+        },
+        {
+          "id": "nara-koriyama-kingyo",
+          "song": "金魚音頭",
+          "place": "大和郡山",
+          "dist_km": 17.92,
+          "bearing_deg": 152.4
+        },
+        {
+          "id": "nara-kasuga-otaue",
+          "song": "御田植歌",
+          "place": "春日大社",
+          "dist_km": 19.73,
+          "bearing_deg": 126.9
+        },
+        {
+          "id": "osaka-kawachi-ondo",
+          "song": "河内音頭",
+          "place": "常光寺",
+          "dist_km": 20.24,
+          "bearing_deg": 200.1
+        },
+        {
+          "id": "osaka-horie-bonodori",
+          "song": "大阪盆踊歌（堀江盆踊唄）",
+          "place": "堀江",
+          "dist_km": 21.56,
+          "bearing_deg": 233.3
+        }
+      ]
+    },
+    {
+      "id": "osaka-sumiyoshi-odori",
+      "song": "住吉踊り",
+      "place": "住吉大社",
+      "muni": "大阪市住吉区",
+      "pref": "大阪府",
+      "lat": 34.612,
+      "lng": 135.493,
+      "acc": "area",
+      "cat": "祭り・芸能",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "osaka-horie-bonodori",
+          "song": "大阪盆踊歌（堀江盆踊唄）",
+          "place": "堀江",
+          "dist_km": 6.69,
+          "bearing_deg": 355.3
+        },
+        {
+          "id": "osaka-kawachi-ondo",
+          "song": "河内音頭",
+          "place": "常光寺",
+          "dist_km": 9.81,
+          "bearing_deg": 86.7
+        },
+        {
+          "id": "osaka-danjiri",
+          "song": "地車囃子（だんじり囃子）",
+          "place": "岸和田城下",
+          "dist_km": 20.26,
+          "bearing_deg": 213.5
+        },
+        {
+          "id": "osaka-senbon-mochitsuki",
+          "song": "千本搗餅搗唄",
+          "place": "水間寺",
+          "dist_km": 25.05,
+          "bearing_deg": 203.3
+        },
+        {
+          "id": "nara-koriyama-kingyo",
+          "song": "金魚音頭",
+          "place": "大和郡山",
+          "dist_km": 25.31,
+          "bearing_deg": 81.6
+        }
+      ]
+    },
+    {
+      "id": "osaka-horie-bonodori",
+      "song": "大阪盆踊歌（堀江盆踊唄）",
+      "place": "堀江",
+      "muni": "大阪市西区",
+      "pref": "大阪府",
+      "lat": 34.672,
+      "lng": 135.487,
+      "acc": "area",
+      "cat": "盆踊り",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "osaka-sumiyoshi-odori",
+          "song": "住吉踊り",
+          "place": "住吉大社",
+          "dist_km": 6.69,
+          "bearing_deg": 175.3
+        },
+        {
+          "id": "osaka-kawachi-ondo",
+          "song": "河内音頭",
+          "place": "常光寺",
+          "dist_km": 12.01,
+          "bearing_deg": 120.6
+        },
+        {
+          "id": "osaka-katano-bushi",
+          "song": "交野節",
+          "place": "交野市星田・私市",
+          "dist_km": 21.56,
+          "bearing_deg": 53.2
+        },
+        {
+          "id": "osaka-yodogawa-sanjugokobune",
+          "song": "淀川三十石船唄",
+          "place": "枚方・淀川",
+          "dist_km": 21.85,
+          "bearing_deg": 43.3
+        },
+        {
+          "id": "nara-koriyama-kingyo",
+          "song": "金魚音頭",
+          "place": "大和郡山",
+          "dist_km": 25.76,
+          "bearing_deg": 96.6
+        }
+      ]
+    },
+    {
+      "id": "osaka-yodogawa-sanjugokobune",
+      "song": "淀川三十石船唄",
+      "place": "枚方・淀川",
+      "muni": "枚方市",
+      "pref": "大阪府",
+      "lat": 34.815,
+      "lng": 135.651,
+      "acc": "area",
+      "cat": "舟歌",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "osaka-katano-bushi",
+          "song": "交野節",
+          "place": "交野市星田・私市",
+          "dist_km": 3.77,
+          "bearing_deg": 142.7
+        },
+        {
+          "id": "nara-koriyama-kingyo",
+          "song": "金魚音頭",
+          "place": "大和郡山",
+          "dist_km": 21.65,
+          "bearing_deg": 150.7
+        },
+        {
+          "id": "osaka-horie-bonodori",
+          "song": "大阪盆踊歌（堀江盆踊唄）",
+          "place": "堀江",
+          "dist_km": 21.85,
+          "bearing_deg": 223.3
+        },
+        {
+          "id": "osaka-kawachi-ondo",
+          "song": "河内音頭",
+          "place": "常光寺",
+          "dist_km": 22.5,
+          "bearing_deg": 192.0
+        },
+        {
+          "id": "nara-kasuga-otaue",
+          "song": "御田植歌",
+          "place": "春日大社",
+          "dist_km": 23.38,
+          "bearing_deg": 129.4
+        }
+      ]
+    },
+    {
+      "id": "osaka-danjiri",
+      "song": "地車囃子（だんじり囃子）",
+      "place": "岸和田城下",
+      "muni": "岸和田市",
+      "pref": "大阪府",
+      "lat": 34.46,
+      "lng": 135.371,
+      "acc": "area",
+      "cat": "祭り",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "osaka-senbon-mochitsuki",
+          "song": "千本搗餅搗唄",
+          "place": "水間寺",
+          "dist_km": 6.25,
+          "bearing_deg": 168.1
+        },
+        {
+          "id": "osaka-sumiyoshi-odori",
+          "song": "住吉踊り",
+          "place": "住吉大社",
+          "dist_km": 20.26,
+          "bearing_deg": 33.4
+        },
+        {
+          "id": "osaka-horie-bonodori",
+          "song": "大阪盆踊歌（堀江盆踊唄）",
+          "place": "堀江",
+          "dist_km": 25.86,
+          "bearing_deg": 24.2
+        },
+        {
+          "id": "osaka-kawachi-ondo",
+          "song": "河内音頭",
+          "place": "常光寺",
+          "dist_km": 27.29,
+          "bearing_deg": 50.2
+        },
+        {
+          "id": "wakayama-okubo-jitsuki",
+          "song": "大窪の地搗唄",
+          "place": "下津町大窪",
+          "dist_km": 41.4,
+          "bearing_deg": 201.3
+        }
+      ]
+    },
+    {
+      "id": "osaka-senbon-mochitsuki",
+      "song": "千本搗餅搗唄",
+      "place": "水間寺",
+      "muni": "貝塚市",
+      "pref": "大阪府",
+      "lat": 34.405,
+      "lng": 135.385,
+      "acc": "area",
+      "cat": "労働歌",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "osaka-danjiri",
+          "song": "地車囃子（だんじり囃子）",
+          "place": "岸和田城下",
+          "dist_km": 6.25,
+          "bearing_deg": 348.1
+        },
+        {
+          "id": "osaka-sumiyoshi-odori",
+          "song": "住吉踊り",
+          "place": "住吉大社",
+          "dist_km": 25.05,
+          "bearing_deg": 23.2
+        },
+        {
+          "id": "osaka-kawachi-ondo",
+          "song": "河内音頭",
+          "place": "常光寺",
+          "dist_km": 30.72,
+          "bearing_deg": 39.8
+        },
+        {
+          "id": "osaka-horie-bonodori",
+          "song": "大阪盆踊歌（堀江盆踊唄）",
+          "place": "堀江",
+          "dist_km": 31.12,
+          "bearing_deg": 17.4
+        },
+        {
+          "id": "wakayama-okubo-jitsuki",
+          "song": "大窪の地搗唄",
+          "place": "下津町大窪",
+          "dist_km": 36.33,
+          "bearing_deg": 206.7
+        }
+      ]
+    },
+    {
+      "id": "tokushima-awa-odori",
+      "song": "阿波踊り（よしこの節）",
+      "place": "徳島市中心部",
+      "muni": "徳島市",
+      "pref": "徳島県",
+      "lat": 34.07,
+      "lng": 134.555,
+      "acc": "area",
+      "cat": "盆踊り・祭り",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "tokushima-sekizoro",
+          "song": "せきぞろ（節季候）",
+          "place": "徳島市",
+          "dist_km": 0.64,
+          "bearing_deg": 134.0
+        },
+        {
+          "id": "tokushima-naruto-magobushi",
+          "song": "鳴門馬子唄ばやし",
+          "place": "鳴門市",
+          "dist_km": 12.22,
+          "bearing_deg": 26.9
+        },
+        {
+          "id": "tokushima-naruto-tairyobushi",
+          "song": "鳴門大漁節",
+          "place": "鳴門の海",
+          "dist_km": 12.49,
+          "bearing_deg": 23.4
+        },
+        {
+          "id": "tokushima-mugiuchi",
+          "song": "徳島麦打唄",
+          "place": "吉野川流域",
+          "dist_km": 18.15,
+          "bearing_deg": 268.7
+        }
+      ]
+    },
+    {
+      "id": "tokushima-sekizoro",
+      "song": "せきぞろ（節季候）",
+      "place": "徳島市",
+      "muni": "徳島市",
+      "pref": "徳島県",
+      "lat": 34.066,
+      "lng": 134.56,
+      "acc": "area",
+      "cat": "民謡",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "tokushima-awa-odori",
+          "song": "阿波踊り（よしこの節）",
+          "place": "徳島市中心部",
+          "dist_km": 0.64,
+          "bearing_deg": 314.0
+        },
+        {
+          "id": "tokushima-naruto-magobushi",
+          "song": "鳴門馬子唄ばやし",
+          "place": "鳴門市",
+          "dist_km": 12.42,
+          "bearing_deg": 24.0
+        },
+        {
+          "id": "tokushima-naruto-tairyobushi",
+          "song": "鳴門大漁節",
+          "place": "鳴門の海",
+          "dist_km": 12.72,
+          "bearing_deg": 20.7
+        },
+        {
+          "id": "tokushima-mugiuchi",
+          "song": "徳島麦打唄",
+          "place": "吉野川流域",
+          "dist_km": 18.61,
+          "bearing_deg": 270.1
+        }
+      ]
+    },
+    {
+      "id": "tokushima-mugiuchi",
+      "song": "徳島麦打唄",
+      "place": "吉野川流域",
+      "muni": "吉野川市",
+      "pref": "徳島県",
+      "lat": 34.066,
+      "lng": 134.358,
+      "acc": "area",
+      "cat": "労働歌",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "tokushima-awa-odori",
+          "song": "阿波踊り（よしこの節）",
+          "place": "徳島市中心部",
+          "dist_km": 18.15,
+          "bearing_deg": 88.5
+        },
+        {
+          "id": "tokushima-sekizoro",
+          "song": "せきぞろ（節季候）",
+          "place": "徳島市",
+          "dist_km": 18.61,
+          "bearing_deg": 89.9
+        },
+        {
+          "id": "tokushima-naruto-tairyobushi",
+          "song": "鳴門大漁節",
+          "place": "鳴門の海",
+          "dist_km": 25.99,
+          "bearing_deg": 62.7
+        },
+        {
+          "id": "tokushima-naruto-magobushi",
+          "song": "鳴門馬子唄ばやし",
+          "place": "鳴門市",
+          "dist_km": 26.24,
+          "bearing_deg": 64.3
+        },
+        {
+          "id": "tokushima-iya-jinku",
+          "song": "祖谷甚句",
+          "place": "祖谷渓",
+          "dist_km": 49.76,
+          "bearing_deg": 253.8
+        }
+      ]
+    },
+    {
+      "id": "tokushima-iya-kohiki",
+      "song": "祖谷の粉ひき唄",
+      "place": "祖谷渓",
+      "muni": "三好市",
+      "pref": "徳島県",
+      "lat": 33.935,
+      "lng": 133.835,
+      "acc": "area",
+      "cat": "労働歌",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "tokushima-iya-jinku",
+          "song": "祖谷甚句",
+          "place": "祖谷渓",
+          "dist_km": 0.72,
+          "bearing_deg": 39.7
+        }
+      ]
+    },
+    {
+      "id": "tokushima-iya-jinku",
+      "song": "祖谷甚句",
+      "place": "祖谷渓",
+      "muni": "三好市",
+      "pref": "徳島県",
+      "lat": 33.94,
+      "lng": 133.84,
+      "acc": "area",
+      "cat": "民謡",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "tokushima-iya-kohiki",
+          "song": "祖谷の粉ひき唄",
+          "place": "祖谷渓",
+          "dist_km": 0.72,
+          "bearing_deg": 219.7
+        },
+        {
+          "id": "tokushima-mugiuchi",
+          "song": "徳島麦打唄",
+          "place": "吉野川流域",
+          "dist_km": 49.76,
+          "bearing_deg": 73.5
+        }
+      ]
+    },
+    {
+      "id": "tokushima-naruto-tairyobushi",
+      "song": "鳴門大漁節",
+      "place": "鳴門の海",
+      "muni": "鳴門市",
+      "pref": "徳島県",
+      "lat": 34.173,
+      "lng": 134.609,
+      "acc": "area",
+      "cat": "民謡",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "tokushima-naruto-magobushi",
+          "song": "鳴門馬子唄ばやし",
+          "place": "鳴門市",
+          "dist_km": 0.78,
+          "bearing_deg": 135.2
+        },
+        {
+          "id": "tokushima-awa-odori",
+          "song": "阿波踊り（よしこの節）",
+          "place": "徳島市中心部",
+          "dist_km": 12.49,
+          "bearing_deg": 203.5
+        },
+        {
+          "id": "tokushima-sekizoro",
+          "song": "せきぞろ（節季候）",
+          "place": "徳島市",
+          "dist_km": 12.72,
+          "bearing_deg": 200.8
+        },
+        {
+          "id": "tokushima-mugiuchi",
+          "song": "徳島麦打唄",
+          "place": "吉野川流域",
+          "dist_km": 25.99,
+          "bearing_deg": 242.8
+        },
+        {
+          "id": "wakayama-mikan",
+          "song": "みかん摘み唄",
+          "place": "有田",
+          "dist_km": 48.77,
+          "bearing_deg": 101.7
+        }
+      ]
+    },
+    {
+      "id": "tokushima-naruto-magobushi",
+      "song": "鳴門馬子唄ばやし",
+      "place": "鳴門市",
+      "muni": "鳴門市",
+      "pref": "徳島県",
+      "lat": 34.168,
+      "lng": 134.615,
+      "acc": "area",
+      "cat": "民謡",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "tokushima-naruto-tairyobushi",
+          "song": "鳴門大漁節",
+          "place": "鳴門の海",
+          "dist_km": 0.78,
+          "bearing_deg": 315.2
+        },
+        {
+          "id": "tokushima-awa-odori",
+          "song": "阿波踊り（よしこの節）",
+          "place": "徳島市中心部",
+          "dist_km": 12.22,
+          "bearing_deg": 206.9
+        },
+        {
+          "id": "tokushima-sekizoro",
+          "song": "せきぞろ（節季候）",
+          "place": "徳島市",
+          "dist_km": 12.42,
+          "bearing_deg": 204.1
+        },
+        {
+          "id": "tokushima-mugiuchi",
+          "song": "徳島麦打唄",
+          "place": "吉野川流域",
+          "dist_km": 26.24,
+          "bearing_deg": 244.5
+        },
+        {
+          "id": "wakayama-mikan",
+          "song": "みかん摘み唄",
+          "place": "有田",
+          "dist_km": 48.12,
+          "bearing_deg": 101.2
+        }
+      ]
+    },
+    {
+      "id": "mie-ise-ondo",
+      "song": "伊勢音頭",
+      "place": "古市・川崎",
+      "muni": "伊勢市",
+      "pref": "三重県",
+      "lat": 34.487,
+      "lng": 136.709,
+      "acc": "area",
+      "cat": "民謡",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "mie-okibiki",
+          "song": "お木曳木遣",
+          "place": "中島町・古市",
+          "dist_km": 0.64,
+          "bearing_deg": 58.8
+        },
+        {
+          "id": "mie-okageodori",
+          "song": "お蔭踊り",
+          "place": "宇治・おはらい町",
+          "dist_km": 3.96,
+          "bearing_deg": 153.9
+        },
+        {
+          "id": "mie-anori-ningyo",
+          "song": "安乗の人形芝居",
+          "place": "安乗",
+          "dist_km": 23.07,
+          "bearing_deg": 128.7
+        }
+      ]
+    },
+    {
+      "id": "mie-okibiki",
+      "song": "お木曳木遣",
+      "place": "中島町・古市",
+      "muni": "伊勢市",
+      "pref": "三重県",
+      "lat": 34.49,
+      "lng": 136.715,
+      "acc": "area",
+      "cat": "神事歌",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "mie-ise-ondo",
+          "song": "伊勢音頭",
+          "place": "古市・川崎",
+          "dist_km": 0.64,
+          "bearing_deg": 238.8
+        },
+        {
+          "id": "mie-okageodori",
+          "song": "お蔭踊り",
+          "place": "宇治・おはらい町",
+          "dist_km": 4.07,
+          "bearing_deg": 163.0
+        },
+        {
+          "id": "mie-anori-ningyo",
+          "song": "安乗の人形芝居",
+          "place": "安乗",
+          "dist_km": 22.86,
+          "bearing_deg": 130.3
+        }
+      ]
+    },
+    {
+      "id": "mie-okageodori",
+      "song": "お蔭踊り",
+      "place": "宇治・おはらい町",
+      "muni": "伊勢市",
+      "pref": "三重県",
+      "lat": 34.455,
+      "lng": 136.728,
+      "acc": "area",
+      "cat": "盆踊り",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "mie-ise-ondo",
+          "song": "伊勢音頭",
+          "place": "古市・川崎",
+          "dist_km": 3.96,
+          "bearing_deg": 333.9
+        },
+        {
+          "id": "mie-okibiki",
+          "song": "お木曳木遣",
+          "place": "中島町・古市",
+          "dist_km": 4.07,
+          "bearing_deg": 343.0
+        },
+        {
+          "id": "mie-anori-ningyo",
+          "song": "安乗の人形芝居",
+          "place": "安乗",
+          "dist_km": 19.56,
+          "bearing_deg": 123.8
+        }
+      ]
+    },
+    {
+      "id": "mie-owase-bushi",
+      "song": "尾鷲節",
+      "place": "尾鷲市街",
+      "muni": "尾鷲市",
+      "pref": "三重県",
+      "lat": 34.07,
+      "lng": 136.191,
+      "acc": "area",
+      "cat": "民謡",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "wakayama-kumanogawa-ikada",
+          "song": "熊野川筏節",
+          "place": "熊野川町",
+          "dist_km": 33.58,
+          "bearing_deg": 217.4
+        },
+        {
+          "id": "nara-yoshino-kobiki",
+          "song": "吉野木挽唄",
+          "place": "吉野",
+          "dist_km": 45.57,
+          "bearing_deg": 329.3
+        },
+        {
+          "id": "nara-yoshino-ikada",
+          "song": "吉野筏流し歌",
+          "place": "吉野川",
+          "dist_km": 45.57,
+          "bearing_deg": 329.3
+        }
+      ]
+    },
+    {
+      "id": "mie-kuwana-tonosama",
+      "song": "桑名の殿様",
+      "place": "桑名宿",
+      "muni": "桑名市",
+      "pref": "三重県",
+      "lat": 35.062,
+      "lng": 136.684,
+      "acc": "area",
+      "cat": "民謡",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "mie-kanko-odori",
+          "song": "かんこ踊り（羯鼓踊）",
+          "place": "池山（野登寺）",
+          "dist_km": 32.85,
+          "bearing_deg": 232.1
+        }
+      ]
+    },
+    {
+      "id": "mie-kanko-odori",
+      "song": "かんこ踊り（羯鼓踊）",
+      "place": "池山（野登寺）",
+      "muni": "亀山市",
+      "pref": "三重県",
+      "lat": 34.88,
+      "lng": 136.4,
+      "acc": "area",
+      "cat": "祭り・芸能",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "mie-kuwana-tonosama",
+          "song": "桑名の殿様",
+          "place": "桑名宿",
+          "dist_km": 32.85,
+          "bearing_deg": 51.9
+        },
+        {
+          "id": "nara-yagyu-asanuhoshi",
+          "song": "麻布晒し唄",
+          "place": "柳生",
+          "dist_km": 48.29,
+          "bearing_deg": 250.2
+        },
+        {
+          "id": "nara-yagyu-okageodori",
+          "song": "お蔭踊",
+          "place": "柳生",
+          "dist_km": 48.29,
+          "bearing_deg": 250.2
+        }
+      ]
+    },
+    {
+      "id": "mie-anori-ningyo",
+      "song": "安乗の人形芝居",
+      "place": "安乗",
+      "muni": "志摩市",
+      "pref": "三重県",
+      "lat": 34.357,
+      "lng": 136.905,
+      "acc": "area",
+      "cat": "芝居・芸能",
+      "radius_m": 500,
+      "nearby": [
+        {
+          "id": "mie-okageodori",
+          "song": "お蔭踊り",
+          "place": "宇治・おはらい町",
+          "dist_km": 19.56,
+          "bearing_deg": 303.9
+        },
+        {
+          "id": "mie-okibiki",
+          "song": "お木曳木遣",
+          "place": "中島町・古市",
+          "dist_km": 22.86,
+          "bearing_deg": 310.4
+        },
+        {
+          "id": "mie-ise-ondo",
+          "song": "伊勢音頭",
+          "place": "古市・川崎",
+          "dist_km": 23.07,
+          "bearing_deg": 308.9
+        }
+      ]
+    }
+  ]
+}

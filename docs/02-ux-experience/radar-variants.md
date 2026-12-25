@@ -42,14 +42,14 @@
 ### 共通化の判断
 | 統合対象 | 判断 | 理由 |
 |---|---|---|
-| src/pwa/app.html ↔ src/pwa/scouter.html | **非推奨** | ユースケースが異なる（画面ありメイン vs 音声のみ補助）。統合するとUXが複雑化 |
+| src/pwa/app.html ↔ src/pwa/scouter.html | **ロジック統合は非推奨／画面導線のみ統合** | ユースケースが異なる（画面ありメイン vs 音声のみ補助）。2026-12-25、`app.html` に「スカウター」タブ（`scouter.html?embed=1` の iframe・遅延読込）を追加し、データは `data/scouter-nearby.json` で共有。コードは混ぜない |
 | src/pwa/app.html ↔ src/pwa/demo.html | **12/27後に検討** | 提出デモは独立して凍結すべき。12/27後、段階開示UIを src/pwa/app.html に統合可能 |
 | 共通ユーティリティ（haversine等） | **12/27後に検討** | 現状は単一ファイル完結の方がデプロイ・検証が簡単。大きなリファクタリングは提出後 |
 
 ## 12/27までの運用ルール（veto防止）
 
 1. **`src/pwa/demo.html` は回帰修正のみ**（例: epsilon修正 #a0cc852）。新機能追加は禁止。
-2. **`src/pwa/app.html` と `src/pwa/scouter.html` は独立して進化**させる。呼称を混同させない。
+2. **`src/pwa/app.html` と `src/pwa/scouter.html` は独立して進化**させる（共有は `data/scouter-nearby.json` と iframe タブのみ）。呼称を混同させない。
 3. **新しい「レーダー」実装を追加しない**。必要なら既存variantの拡張で対応。
 4. 審査員・テスター向け導線は、提出URL `https://openminyo-udc2026.pages.dev/` と公式URL `https://bonsai.github.io/minyo-radar/src/pwa/app.html` を峻別して案内する。
 

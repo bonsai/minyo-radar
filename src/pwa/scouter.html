@@ -54,7 +54,7 @@
   </div>
   <div class="radar-meta">
     <span>レンジ <span class="mono" id="rangeLabel">8 km</span> ／ 北が上</span>
-    <span>範囲内 <span class="mono" id="inCount">–</span> 件 ／ 全 <span class="mono">36</span> 件</span>
+    <span>範囲内 <span class="mono" id="inCount">–</span> 件 ／ 全 <span class="mono" id="allCount">–</span> 件</span>
   </div>
 
   <section class="detail empty" id="detail" aria-live="polite">
@@ -91,50 +91,16 @@
 <script>
 "use strict";
 
-/* ===== スポットデータ（kaidou-minyou 現行36件） ===== */
-var SPOTS = [
-  /* 奈良県 */
-  {song:"御田植歌", place:"春日大社", muni:"奈良市", pref:"奈良県", lat:34.6813, lng:135.8485, acc:"area", cat:"神事歌"},
-  {song:"麻布晒し唄", place:"柳生", muni:"奈良市柳生町", pref:"奈良県", lat:34.7319, lng:135.9028, acc:"area", cat:"労働歌"},
-  {song:"お蔭踊", place:"柳生", muni:"奈良市柳生町", pref:"奈良県", lat:34.7319, lng:135.9028, acc:"area", cat:"踊り"},
-  {song:"三輪素麺掛け唄", place:"三輪", muni:"桜井市", pref:"奈良県", lat:34.5258, lng:135.8480, acc:"geocoded", cat:"労働歌"},
-  {song:"金魚音頭", place:"大和郡山", muni:"大和郡山市", pref:"奈良県", lat:34.6451, lng:135.7667, acc:"geocoded", cat:"盆踊り"},
-  {song:"吉野木挽唄", place:"吉野", muni:"吉野郡吉野町", pref:"奈良県", lat:34.4221, lng:135.9374, acc:"geocoded", cat:"労働歌"},
-  {song:"吉野筏流し歌", place:"吉野川", muni:"吉野郡吉野町", pref:"奈良県", lat:34.4221, lng:135.9374, acc:"geocoded", cat:"労働歌"},
-  {song:"茶摘み唄", place:"大和高原（都祁）", muni:"奈良市都祁", pref:"奈良県", lat:34.6056, lng:135.9547, acc:"area", cat:"労働歌"},
-  /* 和歌山県 */
-  {song:"串本節", place:"串本町", muni:"東牟婁郡串本町", pref:"和歌山県", lat:33.4858, lng:135.7869, acc:"area", cat:"民謡"},
-  {song:"勝浦節", place:"那智勝浦町", muni:"東牟婁郡那智勝浦町", pref:"和歌山県", lat:33.6259, lng:135.9411, acc:"area", cat:"民謡"},
-  {song:"みかん摘み唄", place:"有田", muni:"有田市", pref:"和歌山県", lat:34.0831, lng:135.1276, acc:"area", cat:"労働歌"},
-  {song:"那智の田楽", place:"熊野那智大社", muni:"東牟婁郡那智勝浦町", pref:"和歌山県", lat:33.6259, lng:135.9411, acc:"area", cat:"祭り・芸能"},
-  {song:"河内祭の御舟行事", place:"古座川", muni:"東牟婁郡古座川町", pref:"和歌山県", lat:33.5317, lng:135.8146, acc:"area", cat:"祭り"},
-  {song:"大窪の地搗唄", place:"下津町大窪", muni:"海南市下津町大窪", pref:"和歌山県", lat:34.1300, lng:135.1700, acc:"area", cat:"民謡"},
-  {song:"熊野川筏節", place:"熊野川町", muni:"新宮市熊野川町", pref:"和歌山県", lat:33.8300, lng:135.9700, acc:"area", cat:"民謡"},
-  /* 大阪府 */
-  {song:"河内音頭", place:"常光寺", muni:"八尾市", pref:"大阪府", lat:34.6170, lng:135.6000, acc:"area", cat:"盆踊り"},
-  {song:"交野節", place:"交野市星田・私市", muni:"交野市", pref:"大阪府", lat:34.7880, lng:135.6760, acc:"area", cat:"盆踊り"},
-  {song:"住吉踊り", place:"住吉大社", muni:"大阪市住吉区", pref:"大阪府", lat:34.6120, lng:135.4930, acc:"area", cat:"祭り・芸能"},
-  {song:"大阪盆踊歌（堀江盆踊唄）", place:"堀江", muni:"大阪市西区", pref:"大阪府", lat:34.6720, lng:135.4870, acc:"area", cat:"盆踊り"},
-  {song:"淀川三十石船唄", place:"枚方・淀川", muni:"枚方市", pref:"大阪府", lat:34.8150, lng:135.6510, acc:"area", cat:"舟歌"},
-  {song:"地車囃子（だんじり囃子）", place:"岸和田城下", muni:"岸和田市", pref:"大阪府", lat:34.4600, lng:135.3710, acc:"area", cat:"祭り"},
-  {song:"千本搗餅搗唄", place:"水間寺", muni:"貝塚市", pref:"大阪府", lat:34.4050, lng:135.3850, acc:"area", cat:"労働歌"},
-  /* 徳島県 */
-  {song:"阿波踊り（よしこの節）", place:"徳島市中心部", muni:"徳島市", pref:"徳島県", lat:34.0700, lng:134.5550, acc:"area", cat:"盆踊り・祭り"},
-  {song:"せきぞろ（節季候）", place:"徳島市", muni:"徳島市", pref:"徳島県", lat:34.0660, lng:134.5600, acc:"area", cat:"民謡"},
-  {song:"徳島麦打唄", place:"吉野川流域", muni:"吉野川市", pref:"徳島県", lat:34.0660, lng:134.3580, acc:"area", cat:"労働歌"},
-  {song:"祖谷の粉ひき唄", place:"祖谷渓", muni:"三好市", pref:"徳島県", lat:33.9350, lng:133.8350, acc:"area", cat:"労働歌"},
-  {song:"祖谷甚句", place:"祖谷渓", muni:"三好市", pref:"徳島県", lat:33.9400, lng:133.8400, acc:"area", cat:"民謡"},
-  {song:"鳴門大漁節", place:"鳴門の海", muni:"鳴門市", pref:"徳島県", lat:34.1730, lng:134.6090, acc:"area", cat:"民謡"},
-  {song:"鳴門馬子唄ばやし", place:"鳴門市", muni:"鳴門市", pref:"徳島県", lat:34.1680, lng:134.6150, acc:"area", cat:"民謡"},
-  /* 三重県 */
-  {song:"伊勢音頭", place:"古市・川崎", muni:"伊勢市", pref:"三重県", lat:34.4870, lng:136.7090, acc:"area", cat:"民謡"},
-  {song:"お木曳木遣", place:"中島町・古市", muni:"伊勢市", pref:"三重県", lat:34.4900, lng:136.7150, acc:"area", cat:"神事歌"},
-  {song:"お蔭踊り", place:"宇治・おはらい町", muni:"伊勢市", pref:"三重県", lat:34.4550, lng:136.7280, acc:"area", cat:"盆踊り"},
-  {song:"尾鷲節", place:"尾鷲市街", muni:"尾鷲市", pref:"三重県", lat:34.0700, lng:136.1910, acc:"area", cat:"民謡"},
-  {song:"桑名の殿様", place:"桑名宿", muni:"桑名市", pref:"三重県", lat:35.0620, lng:136.6840, acc:"area", cat:"民謡"},
-  {song:"かんこ踊り（羯鼓踊）", place:"池山（野登寺）", muni:"亀山市", pref:"三重県", lat:34.8800, lng:136.4000, acc:"area", cat:"祭り・芸能"},
-  {song:"安乗の人形芝居", place:"安乗", muni:"志摩市", pref:"三重県", lat:34.3570, lng:136.9050, acc:"area", cat:"芝居・芸能"}
+/* ===== スポットデータ =====
+   近隣リスト JSON（data/scouter-nearby.json）を読み込む。
+   各スポットは nearby に「直線50km以内・近い順・最大5件」の近隣スポットを持つ。
+   fetch 失敗時（file:// 直開き等）は最小フォールバックで動作する。 */
+var SPOTS_URL = "data/scouter-nearby.json";
+var SPOTS_FALLBACK = [
+  {song:"大窪の地搗唄", place:"下津町大窪", muni:"海南市下津町大窪", adr:"和歌山県海南市下津町大窪（大窪集会場）", pref:"和歌山県", lat:34.112987, lng:135.207681, acc:"area", cat:"民謡", nearby:[]},
+  {song:"御田植歌", place:"春日大社", muni:"奈良市", pref:"奈良県", lat:34.6813, lng:135.8485, acc:"area", cat:"神事歌", nearby:[]}
 ];
+var SPOTS = [];
 
 var DEMO_POS = { lat: 34.1285, lng: 135.1622, label: "和歌山県海南市下津（デモ位置）" };
 var DIRS16 = ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
@@ -241,6 +207,7 @@ function render(){
   });
 
   document.getElementById("inCount").textContent = inCount;
+  document.getElementById("allCount").textContent = SPOTS.length;
   document.getElementById("rangeLabel").textContent =
     state.rangeKm === 32 ? "32 km（8里）" : state.rangeKm + " km";
 
@@ -265,7 +232,7 @@ function render(){
     list.appendChild(li);
   });
   document.getElementById("listCount").textContent =
-    "範囲内 " + inCount + " 件 ／ 全36件";
+    "範囲内 " + inCount + " 件 ／ 全" + SPOTS.length + "件";
 
   if (state.selected >= 0) renderDetail();
 }
@@ -278,6 +245,16 @@ function renderDetail(){
   if (!c) return;
   var box = document.getElementById("detail");
   box.className = "detail";
+  var sp = SPOTS[state.selected] || null;
+  var nb = (sp && sp.nearby) || [];
+  var nbHtml = nb.length
+    ? '<ul class="nearby-list">' + nb.map(function(n){
+        return '<li><span class="nb-song">' + esc(n.song) + '</span>' +
+          '<span class="nb-place">' + esc(n.place) + '</span>' +
+          '<span class="nb-dist mono">' + (n.dist_km < 0.05 ? "同じ地点" : n.dist_km.toFixed(1) + "km") + '</span>' +
+          '<span class="nb-dir">' + dirName(n.bearing_deg) + '</span></li>';
+      }).join("") + '</ul>'
+    : '<p class="nearby-none">近隣（50km以内）に他のスポットはありません</p>';
   box.innerHTML =
     '<p class="song"><span class="tag">' + esc(c.cat) + '</span>' +
     '<span class="tag ' + (c.acc === "area" ? "acc-area" : "") + '">' +
@@ -288,7 +265,8 @@ function renderDetail(){
       '<div class="cell"><div class="k">方角</div><div class="v">' + dirName(c.bearing) + ' <span class="mono">' + Math.round(c.bearing) + '°</span></div></div>' +
       '<div class="cell"><div class="k">緯度</div><div class="v mono">' + c.lat.toFixed(4) + '</div></div>' +
       '<div class="cell"><div class="k">経度</div><div class="v mono">' + c.lng.toFixed(4) + '</div></div>' +
-    '</div>';
+    '</div>' +
+    '<div class="nearby"><div class="nearby-head">近隣リスト（50km以内・近い順）</div>' + nbHtml + '</div>';
 }
 
 function selectSpot(idx, scroll){
@@ -542,9 +520,30 @@ function anavStop(){
 document.getElementById("audioBtn").addEventListener("click", anavStart);
 document.getElementById("anStop").addEventListener("click", anavStop);
 
+/* 近隣リスト JSON の読み込み（失敗時は最小フォールバック） */
+function loadSpots(){
+  fetch(SPOTS_URL).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .then(function(data){
+    if (!data.spots || !data.spots.length) throw new Error("bad format");
+    SPOTS = data.spots;
+    state.selected = -1;
+    render();
+    setStatus();
+  })
+  .catch(function(e){
+    console.warn("scouter-nearby fetch failed, fallback", e);
+    SPOTS = SPOTS_FALLBACK;
+    render();
+    setStatus();
+  });
+}
+
+/* app.html のスカウタータブ（iframe: scouter.html?embed=1）ではヘッダー・フッターを省く */
+if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embed");
+
 /* 初期表示：実GPSのみ（現地調査のため仮想位置を自動適用しない） */
 setStatus('<strong>実GPSで現在地を取得中…</strong> ― 位置情報を許可してください（現地調査・仮想位置なし）。');
-render();
+loadSpots();
 requestLocation();
 </script>
 <script>
