@@ -413,6 +413,7 @@ async function loadSpots(){
       lat: s.lat, lng: s.lng, radius_m: s.radius_m || 500,
       theme: s.theme || "", memory: s.memory || "", hint: s.hint || "",
       pref: s.pref || s.id.split("-")[0],
+      reading: s.reading || "",
       dialogue: s.dialogue || null, knowledge: s.knowledge || null,
       adr: s.adr || "", postal: s.postal || "", busStop: s.busStop || null,
       facility: s.facility || null, sourcePoint: s.sourcePoint || null, listen: s.listen || [],
@@ -534,7 +535,7 @@ function enterRange(s){
   if(navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate([120,60,120,60,240]);
   beep();
   FieldLog.logEvent("enter_range", { spotId: s.id, spotName: s.song, radius_m: s.radius_m, dist_m: Math.round((s._dist||0)*1000) }, true);
-  document.getElementById("cardSong").textContent = s.song;
+  document.getElementById("cardSong").textContent = s.song + (s.reading ? "（" + s.reading + "）" : "");
   const placeLines = [];
   if(s.postal) placeLines.push("〒" + s.postal);
   placeLines.push(s.adr || s.place);
@@ -994,7 +995,7 @@ function vtRenderDetail(){
   el.innerHTML = "";
   const add = (tag, cls, text) => { const n = document.createElement(tag); if(cls) n.className = cls; n.textContent = text; el.appendChild(n); return n; };
   add("div", "vdKicker", "STOP " + (vtIndex + 1) + " / " + VT.spots.length + " ・ 和歌山県");
-  add("h4", "", s.song);
+  add("h4", "", s.song + (s.reading ? "（" + s.reading + "）" : ""));
   add("div", "vdPlace", (s.postal ? "〒" + s.postal + " " : "") + (s.adr || s.place || ""));
   if(s.busStop) add("div", "vdPlace", "バス停: " + s.busStop.name + (s.busStop.route ? "（" + s.busStop.route + "）" : ""));
   const facs = Array.isArray(s.facility) ? s.facility : (s.facility ? [s.facility] : []);
