@@ -11,8 +11,8 @@
 | **レーダー** | `src/pwa/app.html`（内蔵）・`pinpoint.html` | 8里圏の気配・近傍3件フォーカス。発見の入口 | spot JSON（`wakayama-mvp`等） |
 | **スゴロク（LAND内蔵）** | `src/pwa/sugoroku/`（→`dist-sugoroku/`にビルド） | 旅の記録を遊びに変換。**LAND（`src/pwa/dist-sugoroku/` 配下）に閉じ込め**、他画面から参照しない | 独立（`source.json`） |
 | **スカウター** | `src/pwa/scouter.html` | 音のみ・視線不要。歩く体験の本体 | spot JSON（音源はリンクのみ） |
-| **民謡ナビ（新設）** | `src/pwa/navi.html` を改名・一般開放 | 協力者・一般参加者向けの対話ナビ。7道具（レーダー/地図/カメラ/音声/ナビ=対話/XR/コンパス） | Worker `/notes` `/sessions` `/spots`（認証必須・#70-73対応済み） |
-| （旧naviのテスター機能） | 民謡ナビ内 `?view=dev` | 開発/テスト/体験の3ワークスペース | 同上 |
+| **民謡ナビ（新設・独立repo）** | `bonsai/minyo-navi`（本repo `src/pwa/navi.html` から派生・2026-12-25） | 協力者・一般参加者向けの対話ナビ。7道具（レーダー/地図/カメラ/音声/ナビ=対話/XR/コンパス）。https://bonsai.github.io/minyo-navi/ | Worker `/notes` `/sessions` `/spots`（認証必須・#70-73対応済み） |
+| （民謡ナビのワークスペース） | minyo-navi 内 `?view=dev` | 開発/テスト/体験の3ワークスペース | 同上 |
 
 ## diff明記（凍結境界）
 
@@ -22,7 +22,7 @@
 | `app.html`（レーダー） | **軽量化**：setInterval 2本（walkTimer・mockWalkTimer）と描画を統合し、49.7KB→分割 | 近傍3件フォーカスのまま | `[freeze-safe]` |
 | `scouter.html` | 音のみのまま・軽量維持（29KB） | 唄印・4モード拡張 | `[freeze-safe]` |
 | `sugoroku/`（LAND内蔵） | LAND配下に閉じ込め・提出表に出さない | 体験拡張の柱 | LANDごとデプロイ |
-| `navi.html` → **民謡ナビ** | 一般開放・認証必須（#70-73修正済み） | 協力者入口（note・芳名帳） | `[freeze-safe]` |
+| `minyo-navi`（独立repo） | 一般開放・認証必須（#70-73修正済み） | 協力者入口（note・芳名帳） | `[freeze-safe]` |
 
 ## 疎結合の設計
 
@@ -46,10 +46,11 @@ flowchart TD
 
 ## 民謡ナビの新設（2026-12-25 決定）
 
-- `navi.html` のタイトル・UI文言を「navi — 現地テスター」から「**民謡ナビ**」へ改め、テスター専用ではなく一般参加者の入口とする。
+- `navi.html` を独立repo `bonsai/minyo-navi` へ切り出し（本repoの `src/pwa/navi.html` はテスター用として残置・今後は minyo-navi 側で開発）。
 - 開発/テスト/体験の3ワークスペース（`?view=dev|test|ux`）はそのまま残し、一般ユーザーは既定 `ux`。
 - 認証は #70-73 修正（`/notes` `/sessions` GET 認証必須）により安全化済み。トークン付きリンクを協力者に配る形（「記録には認証付きの専用リンクが必要です」の案内を維持）。
 - minyou-projects の企画（kikakusho「入口の負担の階段」）と接続：紹介 → 名義後援 → アンケート → 資料提供 → **民謡ナビで歩く**、の一段目を担う。
+- **repo新設の理由**：Worker接続（R2書き込み・認証）は他画面と性質が違い、repoを分けることで radar/map/scouter は「Workerに依存しない静的サイト」を保証できる。連携は spot JSON（データ契約）とURLリンクのみ。
 
 ## 提出への接続
 
