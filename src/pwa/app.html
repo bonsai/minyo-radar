@@ -192,7 +192,8 @@ const DATASETS = {
   "wakayama-50": "data/wakayama-50.geojson",     // 和歌山50地点（#34で追加済み）
   "wakayama-1": "data/wakayama-poc.geojson",
   "wakayama-7": "data/wakayama-mvp.geojson",
-  "pinpoint-bon-odori": "data/pinpoint-bon-odori.geojson"  // ピンポイント民謡体験（6曲）
+  "pinpoint-bon-odori": "data/pinpoint-bon-odori.geojson",  // ピンポイント民謡体験（6曲）
+  "minyo-providers": "https://raw.githubusercontent.com/bonsai/minyo-db/main/data/sources/providers/minyo-providers-geojson.geojson"  // 情報提供機関レイヤー（minyo-map registry と共有）
 };
 const DATA_KEY = new URLSearchParams(location.search).get("data") || "";
 const SPOTS_URL = DATASETS[DATA_KEY] ? DATA_KEY : "";
@@ -214,7 +215,8 @@ async function loadSpots(){
     const data = await res.json();
     if(data.type === "FeatureCollection" && data.features){
       SPOTS = data.features.map(f => ({
-        id: f.properties.id, song: f.properties.song, place: f.properties.place,
+        // minyo-providers レイヤー（情報提供機関）は song/place の代わりに name/pref を持つ
+        id: f.properties.id, song: f.properties.song || f.properties.name, place: f.properties.place || f.properties.pref || "",
         lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0],
         radius_m: f.properties.radius_m || 500,
         theme: f.properties.theme || "", memory: f.properties.memory || "",
