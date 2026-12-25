@@ -77,12 +77,21 @@ body.testmode #testBar{ display:flex; }
 #vtDetail .vdListen a{ display:block; padding:8px 10px; border-radius:10px; border:1px solid var(--accent); color:var(--accent); text-decoration:none; font-weight:600; font-size:13px; }
 #vtDetail .vdListen small{ display:block; color:var(--label-2); font-weight:400; font-size:11px; }
 #vtDetail .vdNote{ margin-top:8px; font-size:11px; color:var(--label-2); }
+#versionTabs{ display:flex; gap:6px; margin-top:8px; }
+#versionTabs a{ padding:6px 12px; border-radius:999px; font-size:12px; font-weight:600; text-decoration:none; color:var(--label); background:var(--bg-grouped); border:1px solid var(--separator); }
+#versionTabs a.active{ background:var(--accent); color:#052e16; border-color:transparent; }
+#versionTabs a.demo{ border-style:dashed; }
+body.demoMode #prefName::after{ content:" 全国版（デモ）"; font-weight:400; font-size:11px; color:var(--label-2); }
 </style>
 </head>
 <body>
 <header class="navbar">
   <div class="pref" id="prefName">ミンヨウクエスト</div>
   <h1 id="pageTitle">ミンヨウクエスト</h1>
+  <nav id="versionTabs" aria-label="バージョン切替">
+    <a class="vtab" data-v="wakayama" href="?">和歌山版</a>
+    <a class="vtab demo" data-v="national" href="?data=quest7">全国版（デモ）</a>
+  </nav>
   <div id="simBadge">仮想位置でデモ中</div>
   <div id="testBadge">🧪 テストモード（仮想位置・実GPSではありません）</div>
   <button id="testModeBtn" type="button" aria-pressed="false">🧪 テストモード</button>
@@ -260,6 +269,11 @@ const INIT_TEST = INIT_QS.get("test") === "1";
 const DATA_KEY = INIT_QS.get("data") || "";
 const SPOTS_PATH = DATASETS[DATA_KEY] || DATASETS[""];
 const IS_WAKAYAMA = SPOTS_PATH.includes("quest7-wakayama");
+const IS_NATIONAL_DEMO = !IS_WAKAYAMA;
+document.body.classList.toggle("demoMode", IS_NATIONAL_DEMO);
+document.querySelectorAll("#versionTabs .vtab").forEach(a => {
+  a.classList.toggle("active", (a.dataset.v === "national") === IS_NATIONAL_DEMO);
+});
 
 // セリフ正本（minyo-navi plugin-dialog.js QUEST_LINES と同一。face/name も踏襲）
 const QUEST_LINES = {
