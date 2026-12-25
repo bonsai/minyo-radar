@@ -1,5 +1,5 @@
 /* minyo-radar Service Worker — offline-first for static assets + spot data */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `minyo-radar-${VERSION}`;
 
 // 起動時に precache する静的資産（データセットは ?data= 切替分も含める）
@@ -14,6 +14,7 @@ const PRECACHE = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "data/minyo-3pref.geojson",
+  "data/scouter-nearby.json",
   "data/wakayama-50.geojson",
   "data/wakayama-poc.geojson",
   "data/wakayama-mvp.geojson",

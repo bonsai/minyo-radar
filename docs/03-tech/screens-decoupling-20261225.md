@@ -20,7 +20,7 @@
 |---|---|---|---|
 | `demo.html` + openminyo-udc2026.pages.dev | 公開正本・回帰修正可（凍結解除済み） | 維持 | `[frozen-no-touch]` は不要に（履歴の証跡として残す） |
 | `app.html`（レーダー） | **軽量化**：setInterval 2本（walkTimer・mockWalkTimer）と描画を統合し、49.7KB→分割 | 近傍3件フォーカスのまま | `[freeze-safe]` |
-| `scouter.html` | 音のみのまま・軽量維持（29KB） | 唄印・4モード拡張 | `[freeze-safe]` |
+| `scouter.html` | 音のみのまま・軽量維持（29KB）＋ `data/scouter-nearby.json` 読込（近隣リスト付き） | 唄印・4モード拡張 | `[freeze-safe]` |
 | `sugoroku/`（LAND内蔵） | LAND配下に閉じ込め・提出表に出さない | 体験拡張の柱 | LANDごとデプロイ |
 | `minyo-navi`（独立repo） | 一般開放・認証必須（#70-73修正済み） | 協力者入口（note・芳名帳） | `[freeze-safe]` |
 

@@ -168,3 +168,21 @@
   .spot-btn.near500 .range-badge{border-color:var(--amber);color:var(--amber);}
   .detail.near500{border-color:var(--amber);box-shadow:0 0 16px rgba(251,191,36,.3);}
   #audioNav .an-dist.near500{color:var(--amber);text-shadow:0 0 20px rgba(251,191,36,.7);}
+
+  /* ---------- 近隣リスト（data/scouter-nearby.json の nearby） ---------- */
+  .nearby{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;}
+  .nearby-head{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--dim);margin-bottom:4px;}
+  .nearby-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;}
+  .nearby-list li{display:flex;align-items:baseline;gap:6px;font-size:12px;line-height:1.4;}
+  .nearby-list .nb-song{font-weight:700;color:var(--text);}
+  .nearby-list .nb-place{flex:1;min-width:0;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .nearby-list .nb-dist{color:var(--phosphor);font-size:11.5px;white-space:nowrap;}
+  .nearby-list .nb-dir{color:var(--dim);font-size:11px;white-space:nowrap;min-width:3.2em;text-align:right;}
+  .nearby-none{font-size:11.5px;color:var(--dim);margin:0;}
+
+  /* ---------- embed（app.html のスカウタータブから iframe 表示） ---------- */
+  body.embed .wrap{padding-top:4px;}
+  body.embed header{display:block;}
+  body.embed header h1, body.embed header .subtitle{display:none;}
+  body.embed footer{display:none;}
+  body.embed .controls{margin-top:0;}

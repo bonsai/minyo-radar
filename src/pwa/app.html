@@ -58,6 +58,14 @@
     <a class="scouterLink" href="scouter.html">▶ スカウター（音のみナビ）</a>
   </section>
 
+  <!-- タブ: スカウター（音のみナビ・scouter.html を埋込。初回表示時に読み込み） -->
+  <section class="view" id="view-scouter">
+    <div class="scouterEmbed">
+      <iframe id="scouterFrame" title="スカウター（音のみナビ）"></iframe>
+    </div>
+    <div class="scouterEmbedNote">音のみナビ・近隣リストは単独ページ <a href="scouter.html">scouter.html</a> でも開けます。データは <code>data/scouter-nearby.json</code>（36件＋近隣リスト）。</div>
+  </section>
+
   <!-- タブ: コレクション -->
   <section class="view" id="view-collection">
     <div id="collection">
@@ -169,6 +177,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
     発見
   </button>
+  <button class="tab" data-view="scouter" aria-label="スカウター">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+    スカウター
+  </button>
   <button class="tab" data-view="collection" aria-label="コレクション">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>
     コレクション
@@ -193,7 +205,8 @@ const DATASETS = {
   "wakayama-1": "data/wakayama-poc.geojson",
   "wakayama-7": "data/wakayama-mvp.geojson",
   "pinpoint-bon-odori": "data/pinpoint-bon-odori.geojson",  // ピンポイント民謡体験（6曲）
-  "minyo-providers": "https://raw.githubusercontent.com/bonsai/minyo-db/main/data/sources/providers/minyo-providers-geojson.geojson"  // 情報提供機関レイヤー（minyo-map registry と共有）
+  "minyo-providers": "https://raw.githubusercontent.com/bonsai/minyo-db/main/data/sources/providers/minyo-providers-geojson.geojson",  // 情報提供機関レイヤー（minyo-map registry と共有）
+  "scouter-nearby": "data/scouter-nearby.json"  // スカウター36件（奈良・和歌山・大阪・徳島・三重）＋近隣リスト
 };
 const DATA_KEY = new URLSearchParams(location.search).get("data") || "";
 const SPOTS_URL = DATASETS[DATA_KEY] ? DATA_KEY : "";
@@ -204,7 +217,7 @@ const SPOTS_FALLBACK = [
  {id:"wakayama-mikan",song:"みかん摘み唄",place:"有田市",lat:34.0831,lng:135.1276,radius_m:500,theme:"みかん籠",memory:"有田みかんの摘み唄。県のアーカイブに歌詞が残る。",hint:"畑のほうから、手仕事の唄"},
  {id:"wakayama-nachi-dengaku",song:"那智の田楽",place:"東牟婁郡那智勝浦町",lat:33.6259,lng:135.9411,radius_m:500,theme:"扇と田楽",memory:"那智の田楽。扇祭りで知られる那智大社の芸能。",hint:"祭りの音が近づいてくる"},
  {id:"wakayama-kouchi",song:"河内祭の御舟行事",place:"東牟婁郡古座川町",lat:33.5317,lng:135.8146,radius_m:500,theme:"御舟",memory:"河内祭の御舟行事。熊野の海の祭り。",hint:"海の祭りの気配"},
- {id:"wakayama-okubo-jitsuki",song:"大窪の地搗唄",place:"海南市下津町大窪",lat:34.13,lng:135.17,radius_m:500,theme:"地搗き",memory:"地搗き（地固め）の労働の唄。和歌山県文化情報アーカイブに音源と歌詞全文。地搗きはイベントで実演もされる。",hint:"足元から、土を搗く音のリズム"},
+ {id:"wakayama-okubo-jitsuki",song:"大窪の地搗唄",place:"海南市下津町大窪",adr:"和歌山県海南市下津町大窪（大窪集会場）",lat:34.112987,lng:135.207681,radius_m:500,theme:"地搗き",memory:"地搗き（地固め）の労働の唄。和歌山県文化情報アーカイブに音源と歌詞全文。地搗きはイベントで実演もされる。",hint:"足元から、土を搗く音のリズム"},
  {id:"wakayama-kumanogawa-ikada",song:"熊野川筏節",place:"新宮市熊野川町",lat:33.83,lng:135.97,radius_m:500,theme:"筏流し",memory:"熊野川の筏流しの唄。山の木を川で運んだ労働の記録。",hint:"川のほうから、木の流れる気配"}
 ];
 let SPOTS = SPOTS_FALLBACK;
@@ -227,10 +240,14 @@ async function loadSpots(){
         audioUrl: f.properties.audioUrl || f.properties.audio_url || "" // #29: 任意。権利確認済み音源のみ設定
       }));
     } else if(data.spots && Array.isArray(data.spots)){
+      const PREF_ROMA = { "奈良県":"nara", "和歌山県":"wakayama", "大阪府":"osaka", "徳島県":"tokushima", "三重県":"mie" };
       SPOTS = data.spots.map(s => ({
-        id: s.id, song: s.song, place: s.municipality || s.place,
-        lat: s.lat, lng: s.lng, radius_m: s.radius_m,
-        theme: s.theme, memory: s.memory, hint: s.hint,
+        id: s.id, song: s.song, place: s.place || s.municipality || s.muni || "",
+        lat: s.lat, lng: s.lng, radius_m: s.radius_m || 500,
+        theme: s.theme || s.cat || "", memory: s.memory || s.note || "",
+        hint: s.hint || "近くに唄の気配",
+        pref: s.pref ? (PREF_ROMA[s.pref] || s.pref) : undefined,
+        category: s.category || s.cat, nearby: s.nearby, // scouter-nearby.json: 50km以内の近隣リスト
         audioUrl: s.audioUrl || s.audio_url || "" // #29: 任意
       }));
     } else {
@@ -454,12 +471,14 @@ function buildClusters(){
 }
 let SPOT_CLUSTERS = [];
 let myPos = null, inRangeSpot = null, simOffset = null, currentPref = null;
-const PREF_NAMES = { osaka:"大阪府", nara:"奈良県", wakayama:"和歌山県" };
+const PREF_NAMES = { osaka:"大阪府", nara:"奈良県", wakayama:"和歌山県", tokushima:"徳島県", mie:"三重県" };
 function detectPref(lat, lng){
   // 簡易的な県判定（ bounding box ）
   if(lat >= 34.3 && lat <= 35.0 && lng >= 135.3 && lng <= 135.8) return "osaka";
-  if(lat >= 34.0 && lat <= 34.8 && lng >= 135.6 && lng <= 136.2) return "nara";
   if(lat >= 33.4 && lat <= 34.4 && lng >= 135.0 && lng <= 136.0) return "wakayama";
+  if(lat >= 33.5 && lat <= 34.4 && lng >= 133.6 && lng <= 134.9) return "tokushima"; // scouter-nearby
+  if(lat >= 33.7 && lat <= 35.2 && lng >= 136.0 && lng <= 136.95) return "mie";      // scouter-nearby（三重は経度136.0以降で判定）
+  if(lat >= 34.0 && lat <= 34.8 && lng >= 135.6 && lng <= 136.0) return "nara";
   return null;
 }
 const MOCK_START = {lat:34.1256474, lng:135.1598889}; // 加茂郷駅
@@ -851,10 +870,26 @@ warajiBtn.addEventListener("pointerdown", startMockWalking);
 warajiBtn.addEventListener("pointerup", stopMockWalking);
 warajiBtn.addEventListener("pointerleave", stopMockWalking);
 warajiBtn.addEventListener("pointercancel", stopMockWalking);
+// スカウター埋込（scouter.html?embed=1 を iframe 内に収める。初回表示で遅延読込）
+function fitScouterFrame(){
+  const wrap = document.querySelector(".scouterEmbed");
+  const frame = document.getElementById("scouterFrame");
+  if(!wrap || !frame) return;
+  if(!frame.getAttribute("src")) frame.src = "scouter.html?embed=1";
+  const tb = document.getElementById("tabbar");
+  const tbH = tb ? tb.getBoundingClientRect().height : 70;
+  const top = wrap.getBoundingClientRect().top + window.scrollY;
+  wrap.style.height = Math.max(480, Math.floor(window.innerHeight - top - tbH - 8)) + "px";
+}
+window.addEventListener("resize", () => {
+  const v = document.getElementById("view-scouter");
+  if(v && v.classList.contains("active")) fitScouterFrame();
+});
 // タブ切替（iOS式ボトムタブバー）
 function switchTab(name){
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+  if(name === "scouter"){ window.scrollTo(0, 0); fitScouterFrame(); }
 }
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.view)));
 // Field-log controls

@@ -27,7 +27,7 @@ UI について：民謡レーダーのメインはレーダー表示のアプ�
 もとは bonsai/kaidou-minyou に同居していましたが、役割を分けて管理するため分離しました。
 
 - **この repo（minyo-radar）**：レーダーアプリ本体（`src/pwa/`：`app.html`/`index.html`/`scouter.html`/`cm.html`/`demo.html`/`pinpoint.html`＋`css/`）、PWA（`manifest.webmanifest`/`sw.js`）、APK化（`src/pwa/android`、GitHub Actions）、UX/UI設計（`docs/`）、データ（`src/pwa/data/`）
-- **スカウター（音のみナビ）（src/pwa/scouter.html）**：レーダー本体とは混ぜない独立ページ。全36スポットをレーダー＋近い順リストで表示し、「音のみナビ」（距離でピング間隔・音程が変わり、方角をステレオパンで示す）モードを持つ。もとは bonsai/kaidou-minyou 側のモックとして作られたものを 2026-12-03 に移植した。スポットデータはこのページ内に埋め込み（bonsai/kaidou-minyou＝街道民謡のデータのスナップショット）。
+- **スカウター（音のみナビ）（src/pwa/scouter.html）**：全36スポットをレーダー＋近い順リストで表示し、「音のみナビ」（距離でピング間隔・音程が変わり、方角をステレオパンで示す）モードを持つ。もとは bonsai/kaidou-minyou 側のモックとして作られたものを 2026-12-03 に移植した。スポットデータは `src/pwa/data/scouter-nearby.json`（36件＋近隣リスト：直線50km以内・近い順・最大5件）から読み込み、取得失敗時のみ最小フォールバックで動く。`app.html` のボトムタブ「スカウター」はこのページを iframe（`scouter.html?embed=1`）で埋め込み、初回表示時に遅延読み込みする。`app.html?data=scouter-nearby` で同じ36件をレーダー本体にも表示できる。
   - **音のみナビの設計意図**：目的は2つ。①サブちゃんが迷子になったとき、画面を見られない状況でも音声のみで辿って助けられること。②歩きながら、その土地の観光情報（スポット）を音で拾う仕組みでもあること。この着想は奈良の杉下さんとの話に由来する（要点を外さない指摘だった、という本人の評価）。
 - **街道民謡（bonsai/kaidou-minyou）**：場所・スポットデータのプロジェクト（データの正本。data/*.json、ルート、ネットワーク）
 
@@ -37,7 +37,7 @@ UI について：民謡レーダーのメインはレーダー表示のアプ�
 
 - **街道民謡（bonsai/kaidou-minyou）**＝場所・スポットデータのプロジェクト（データの正本）
 - **民謡レーダー（bonsai/minyo-radar）**＝レーダーアプリ本体（公式）。メインはレーダー表示のアプリ（`src/pwa/app.html`、ルート`app.html`は互換リダイレクト）。
-- **スカウター（音のみナビ）**＝minyo-radar 内の独立ページ（src/pwa/scouter.html）。レーダー本体とは混ぜない。
+- **スカウター（音のみナビ）**＝minyo-radar 内のページ（src/pwa/scouter.html）。本体ロジックは混ぜず、`app.html` からはタブ内 iframe と `data/scouter-nearby.json` の共有だけでつなぐ。
 
 ## 疎結合の契約
 
