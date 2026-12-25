@@ -154,6 +154,7 @@ body.simgps #simBtn, body.simgps #walkBtn{ pointer-events:none; opacity:.4; }
         <div class="vtBtns">
           <button type="button" id="vtStartBtn">▶ バーチャルツアー開始</button>
           <button type="button" id="vtMovieBtn">🎬 ムービー作成</button>
+          <button type="button" id="vtDemoBtn">🎬 統合ムービー（説明＋体験）</button>
         </div>
       </div>
       <div id="vtMovieState" class="vtSub" style="margin:6px 0 8px;"></div>
@@ -1110,6 +1111,129 @@ async function loadVtour(){
   vtRenderDetail();
   document.getElementById("vtStartBtn").addEventListener("click", () => { if(vtPlaying) vtPause(); else vtPlay(); });
   document.getElementById("vtMovieBtn").addEventListener("click", vtMakeMovie);
+  document.getElementById("vtDemoBtn").addEventListener("click", vtMakeDemoMovie);
+}
+// ===== 統合ムービー（アプリ機能説明＋実際の体験風シミュレーション＋ヴァーチャルツアー） =====
+function vtDemoExplain(ctx, t){
+  const W = 1280, H = 720;
+  ctx.fillStyle = "#0b0f0c"; ctx.fillRect(0, 0, W, H);
+  const scene = t < 3400 ? 0 : (t < 7200 ? 1 : 2);
+  if(scene === 0){
+    ctx.fillStyle = "#7dff9e"; ctx.font = "700 16px sans-serif"; ctx.fillText("APP DEMO ・ ミンヨウクエスト和歌山版", 70, 80);
+    ctx.fillStyle = "#ffffff"; ctx.font = "700 46px sans-serif"; ctx.fillText("和歌山の民謡・民踊 7曲を、歩いて集める", 70, 160);
+    ctx.fillStyle = "#cfe0d2"; ctx.font = "20px sans-serif"; ctx.fillText("現地に行けなくても学べる。地図空間で読み、感じる。", 70, 208);
+    const songs = ["高野馬子唄（こうやまごうた）","根来の子守唄（ねごろのこもりうた）","大窪の地搗唄（おおくぼのぢつきうた）","日高川甚句（ひだかがわじんく）","岩代の子踊り「千本桜」","鯨踊り（くじらおどり）","串本節（くしもとぶし）"];
+    ctx.font = "22px sans-serif";
+    songs.forEach((s,i)=>{ ctx.fillStyle = i===2 ? "#7dff9e" : "#e6ede7"; ctx.fillText("0" + (i+1) + "  " + s, 90, 280 + i*48); });
+  } else if(scene === 1){
+    ctx.fillStyle = "#7dff9e"; ctx.font = "700 16px sans-serif"; ctx.fillText("FEATURES ・ できること", 70, 70);
+    ctx.fillStyle = "#ffffff"; ctx.font = "700 40px sans-serif"; ctx.fillText("いくつかのツールで、ミンヨウを知る", 70, 130);
+    const cards = [
+      ["ヴァーチャルツアー", "和歌山県輪郭＋7地点。土地・暮らし・歌詞・解説を読む。県公式アーカイブへリンク（音源は配信しない）"],
+      ["sim-gps（仮想GPS）", "現地がベター。行けないときは自動移動のみ・10倍速（徒歩の10倍）で近づく"],
+      ["置き手紙（地点のつぶやき）", "地点に残したつぶやきは、近く（半径500m）に来た人だけが読める"],
+      ["公開API・レイヤー", "/api/spots・/api/geo?zip=・/letters。民謡・民踊マップに wakayama-gochi-7 レイヤー"]
+    ];
+    cards.forEach((c,i)=>{
+      const x = 70 + (i%2)*580, y = 190 + Math.floor(i/2)*230;
+      ctx.fillStyle = "#14241a"; ctx.fillRect(x, y, 540, 195);
+      ctx.strokeStyle = "rgba(125,255,158,.45)"; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, 540, 195);
+      ctx.fillStyle = "#7dff9e"; ctx.font = "700 22px sans-serif"; ctx.fillText(c[0], x+24, y+46);
+      ctx.fillStyle = "#e6ede7"; ctx.font = "16px sans-serif";
+      vtMovieWrap(ctx, c[1], x+24, y+84, 492, 26, 4);
+    });
+  } else {
+    ctx.fillStyle = "#7dff9e"; ctx.font = "700 16px sans-serif"; ctx.fillText("MAP SPACE ・ 地図空間で読む感じる情報", 70, 80);
+    ctx.fillStyle = "#ffffff"; ctx.font = "700 44px sans-serif"; ctx.fillText("現地がいちばん。でも、ヴァーチャルでも学べる。", 70, 170);
+    ctx.fillStyle = "#cfe0d2"; ctx.font = "24px sans-serif";
+    ctx.fillText("ヴァーチャルツアー（7地点・ゆっくり移動）", 90, 270);
+    ctx.fillText("sim-gps（仮想GPS・自動操作のみ・10倍速）", 90, 330);
+    ctx.fillText("置き手紙（近くに来た人だけが読める）", 90, 390);
+    ctx.fillText("音源は配信せず、和歌山県文化情報アーカイブ等の公式リンクへ", 90, 480);
+  }
+}
+function vtDemoExperience(ctx, t){
+  const W = 1280, H = 720;
+  ctx.fillStyle = "#0b0f0c"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#7dff9e"; ctx.font = "700 16px sans-serif"; ctx.fillText("EXPERIENCE ・ 実際の体験風（sim-gps）", 60, 54);
+  // radar
+  const cx = 300, cy = 430;
+  for(const r of [180,135,90,45]){ ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.strokeStyle = "rgba(125,255,158,.22)"; ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx,cy-180); ctx.strokeStyle = "rgba(125,255,158,.25)"; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx,cy+180); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx-180,cy); ctx.lineTo(cx+180,cy); ctx.stroke();
+  const arriveP = Math.min(1, t / 6000);
+  const dotR = 175 - arriveP * 155;
+  ctx.beginPath(); ctx.arc(cx, cy - dotR, 10, 0, Math.PI*2); ctx.fillStyle = "#7dff9e"; ctx.fill();
+  ctx.fillStyle = "#ffffff"; ctx.font = "700 20px sans-serif"; ctx.fillText("sim-gps：仮想GPS・自動移動・10倍速", 60, 680);
+  ctx.fillStyle = "#cfe0d2"; ctx.font = "16px sans-serif"; ctx.fillText(t < 6000 ? "大窪の地搗唄 へ 自動で近づく…（" + Math.round((1-arriveP)*500) + "m）" : "圏内に到着（半径500m以内）", 60, 706);
+  // right panel
+  const rx = 600, rw = 620;
+  if(t < 6500){
+    ctx.fillStyle = "#9fb3a3"; ctx.font = "700 14px sans-serif"; ctx.fillText("現地がベター。行けないときは sim-gps", rx, 140);
+    ctx.fillStyle = "#ffffff"; ctx.font = "700 32px sans-serif"; ctx.fillText("自動操作のみで移動（10倍速）", rx, 190, rw);
+    ctx.fillStyle = "#e6ede7"; ctx.font = "18px sans-serif";
+    vtMovieWrap(ctx, "仮想の現在地から最寄りの民謡スポットへ自動で移動する。手動操作は不要。現地と同じ半径500mの判定を通る。", rx, 240, rw, 30, 4);
+  } else {
+    const s = VT.spots.find(x => x.id === "wakayama-okubo-jitsuki") || VT.spots[2] || VT.spots[0];
+    ctx.fillStyle = "#7dff9e"; ctx.font = "700 14px sans-serif"; ctx.fillText("到着 ・ 置き手紙", rx, 130);
+    ctx.fillStyle = "#ffffff"; ctx.font = "700 30px sans-serif"; ctx.fillText(s.song + (s.reading ? "（" + s.reading + "）" : ""), rx, 178, rw);
+    ctx.fillStyle = "#cfe0d2"; ctx.font = "15px sans-serif";
+    ctx.fillText((s.postal ? "〒" + s.postal + " " : "") + (s.adr || s.place || ""), rx, 210, rw);
+    if(s.busStop){ ctx.fillText("バス停: " + s.busStop.name, rx, 236, rw); }
+    ctx.fillStyle = "#14241a"; ctx.fillRect(rx, 280, rw, 250); ctx.strokeStyle = "rgba(125,255,158,.45)"; ctx.strokeRect(rx, 280, rw, 250);
+    ctx.fillStyle = "#7dff9e"; ctx.font = "700 18px sans-serif"; ctx.fillText("この地点の置き手紙", rx+20, 316);
+    ctx.fillStyle = "#e6ede7"; ctx.font = "17px sans-serif";
+    vtMovieWrap(ctx, "この場所に来た人だけが読めるつぶやきを置く。名前は匿名可。GPS・個人連絡先は保存しない。", rx+20, 356, rw-40, 28, 3);
+    ctx.fillStyle = "#9fb3a3"; ctx.font = "14px sans-serif"; ctx.fillText("（イメージ）「この場所の唄を、次の人へ。」", rx+20, 500);
+  }
+}
+function vtMakeDemoMovie(){
+  if(vtMovieRunning || !VT) return;
+  const state = document.getElementById("vtMovieState"), btn = document.getElementById("vtMovieBtn"), dbtn = document.getElementById("vtDemoBtn");
+  if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream){ state.textContent = "このブラウザでは動画書き出しに非対応です（Chrome/Edge推奨）。"; return; }
+  vtPause();
+  vtMovieRunning = true; btn.disabled = true; dbtn.disabled = true;
+  const EXPLAIN_MS = 10000, EXP_MS = 12000, legMs = 2200, holdMs = 2200, introMs = 1500;
+  const tourTotal = introMs + VT.spots.length * holdMs + Math.max(0, VT.spots.length - 1) * legMs;
+  const total = EXPLAIN_MS + EXP_MS + tourTotal;
+  state.textContent = "🎬 統合ムービーを録画中…（機能説明10秒＋体験12秒＋ツアー約29秒）";
+  const canvas = document.createElement("canvas"); canvas.width = 1280; canvas.height = 720;
+  const ctx = canvas.getContext("2d");
+  const stream = canvas.captureStream(30);
+  const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+  const rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 2600000});
+  const chunks = [];
+  rec.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(resolve => { rec.onstop = resolve; });
+  rec.start(200);
+  const t0 = performance.now();
+  Promise.resolve().then(() => {
+    const loop = (now) => {
+      const t = now - t0;
+      if(t < EXPLAIN_MS) vtDemoExplain(ctx, t);
+      else if(t < EXPLAIN_MS + EXP_MS) vtDemoExperience(ctx, t - EXPLAIN_MS);
+      else vtMovieFrame(ctx, Math.min(t - EXPLAIN_MS - EXP_MS, tourTotal), tourTotal);
+      if(t >= total) return; else requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  });
+  const started = performance.now();
+  const waitDone = new Promise(resolve => {
+    const loop = (now) => { if(now - started >= total) resolve(); else requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  });
+  waitDone.then(async () => {
+    rec.stop(); await stopped;
+    const blob = new Blob(chunks, {type: "video/webm"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "minyo-quest-wakayama-demo.webm";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+    state.textContent = "✅ 統合ムービーを作成しました（" + (blob.size / 1024 / 1024).toFixed(1) + "MB・WebM）";
+    btn.disabled = false; dbtn.disabled = false; vtMovieRunning = false;
+    FieldLog.logEvent("vtour_demo_movie", { spots: VT.spots.length, bytes: blob.size, explain_ms: EXPLAIN_MS, experience_ms: EXP_MS, tour_ms: tourTotal }, true);
+  });
 }
 // ===== バーチャルツアーのムービー作成（Canvas + MediaRecorder / WebM）
 // 移動は速すぎないよう、地点間 2.2秒・滞在 2.2秒のゆっくりしたテンポ（約32秒）。

@@ -17,7 +17,7 @@
 
 | URL | 内容 | 状態 |
 |---|---|---|
-| `https://minyo-quest-wakayama.vonsai-apps.workers.dev/quest7` | ミンヨウクエスト和歌山版（7曲・ヴァーチャルツアー＋ムービー作成WebM・対話セリフ・県アーカイブリンク） | 200 |
+| `https://minyo-quest-wakayama.vonsai-apps.workers.dev/quest7` | ミンヨウクエスト和歌山版（7曲・ヴァーチャルツアー＋ムービー作成／統合ムービーWebM・対話セリフ・県アーカイブリンク） | 200 |
 | 同上 `?data=quest7` | 全国版（デモ）— ヘッダー隣のタブから切替（ヴァーチャルツアーは和歌山版のみ） | 200 |
 | 同上 `?data=quest7-wakayama7` | 和歌山版7曲（明示指定） | 200 |
 | 同上 `?data=quest7-wakayama` | 和歌山版50地点（実地テスト用・大窪の対話セリフ） | 200 |
